@@ -130,6 +130,12 @@ export default function App() {
     }
   };
 
+  const emailDone = (u: User, created: boolean) => {
+    const name = u.displayName?.split(' ')[0] ?? '';
+    toast(created ? t("Account creato. Ti abbiamo mandato un'email per verificare l'indirizzo.") : t('Ciao {nome}', { nome: name }).trim());
+    setAccountOpen(false);
+  };
+
   const startGuest = () => {
     writeJSON(GUEST_KEY, true);
     setGuest(true);
@@ -143,11 +149,11 @@ export default function App() {
     setTab('workout');
   };
 
-  const removeAccount = async () => {
+  const removeAccount = async (password?: string) => {
     if (!window.confirm(t("Eliminare l'account e tutti i dati?") + '\n\n' + t('Scheda, allenamenti, misure, pasti e dieta vengono cancellati per sempre, dal cloud e da questo dispositivo. Non si può annullare.'))) return;
     if (!window.confirm(t('Ultima conferma: eliminare definitivamente il tuo account Ferro?'))) return;
     try {
-      await deleteAccount();
+      await deleteAccount(password);
       // ricarica per svuotare lo stato in memoria
       window.location.replace(window.location.pathname);
     } catch (err) {
@@ -208,7 +214,7 @@ export default function App() {
     );
   }
 
-  if (!user && !guest) return <Welcome onLogin={login} onGuest={startGuest} busy={loggingIn} />;
+  if (!user && !guest) return <Welcome onLogin={login} onGuest={startGuest} onEmailDone={emailDone} busy={loggingIn} />;
 
   const accountLabel = user ? (user.displayName?.split(' ')[0] ?? t('Account')) : t('Senza account');
 
@@ -321,6 +327,7 @@ export default function App() {
         user={user}
         data={data}
         onLogin={login}
+        onEmailDone={emailDone}
         onLogout={signOut}
         onDeleteAccount={removeAccount}
         onImport={importBackup}

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Compass, Download, LogIn, LogOut, Smartphone, Upload } from '../ui/icons';
 import type { User } from 'firebase/auth';
 import type { AppData } from '../../hooks/useAppData';
@@ -17,6 +17,8 @@ import { consentDate } from '../../lib/consent';
 import { LICENSES_URL, NEWS_URL, PRIVACY_URL } from '../../lib/links';
 import { t } from '../../lib/i18n';
 import { GymCardPanel } from './GymCardPanel';
+import { DeleteAccount, SignInMethods } from './SignInMethods';
+import { EmailAuth } from '../onboarding/EmailAuth';
 
 interface Props {
   open: boolean;
@@ -24,9 +26,11 @@ interface Props {
   user: User | null;
   data: AppData;
   onLogin: () => void;
+  /** accesso o registrazione con email riusciti */
+  onEmailDone: (user: User, created: boolean) => void;
   onLogout: () => void;
-  /** elimina l'account e tutti i dati (la conferma la chiede chi lo implementa) */
-  onDeleteAccount: () => void;
+  /** elimina l'account e tutti i dati (la conferma la chiede chi lo implementa); password per chi entra solo con email */
+  onDeleteAccount: (password?: string) => void;
   onImport: (raw: unknown) => void;
   health: HealthApi;
   /** elimina misure, pasti e dieta; con true non chiede conferma (già chiesta) */
@@ -35,7 +39,7 @@ interface Props {
   onTour: () => void;
 }
 
-export function AccountSheet({ open, onClose, user, data, onLogin, onLogout, onDeleteAccount, onImport, health, onDeleteHealthData, onTour }: Props) {
+export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, onLogout, onDeleteAccount, onImport, health, onDeleteHealthData, onTour }: Props) {
   const consent = useHealthConsent();
   const revoke = () => {
     if (!window.confirm(t('Revocare il consenso ai dati sulla salute? Ferro scollega Google Health e Health Connect e non salva più misure, pasti e dieta.'))) return;
@@ -46,6 +50,7 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onLogout, onD
   };
   const fileRef = useRef<HTMLInputElement>(null);
   const { canInstall, installed, isIOS, install } = useInstallPrompt();
+  const [withEmail, setWithEmail] = useState(false);
 
   const exportBackup = () => {
     // il consenso non va nel backup: si dà nell'app, non si importa da un file
@@ -65,15 +70,18 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onLogout, onD
               </p>
               <p className="text-sm text-muted">{t('I dati sono salvati nel cloud e sincronizzati tra i tuoi dispositivi.')}</p>
               <Button icon={<LogOut className="h-4 w-4" />} onClick={onLogout}>{t('Esci')}</Button>
-              <div className="space-y-2 border-t border-line pt-4">
-                <p className="text-sm text-muted">{t("Eliminando l'account cancelli per sempre scheda, allenamenti, misure, pasti e dieta, dal cloud e da questo dispositivo.")}</p>
-                <Button variant="danger" onClick={onDeleteAccount}>{t('Elimina account e dati')}</Button>
-              </div>
+              <SignInMethods user={user} />
+              <DeleteAccount user={user} onDelete={onDeleteAccount} />
             </>
           ) : (
             <>
               <p className="text-muted">{t("Stai usando l'app senza account: i dati sono solo su questo dispositivo.")}</p>
               <Button variant="primary" icon={<LogIn className="h-4 w-4" />} onClick={onLogin}>{t('Accedi con Google')}</Button>
+              {withEmail ? (
+                <EmailAuth onDone={(u, created) => { setWithEmail(false); onEmailDone(u, created); }} onCancel={() => setWithEmail(false)} />
+              ) : (
+                <Button onClick={() => setWithEmail(true)}>{t('Usa email e password')}</Button>
+              )}
             </>
           )}
         </section>

@@ -1,16 +1,25 @@
 import { initializeApp } from 'firebase/app';
 import {
   connectAuthEmulator,
+  createUserWithEmailAndPassword,
   deleteUser,
+  EmailAuthProvider,
   getAuth,
   GoogleAuthProvider,
+  linkWithCredential,
+  linkWithPopup,
   onAuthStateChanged,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
+  sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithCredential,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
-  type User
+  updateProfile,
+  type User,
+  type UserCredential
 } from 'firebase/auth';
 import {
   collection,
@@ -26,7 +35,7 @@ import {
 } from 'firebase/firestore';
 import { Capacitor } from '@capacitor/core';
 import { readJSON, removeKey, writeJSON } from '../lib/storage';
-import { t } from '../lib/i18n';
+import { lang, t } from '../lib/i18n';
 // prima di getAuth: guarda se c'è un accesso salvato, per la diagnostica e per non mostrare l'accesso troppo presto
 import '../lib/authProbe';
 
@@ -57,6 +66,8 @@ if (!EMULATOR && !env.VITE_FIREBASE_API_KEY && env.MODE !== 'test') console.erro
 
 export const app = initializeApp(EMULATOR ? { apiKey: 'demo-key', authDomain: 'localhost', projectId: 'demo-ferro', appId: 'demo-app' } : firebaseConfig);
 export const auth = getAuth(app);
+// email di verifica e di nuova password nella lingua dell'app
+auth.languageCode = lang;
 if (EMULATOR) connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
 
 /**
@@ -223,9 +234,22 @@ export async function ensureGoogleToken(service: GoogleService = 'sheets'): Prom
     return accessToken;
   }
   const user = auth.currentUser;
-  const result = user
-    ? await reauthenticateWithPopup(user, provider(service))
-    : await signInWithPopup(auth, provider(service));
+  let result: UserCredential;
+  if (!user) result = await signInWithPopup(auth, provider(service));
+  else if (hasGoogle(user)) result = await reauthenticateWithPopup(user, provider(service));
+  else {
+    // account con email e password: si collega Google, che serve solo per il foglio o Google Health
+    try {
+      result = await linkWithPopup(user, provider(service));
+    } catch (err) {
+      // quell'account Google è già di un altro utente Ferro: il permesso per il foglio vale comunque
+      const already = (err as { code?: string }).code === 'auth/credential-already-in-use';
+      const token = already ? GoogleAuthProvider.credentialFromError(err as never)?.accessToken : undefined;
+      if (!token) throw err;
+      storeToken(service, user, token);
+      return token;
+    }
+  }
   const token = GoogleAuthProvider.credentialFromResult(result)?.accessToken;
   if (!token) throw new Error(t('Google non ha restituito il permesso richiesto.'));
   storeToken(service, result.user, token);
@@ -268,16 +292,10 @@ export async function logout() {
  * degli esercizi, sessioni, misure, pasti e il documento utente su Firestore, poi l'utente di Firebase Auth e i dati locali.
  * Le regole Firestore devono consentire `delete` sul documento users/{uid}.
  */
-export async function deleteAccount(): Promise<void> {
+export async function deleteAccount(password?: string): Promise<void> {
   const user = auth.currentUser;
   if (!user) throw new Error(t('Nessun account connesso.'));
-  if (isNativeApp()) {
-    const { idToken, accessToken } = await nativeGoogle([]);
-    if (!idToken && !accessToken) throw new Error(t('Google non ha restituito le credenziali.'));
-    await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken, accessToken));
-  } else {
-    await reauthenticateWithPopup(user, provider());
-  }
+  await reauthenticate(user, password);
   const userRef = doc(db, 'users', user.uid);
   // voti sui collegamenti degli esercizi (exerciseLinks/{chiave}/votes/{uid}), elencati in linkVotes
   const voted = ((await getDoc(userRef)).get('linkVotes') as unknown[] | undefined) ?? [];
@@ -298,6 +316,77 @@ export async function deleteAccount(): Promise<void> {
   await deleteDoc(userRef);
   await deleteUser(user);
   clearLocalData();
+}
+
+/** Rifà l'accesso prima di un'operazione delicata: con la password se c'è, altrimenti con Google. */
+async function reauthenticate(user: User, password?: string) {
+  if (password && hasPassword(user) && user.email) {
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+    return;
+  }
+  if (!hasGoogle(user)) throw Object.assign(new Error(t('Scrivi la password del tuo account.')), { code: 'auth/missing-password' });
+  if (isNativeApp()) {
+    const { idToken, accessToken } = await nativeGoogle([]);
+    if (!idToken && !accessToken) throw new Error(t('Google non ha restituito le credenziali.'));
+    await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken, accessToken));
+  } else {
+    await reauthenticateWithPopup(user, provider());
+  }
+}
+
+/* ---------- accesso con email e password ---------- */
+
+export const hasGoogle = (user: User) => user.providerData.some((p) => p.providerId === 'google.com');
+export const hasPassword = (user: User) => user.providerData.some((p) => p.providerId === 'password');
+
+/** Indirizzo a cui riportano i link delle email (verifica, nuova password): l'app stessa. */
+function actionSettings() {
+  if (typeof window === 'undefined' || EMULATOR || isNativeApp()) return undefined;
+  return { url: window.location.origin + window.location.pathname };
+}
+
+/** Registrazione: crea l'account, salva il nome (se c'è) e manda l'email di verifica. */
+export async function signUpWithEmail(email: string, password: string, name?: string): Promise<User> {
+  const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  const displayName = name?.trim();
+  if (displayName) await updateProfile(user, { displayName }).catch(() => undefined);
+  await sendEmailVerification(user, actionSettings()).catch(() => undefined);
+  return user;
+}
+
+export async function signInWithEmail(email: string, password: string): Promise<User> {
+  return (await signInWithEmailAndPassword(auth, email.trim(), password)).user;
+}
+
+/** Email per scegliere una nuova password. Non dice se l'indirizzo esiste (protezione di Firebase). */
+export async function resetPassword(email: string): Promise<void> {
+  await sendPasswordResetEmail(auth, email.trim(), actionSettings());
+}
+
+export async function resendVerification(): Promise<void> {
+  if (auth.currentUser) await sendEmailVerification(auth.currentUser, actionSettings());
+}
+
+/** Aggiunge una password a un account entrato con Google: poi si entra anche con email e password. */
+export async function addPassword(password: string): Promise<void> {
+  const user = auth.currentUser;
+  if (!user?.email) throw new Error(t('Nessun account connesso.'));
+  await linkWithCredential(user, EmailAuthProvider.credential(user.email, password));
+  await user.reload();
+}
+
+/** Collega Google a un account con email e password: stessi dati, due modi per entrare. */
+export async function linkGoogle(): Promise<void> {
+  const user = auth.currentUser;
+  if (!user) throw new Error(t('Nessun account connesso.'));
+  if (isNativeApp()) {
+    const { idToken, accessToken } = await nativeGoogle([]);
+    if (!idToken && !accessToken) throw new Error(t('Google non ha restituito le credenziali.'));
+    await linkWithCredential(user, GoogleAuthProvider.credential(idToken, accessToken));
+  } else {
+    await linkWithPopup(user, provider());
+  }
+  await user.reload();
 }
 
 /** Cancella tutto ciò che Ferro tiene su questo dispositivo (chiavi irontrack:*). */
@@ -322,5 +411,15 @@ export function authErrorMessage(err: unknown): string {
   if (code.includes('popup-blocked')) return t('Il browser ha bloccato il popup di Google. Consenti i popup per questo sito e riprova.');
   if (code.includes('unauthorized-domain')) return t('Questo dominio non è autorizzato in Firebase. Aggiungilo in Authentication > Impostazioni > Domini autorizzati.');
   if (code.includes('network')) return t('Nessuna connessione. Riprova quando sei online.');
+  if (code.includes('email-already-in-use')) return t('Questo indirizzo ha già un account. Accedi; se lo usi con Google, entra con Google e aggiungi una password in Account e dati.');
+  if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found') || code.includes('invalid-login-credentials')) return t('Email o password non corrette.');
+  if (code.includes('invalid-email')) return t("L'indirizzo email non è valido.");
+  if (code.includes('weak-password') || code.includes('password-does-not-meet-requirements')) return t('La password deve avere almeno 8 caratteri.');
+  if (code.includes('missing-password')) return t('Scrivi la password del tuo account.');
+  if (code.includes('too-many-requests')) return t('Troppi tentativi. Aspetta qualche minuto e riprova.');
+  if (code.includes('credential-already-in-use') || code.includes('account-exists-with-different-credential')) return t('Questo account Google è già collegato a un altro account Ferro.');
+  if (code.includes('provider-already-linked')) return t('Questo metodo di accesso è già collegato.');
+  if (code.includes('requires-recent-login')) return t('Per sicurezza esci, rientra e riprova.');
+  if (code.includes('operation-not-allowed')) return t("L'accesso con email non è ancora attivo. Riprova più tardi.");
   return err instanceof Error ? err.message : t('Accesso non riuscito.');
 }

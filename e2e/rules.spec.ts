@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, collection, serverTimestamp, setDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, getDocs, collection, increment, serverTimestamp, setDoc, deleteDoc, Timestamp } from 'firebase/firestore';
 
 /** Regole di firestore.rules: chi può leggere e scrivere cosa (senza browser, direttamente sull'emulatore). */
 let env: RulesTestEnvironment;
@@ -65,5 +65,31 @@ test.describe('Regole Firestore', () => {
     await assertFails(deleteDoc(doc(lucia, 'exerciseLinks/panca-piana/votes/mario')));
     await assertSucceeds(deleteDoc(doc(mario, 'exerciseLinks/panca-piana/votes/mario')));
     expect(true).toBe(true);
+  });
+
+  test('segnalazioni di errore: solo con un account, senza dati in più, solo il contatore cresce, nessuno le legge', async () => {
+    const mario = env.authenticatedContext('mario').firestore();
+    const lucia = env.authenticatedContext('lucia').firestore();
+    const anon = env.unauthenticatedContext().firestore();
+    const report = { kind: 'react', message: 'TypeError: x is undefined', stack: 'at f (/app/assets/index.js:1:2)', release: '2.8.0', platform: 'ios-pwa' };
+    const send = (db: typeof mario, extra: Record<string, unknown> = {}, id = '202612_2-8-0_ios-pwa_abc') =>
+      setDoc(doc(db, 'errorReports', id), { ...report, count: increment(1), lastAt: serverTimestamp(), expireAt: Timestamp.fromDate(new Date(Date.UTC(2027, 5, 1))), ...extra }, { merge: true });
+
+    await assertFails(send(anon)); // senza account no
+    await assertSucceeds(send(mario)); // crea con count 1
+    await assertSucceeds(send(lucia)); // un altro utente aumenta il contatore
+    await assertFails(send(mario, { uid: 'mario' })); // campi in più
+    await assertFails(send(mario, { email: 'x@y.it' }, 'altro'));
+    await assertFails(send(mario, { count: 50 })); // contatore falso
+    await assertFails(send(mario, { platform: 'iphone-15' }, 'altro2')); // piattaforma non prevista
+    await assertFails(send(mario, { message: 'x'.repeat(301) }, 'altro3')); // troppo lungo
+    await assertFails(send(mario, {}, 'id non valido'));
+    await assertFails(getDoc(doc(mario, 'errorReports/202612_2-8-0_ios-pwa_abc')));
+    await assertFails(getDocs(collection(lucia, 'errorReports')));
+    await assertFails(deleteDoc(doc(mario, 'errorReports/202612_2-8-0_ios-pwa_abc')));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const snap = await getDoc(doc(ctx.firestore(), 'errorReports/202612_2-8-0_ios-pwa_abc'));
+      expect(snap.data()?.count).toBe(2);
+    });
   });
 });

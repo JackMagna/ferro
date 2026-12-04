@@ -69,5 +69,31 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
       allow delete: if isOwner(userId);
     }
+
+    // Segnalazioni anonime degli errori (src/services/errorReports.ts): senza uid né dati personali.
+    // Solo chi ha un account può scriverle (protegge la quota gratuita); nessuno le legge dall'app, si leggono dalla console.
+    // Un documento per errore, versione, piattaforma e mese: lo si crea con count 1 o si aumenta count di 1.
+    function isErrorReport(d) {
+      return d.keys().hasOnly(['kind', 'message', 'stack', 'release', 'platform', 'count', 'lastAt', 'expireAt'])
+        && d.kind in ['error', 'promise', 'react', 'native']
+        && d.message is string && d.message.size() <= 300
+        && d.stack is string && d.stack.size() <= 1500
+        && d.release is string && d.release.size() <= 40
+        && d.platform in ['android-app', 'android-web', 'ios-pwa', 'ios-web', 'desktop']
+        && d.count is int
+        && d.lastAt == request.time
+        && d.expireAt is timestamp;
+    }
+    match /errorReports/{reportId} {
+      allow read, delete: if false;
+      allow create: if isSignedIn()
+        && reportId.size() <= 100 && reportId.matches('^[A-Za-z0-9_\\-]+$')
+        && isErrorReport(request.resource.data)
+        && request.resource.data.count == 1;
+      allow update: if isSignedIn()
+        && isErrorReport(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'lastAt', 'message', 'stack'])
+        && request.resource.data.count == resource.data.count + 1;
+    }
   }
 }

@@ -1,7 +1,7 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { cpSync, existsSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -35,9 +35,12 @@ const requireFirebaseKey = (): Plugin => ({
 
 const version = `${(process.env.VERCEL_GIT_COMMIT_SHA ?? 'locale').slice(0, 7)} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
 
+/** Versione del pacchetto (package.json): accompagna le segnalazioni di errore dal sito. */
+const release = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
+
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: { __APP_VERSION__: JSON.stringify(version), __APP_RELEASE__: JSON.stringify(release) },
   // i test nel browser (e2e/) li esegue Playwright con gli emulatori: `bun run test:e2e`
   test: { exclude: ['**/node_modules/**', 'e2e/**', 'e2e-android/**', 'android/**'] },
   plugins: [

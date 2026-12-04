@@ -21,8 +21,11 @@ import '@fontsource/space-mono/latin-700.css';
 import '@fontsource/doto/latin-800.css';
 import './index.css';
 import { initTheme } from './lib/theme';
+import { installErrorReporting } from './services/errorReports';
 
 initTheme();
+// errori anonimi: registro sul dispositivo e, con un account, Firestore (Account e dati → Segnalazioni di errore)
+installErrorReporting();
 
 // Dopo un nuovo deploy il telefono può avere in cache file vecchi: si ricarica una volta sola.
 const hadController = !!navigator.serviceWorker?.controller;

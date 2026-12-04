@@ -17,6 +17,7 @@ import { consentDate } from '../../lib/consent';
 import { LICENSES_URL, NEWS_URL, PRIVACY_URL } from '../../lib/links';
 import { t } from '../../lib/i18n';
 import { GymCardPanel } from './GymCardPanel';
+import { ErrorReportsPanel } from './ErrorReportsPanel';
 import { DeleteAccount, SignInMethods } from './SignInMethods';
 import { EmailAuth } from '../onboarding/EmailAuth';
 
@@ -133,6 +134,8 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
             />
           </div>
         </section>
+
+        <ErrorReportsPanel signedIn={!!user} />
 
         <div className="space-y-2 border-t border-line pt-4 text-sm text-faint">
           <p>{t("Versione dell'app:")} {typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : t('sviluppo')}</p>

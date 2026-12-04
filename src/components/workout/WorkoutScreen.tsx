@@ -41,7 +41,8 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
   const { byId } = useLibrary();
   // doppio schermo (Surface Duo aperto su due schermi): a destra i comandi come su telefono, a sinistra foto e muscoli
   const dual = useMediaQuery('(horizontal-viewport-segments: 2)');
-  const wide = useMediaQuery('(min-width: 768px)') && !dual;
+  // due colonne (comandi + foto e muscoli) quando accanto alla barra laterale c'è posto per entrambe (iPhone Fold aperto)
+  const wide = useMediaQuery('(min-width: 900px)') && !dual;
   const xl = useMediaQuery('(min-width: 1280px)') && !dual;
   const [leftPane, setLeftPane] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -270,7 +271,7 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
   const lastTime = lastSetsFor(sessions, exercise.id, exercise.name);
 
   return (
-    <div className="space-y-4 pb-28 sm:space-y-5 lg:pb-24">
+    <div className="space-y-4 pb-28 sm:space-y-5 side:pb-24">
       {/* Giorno, settimana, cardio */}
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-2">
@@ -297,7 +298,7 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
 
       {!xl && <ExerciseList layout="row" exercises={day.exercises} sets={draft.sets} activeIndex={exIndex} onSelect={goTo} />}
 
-      <div className={`grid gap-6 ${xl ? 'grid-cols-[15rem_minmax(0,1fr)_22rem]' : wide ? 'grid-cols-[minmax(0,1fr)_minmax(0,20rem)]' : 'grid-cols-1'}`}>
+      <div className={`grid gap-6 ${xl ? 'grid-cols-[15rem_minmax(0,1fr)_22rem]' : wide ? 'grid-cols-[minmax(0,1fr)_minmax(0,16rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]' : 'grid-cols-1'}`}>
         {xl && <ExerciseList layout="column" exercises={day.exercises} sets={draft.sets} activeIndex={exIndex} onSelect={goTo} />}
         {plan.kind === 'carico' || plan.kind === 'tenuta' ? (
         <SetLogger
@@ -345,8 +346,8 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
       </div>
 
       {/* Barra di fine allenamento */}
-      <div className="px-safe dual-fixed-right fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink/95 backdrop-blur lg:bottom-0 lg:left-60 lg:pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 lg:px-8">
+      <div className="px-safe dual-fixed-right fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink/95 backdrop-blur side:bottom-0 side:left-56 side:pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">{t('{done} di {total} serie', { done: totals.done, total: totals.total })}</p>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">

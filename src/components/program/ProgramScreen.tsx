@@ -84,7 +84,7 @@ export function ProgramScreen(props: Props) {
   };
 
   return (
-    <div className={`space-y-6 ${draft ? 'pb-40 lg:pb-24' : ''}`}>
+    <div className={`space-y-6 ${draft ? 'pb-40 side:pb-24' : ''}`}>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-bold">{shown.title || t('Scheda')}</h1>
@@ -169,8 +169,8 @@ export function ProgramScreen(props: Props) {
       />
 
       {draft && (
-        <div className="px-safe dual-fixed-right fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink/95 backdrop-blur lg:bottom-0 lg:left-60 lg:pb-[env(safe-area-inset-bottom)]">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2.5 lg:px-8">
+        <div className="px-safe dual-fixed-right fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink/95 backdrop-blur side:bottom-0 side:left-56 side:pb-[env(safe-area-inset-bottom)]">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
             <Button variant="ghost" onClick={reset}>{t('Ripristina scheda iniziale')}</Button>
             <span className="flex-1" />
             <Button onClick={() => setDraft(null)}>{t('Annulla')}</Button>

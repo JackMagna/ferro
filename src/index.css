@@ -286,6 +286,12 @@ html[data-mode="light"] .text-plate {
  * a sinistra la barra delle sezioni (e, in Allenamento, foto e muscoli dell'esercizio), a destra l'app
  * come su un telefono. Nulla attraversa la cerniera. Le variabili esistono solo con due segmenti.
  */
+/*
+ * «side»: schermi larghi e non bassi (iPad, iPhone Fold aperto, Galaxy Fold aperto, computer): barra laterale
+ * al posto della testata e della barra in basso (linee guida Apple: con lo spazio «regular» la barra delle schede
+ * diventa una barra laterale). Non sul telefono in orizzontale, troppo basso per l'elenco delle sezioni.
+ */
+@custom-variant side (@media (min-width: 44rem) and (min-height: 30rem));
 @custom-variant dual (@media (horizontal-viewport-segments: 2));
 @media (horizontal-viewport-segments: 2) {
   .dual-pane-left { width: env(viewport-segment-width 0 0) !important; }

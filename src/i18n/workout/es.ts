@@ -182,5 +182,8 @@ const x: Record<string, string> = {
   "Recupero finito": "Descanso terminado",
   "{name} completato: passa al prossimo esercizio": "{name} completado: pasa al siguiente ejercicio",
   "{name}, serie {n}: {next}": "{name}, serie {n}: {next}",
+  "corpo libero": "peso corporal",
+  "corpo libero + {kg}": "peso corporal + {kg}",
+  "posizione {n}": "posición {n}",
 };
 export default x;

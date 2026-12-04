@@ -2,6 +2,18 @@ import type { BlockFormat, DietDay, DietPlan, FoodEntry, Measurement, MealType, 
 import { DEFAULT_PROGRAM } from '../data/defaultProgram';
 import { volumeOf } from '../lib/stats';
 
+/** Carichi scritti nel foglio: { settimana: [kg…] }, solo numeri positivi */
+function normalizeSheetLoads(v: unknown): Record<number, number[]> | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const out: Record<number, number[]> = {};
+  for (const [k, list] of Object.entries(v as Record<string, unknown>)) {
+    if (!Array.isArray(list)) continue;
+    const kg = list.map(Number).filter((n) => Number.isFinite(n) && n > 0 && n <= 500);
+    if (kg.length && Number(k) > 0) out[Number(k)] = kg;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 type Loose = Record<string, unknown>;
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v)) ? Number(v) : d);
 const str = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
@@ -144,6 +156,7 @@ export function normalizeProgram(raw: unknown): WorkoutProgram {
         restTimeSec: Math.max(0, num(e.restTimeSec, 120)),
         sheetRow: e.sheetRow ? num(e.sheetRow) : undefined,
         cellMode: e.cellMode === 'loads' ? 'loads' : undefined,
+        sheetLoads: normalizeSheetLoads(e.sheetLoads),
         activity: ACTIVITIES.includes(e.activity as never) ? e.activity : undefined,
         blockId: str(e.blockId) || undefined,
         weeks: Object.fromEntries(Object.entries(e.weeks ?? {}).map(([k, v]) => [Number(k), String(v)]))

@@ -1,8 +1,9 @@
-import type { BlockResult, ProgramDay, SetLog, WorkoutProgram, WorkoutSession } from '../../types';
+import type { BlockResult, ProgramDay, ProgramExercise, SetLog, WorkoutProgram, WorkoutSession } from '../../types';
 import { parsePrescription } from '../../lib/prescription';
 import { planFor, plannedTotals } from '../../lib/activity';
 export { plannedSetCount } from '../../lib/activity';
-import { lastSetsFor } from '../../lib/stats';
+import { lastSetsFor, personalBest } from '../../lib/stats';
+import { plannedWeights } from '../../lib/load';
 import { readJSON, removeKey, writeJSON } from '../../lib/storage';
 import { isBonusSession } from '../../lib/bonusDay';
 import { isOffProgramSession } from '../../lib/lessons';
@@ -77,12 +78,28 @@ export function buildDraft(day: ProgramDay, week: number, sessions: WorkoutSessi
     const p = parsePrescription(ex.weeks[week]);
     const fallbackWeight = ex.sectionType === 'core' ? 0 : 20;
     const skip = Math.min(doneBefore[ex.id] ?? 0, p.reps.length);
-    sets[ex.id] = p.reps.slice(skip).map((reps, j) => {
-      const i = skip + j;
-      return { weightKg: last[i]?.weightKg ?? last[last.length - 1]?.weightKg ?? fallbackWeight, reps, completed: false };
+    // carico del coach per la settimana, poi l'ultima volta (o quanto scritto a mano nel foglio), poi il valore di riserva
+    const weights = plannedWeights({
+      sets: p.reps.length,
+      load: p.load,
+      percent: p.percent,
+      last: last.map((s) => s.weightKg),
+      sheet: sheetLoadsFor(ex, week),
+      oneRepMax: p.percent ? personalBest(sessions, ex.id, ex.name)?.oneRepMax : undefined,
+      fallback: fallbackWeight
     });
+    sets[ex.id] = p.reps.slice(skip).map((reps, j) => ({ weightKg: weights[skip + j], reps, completed: false }));
   }
   return { dayId: day.id, week, startedAt: null, sets, exIndex: 0, setIndex: 0, hr: { sum: 0, count: 0, max: 0 } };
+}
+
+/** Carichi scritti a mano nel foglio: quelli della settimana, altrimenti dell'ultima settimana prima. */
+export function sheetLoadsFor(ex: ProgramExercise, week: number): number[] | undefined {
+  const loads = ex.sheetLoads;
+  if (!loads) return undefined;
+  if (loads[week]?.length) return loads[week];
+  const prev = Object.keys(loads).map(Number).filter((w) => w < week && loads[w]?.length).sort((a, b) => b - a)[0];
+  return prev !== undefined ? loads[prev] : undefined;
 }
 
 /** Allenamento suggerito: il giorno dopo l'ultimo fatto, nella stessa settimana del programma. Il giorno bonus non sposta la sequenza. */

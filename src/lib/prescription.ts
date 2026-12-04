@@ -1,4 +1,5 @@
 import { t } from './i18n';
+import { describeLoad, extractLoad, type LoadSpec } from './load';
 
 /** Un pezzo della prescrizione: «4x8-10», «2x15», «1xMAX». */
 export interface PrescriptionPart {
@@ -35,6 +36,8 @@ export interface Prescription {
   perSide?: boolean;
   /** dropset, rest-pause, stripping, «3x(10+10)» */
   dropset?: boolean;
+  /** carico scritto dal coach: «40 kg», «60/65/70 kg», «+2,5 kg», «corpo libero», «manubri da 12» (vedi lib/load.ts) */
+  load?: LoadSpec;
 }
 
 /** Ripetizioni proposte quando la scheda dice "MAX" */
@@ -110,7 +113,7 @@ function parsePart(raw: string, extras: Partial<Prescription>): PrescriptionPart
     return [{ sets: clampSets(Number(combo[1])), reps: clampReps(Number(combo[2])), isMax: false }];
   }
   // «4x8-10», «3x10/12», «3 serie da 8-12»: forbice
-  const range = s.match(/(\d+)\s*X\s*(?:X\s*)?(?:DA\s*|DI\s*)?(\d+)\s*(?:-|\/|A)\s*(\d+)(?!\s*[-/]\s*\d)/);
+  const range = s.match(/(\d+)\s*X\s*(?:X\s*)?(?:DA\s*|DI\s*)?(\d+)\s*(?:-|\/|A)\s*(\d+)(?!\s*[-/]\s*\d)(?!\s*(?:['’′"″”]|MIN|SEC|ORE))/);
   if (range) {
     const [a, b] = [Number(range[2]), Number(range[3])].sort((x, y) => x - y);
     return [{ sets: clampSets(Number(range[1])), reps: clampReps(a), repsMax: b > a ? b : undefined, isMax: false }];
@@ -142,8 +145,11 @@ function parsePart(raw: string, extras: Partial<Prescription>): PrescriptionPart
 export function parsePrescription(raw: string | undefined | null): Prescription {
   if (!raw || !raw.trim()) return fallback();
   const text = raw.trim().toUpperCase().replace(/×/g, 'X').replace(/\s+/g, ' ');
-  const increaseWeight = /AUMENTO|\+\s*PESO|(?:^|[^A-Z])UP(?![A-Z])/.test(text);
-  const { rest, extras } = extractExtras(text.replace(/AUMENTO(?:\s*(?:DI\s*)?(?:PESO|CARICO))?|\+\s*PESO/g, ' '));
+  // i carichi si tolgono per primi: «10-12 kg» non sono ripetizioni, «3x10x40» ha tre numeri
+  const { rest: noLoad, load } = extractLoad(text);
+  const increaseWeight = /AUMENT|\+\s*PESO|(?:^|[^A-Z])UP(?![A-Z])/.test(text) || (load?.addKg ?? 0) > 0;
+  const { rest, extras } = extractExtras(noLoad.replace(/AUMENT[A-Z]*(?:\s*(?:DI\s*)?(?:PESO|CARICO))?|\+\s*PESO/g, ' '));
+  if (load) extras.load = load;
 
   // le parti si sommano: «2x15 + 1xMAX»; il «+» dentro «4x6+6» o «3x(10+10)» resta nella serie
   const pieces = rest.split(/\+(?!\s*\d+\s*\)?(?:\s|$|[^X0-9]))/).map((x) => x.trim()).filter(Boolean);
@@ -203,6 +209,8 @@ export function describePrescription(raw: string | undefined): string {
   if (p.rpe !== undefined) extra.push(`RPE ${String(p.rpe).replace('.', ',')}`);
   if (p.rir !== undefined) extra.push(`RIR ${p.rir}`);
   if (p.tempo) extra.push(t('tempo {tempo}', { tempo: p.tempo }));
+  const loadText = describeLoad(p.load);
+  if (loadText) extra.unshift(loadText);
   if (extra.length) base = `${base} ${extra.join(' · ')}`;
   return p.increaseWeight ? t('{base}, aumenta il carico', { base }) : base;
 }

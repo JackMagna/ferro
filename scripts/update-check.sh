@@ -29,6 +29,8 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep 15; texts avvio
+# emulatore appena acceso: a volte compare «Pixel Launcher isn't responding»
+if grep -q "isn't responding" $OUT/ui.xml; then tap "Wait"; sleep 5; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; sleep 15; texts avvio-2; fi
 tap "Use without an account"; tap "Usa senza account"; sleep 10
 tap "Skip"; tap "Salta"; sleep 3
 tap "Allow"; tap "Consenti"; sleep 2

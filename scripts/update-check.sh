@@ -30,7 +30,12 @@ adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep 15; texts avvio
 # emulatore appena acceso: a volte compare «Pixel Launcher isn't responding»
-if grep -q "isn't responding" $OUT/ui.xml; then tap "Wait"; sleep 5; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; sleep 15; texts avvio-2; fi
+# («Wait» a volte non basta: si chiude il launcher, che Android riavvia, e si riapre Ferro; fino a 4 volte)
+for k in 1 2 3 4; do
+  grep -q "isn't responding" $OUT/ui.xml || break
+  tap "Close app" || tap "Wait"; sleep 5
+  adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; sleep 15; texts avvio-$((k + 1))
+done
 tap "Use without an account"; tap "Usa senza account"; sleep 10
 tap "Skip"; tap "Salta"; sleep 3
 tap "Allow"; tap "Consenti"; sleep 2

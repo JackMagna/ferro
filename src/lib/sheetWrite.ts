@@ -68,12 +68,14 @@ export function planAnnotations(program: WorkoutProgram, session: WorkoutSession
   const plans: CellPlan[] = [];
   const byExercise = new Map<string, SetEntry[]>();
   for (const s of session.sets) {
+    // un esercizio sostituito al volo non va nella riga del coach; dei due lati si scrive la serie una volta
+    if (s.replaces || s.side === 'dx') continue;
     const ex = exercises.find((e) => (s.exerciseId && e.id === s.exerciseId) || key(e.name) === key(s.exerciseName));
     if (ex) byExercise.set(ex.id, [...(byExercise.get(ex.id) ?? []), s]);
   }
   for (const [id, own] of byExercise) {
     const ex = exercises.find((e) => e.id === id)!;
-    const sets = isBonusSession(session) ? setsWithEarlier(session, id, history) : own;
+    const sets = isBonusSession(session) ? setsWithEarlier(session, id, history).filter((x) => !x.replaces && x.side !== 'dx') : own;
     const prescription = ex.weeks[session.weekNumber] ?? '';
     if (!ex.sheetRow || !prescription) continue;
     // cardio, nuoto, tenute, blocchi: per ora non si scrive nel foglio (il formato va concordato con i coach)

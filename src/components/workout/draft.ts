@@ -1,11 +1,13 @@
-import type { BlockResult, ProgramDay, SetLog, WorkoutProgram, WorkoutSession } from '../../types';
+import type { BlockResult, ProgramDay, ProgramExercise, SetLog, WorkoutProgram, WorkoutSession } from '../../types';
 import { parsePrescription } from '../../lib/prescription';
 import { planFor, plannedTotals } from '../../lib/activity';
 export { plannedSetCount } from '../../lib/activity';
-import { lastSetsFor } from '../../lib/stats';
+import { lastSetsFor, personalBest } from '../../lib/stats';
+import { plannedWeights } from '../../lib/load';
 import { readJSON, removeKey, writeJSON } from '../../lib/storage';
 import { isBonusSession } from '../../lib/bonusDay';
 import { isOffProgramSession } from '../../lib/lessons';
+import { isUnilateral, splitSides } from '../../lib/setDetails';
 
 export interface WorkoutDraft {
   dayId: string;
@@ -18,6 +20,18 @@ export interface WorkoutDraft {
   hr: { sum: number; count: number; max: number };
   /** risultati dei blocchi (AMRAP, For Time…) scritti durante l'allenamento */
   blockResults?: Record<string, BlockResult>;
+  /** note scritte sugli esercizi, per id dell'esercizio della scheda */
+  notes?: Record<string, string>;
+  /** esercizi sostituiti al volo: id dell'esercizio della scheda → esercizio fatto al suo posto */
+  swaps?: Record<string, ExerciseSwap>;
+}
+
+/** Esercizio fatto al posto di quello della scheda (macchina occupata, dolore…) */
+export interface ExerciseSwap {
+  /** id dell'esercizio con cui si salvano le serie: quello di un'altra giornata della scheda o «sub-…» */
+  id: string;
+  name: string;
+  libraryId?: string;
 }
 
 const KEY = 'irontrack:workout-draft';
@@ -33,7 +47,11 @@ export function isValidDraft(d: unknown): d is WorkoutDraft {
   if (!x.sets || typeof x.sets !== 'object') return false;
   return Object.values(x.sets).every(
     (list) => Array.isArray(list) && list.every((s) => s && isNum(s.weightKg) && isNum(s.reps) && typeof s.completed === 'boolean')
-  ) && (x.blockResults === undefined || (typeof x.blockResults === 'object' && x.blockResults !== null));
+  ) && (x.blockResults === undefined || (typeof x.blockResults === 'object' && x.blockResults !== null))
+    && (x.notes === undefined || (typeof x.notes === 'object' && x.notes !== null && Object.values(x.notes).every((n) => typeof n === 'string')))
+    && (x.swaps === undefined || (typeof x.swaps === 'object' && x.swaps !== null
+      && Object.values(x.swaps).every((w) => !!w && typeof w.id === 'string' && typeof w.name === 'string')))
+    && Object.values(x.sets).every((list) => list.every((s) => s.drops === undefined || (Array.isArray(s.drops) && s.drops.every((d) => d && isNum(d.weightKg) && isNum(d.reps)))));
 }
 
 
@@ -62,7 +80,9 @@ export function buildDraft(day: ProgramDay, week: number, sessions: WorkoutSessi
   const sets: Record<string, SetLog[]> = {};
   for (const ex of day.exercises) {
     const plan = planFor(ex, week);
-    const last = lastSetsFor(sessions, ex.id, ex.name);
+    // dei due lati della stessa serie si guarda il primo: i carichi restano uno per serie
+    const lastAll = lastSetsFor(sessions, ex.id, ex.name);
+    const last = lastAll.filter((x, i) => !(x.side === 'dx' && lastAll[i - 1]?.side === 'sx'));
     if (plan.kind === 'tenuta') {
       const skip = Math.min(doneBefore[ex.id] ?? 0, plan.sets);
       sets[ex.id] = Array.from({ length: plan.sets - skip }, (_, j) => ({ weightKg: last[skip + j]?.weightKg ?? 0, reps: 0, durationSec: plan.timeSec, completed: false }));
@@ -77,12 +97,30 @@ export function buildDraft(day: ProgramDay, week: number, sessions: WorkoutSessi
     const p = parsePrescription(ex.weeks[week]);
     const fallbackWeight = ex.sectionType === 'core' ? 0 : 20;
     const skip = Math.min(doneBefore[ex.id] ?? 0, p.reps.length);
-    sets[ex.id] = p.reps.slice(skip).map((reps, j) => {
-      const i = skip + j;
-      return { weightKg: last[i]?.weightKg ?? last[last.length - 1]?.weightKg ?? fallbackWeight, reps, completed: false };
+    // carico del coach per la settimana, poi l'ultima volta (o quanto scritto a mano nel foglio), poi il valore di riserva
+    const weights = plannedWeights({
+      sets: p.reps.length,
+      load: p.load,
+      percent: p.percent,
+      last: last.map((s) => s.weightKg),
+      sheet: sheetLoadsFor(ex, week),
+      oneRepMax: p.percent ? personalBest(sessions, ex.id, ex.name)?.oneRepMax : undefined,
+      fallback: fallbackWeight
     });
+    const planned = p.reps.slice(skip).map((reps, j) => ({ weightKg: weights[skip + j], reps, completed: false }));
+    // l'ultima volta l'esercizio è stato fatto per lato: si riparte già divisi in sinistro e destro
+    sets[ex.id] = isUnilateral(lastAll) ? splitSides(planned) : planned;
   }
   return { dayId: day.id, week, startedAt: null, sets, exIndex: 0, setIndex: 0, hr: { sum: 0, count: 0, max: 0 } };
+}
+
+/** Carichi scritti a mano nel foglio: quelli della settimana, altrimenti dell'ultima settimana prima. */
+export function sheetLoadsFor(ex: ProgramExercise, week: number): number[] | undefined {
+  const loads = ex.sheetLoads;
+  if (!loads) return undefined;
+  if (loads[week]?.length) return loads[week];
+  const prev = Object.keys(loads).map(Number).filter((w) => w < week && loads[w]?.length).sort((a, b) => b - a)[0];
+  return prev !== undefined ? loads[prev] : undefined;
 }
 
 /** Allenamento suggerito: il giorno dopo l'ultimo fatto, nella stessa settimana del programma. Il giorno bonus non sposta la sequenza. */

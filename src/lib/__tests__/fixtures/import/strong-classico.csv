@@ -1,0 +1,21 @@
+Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE
+2026-09-01 18:32:10,"Push A",1h 5m,"Bench Press (Barbell)",W,40.0,10,0,0,"","Spalla ok, stanco",
+2026-09-01 18:32:10,"Push A",1h 5m,"Bench Press (Barbell)",1,80.0,8,0,0,"","Spalla ok, stanco",8
+2026-09-01 18:32:10,"Push A",1h 5m,"Bench Press (Barbell)",Rest Timer,0,0,0,120,"","Spalla ok, stanco",
+2026-09-01 18:32:10,"Push A",1h 5m,"Bench Press (Barbell)",2,80.0,7,0,0,"","Spalla ok, stanco",8.5
+2026-09-01 18:32:10,"Push A",1h 5m,"Bench Press (Barbell)",3,77.5,8,0,0,"ultima a cedimento, ""brutta""","Spalla ok, stanco",9
+2026-09-01 18:32:10,"Push A",1h 5m,"Lateral Raise (Dumbbell)",1,10.0,15,0,0,"","Spalla ok, stanco",
+2026-09-01 18:32:10,"Push A",1h 5m,"Lateral Raise (Dumbbell)",2,10.0,13,0,0,"","Spalla ok, stanco",
+2026-09-01 18:32:10,"Push A",1h 5m,"Lateral Raise (Dumbbell)",D,6.0,12,0,0,"","Spalla ok, stanco",
+2026-09-01 18:32:10,"Push A",1h 5m,"Chest Press (Machine)",1,60.0,12,0,0,"","Spalla ok, stanco",
+2026-09-01 18:32:10,"Push A",1h 5m,"Landmine Press",1,25.0,10,0,0,"","Spalla ok, stanco",
+2026-09-03 07:05:00,"Pull A",58m,"Lat Pulldown (Cable)",1,55.0,10,0,0,"","",
+2026-09-03 07:05:00,"Pull A",58m,"Lat Pulldown (Cable)",2,55.0,9,0,0,"","",
+2026-09-03 07:05:00,"Pull A",58m,"Seated Row (Cable)",1,50.0,12,0,0,"","",
+2026-09-03 07:05:00,"Pull A",58m,"Panca piana manubri",1,24.0,10,0,0,"","",
+2026-09-03 07:05:00,"Pull A",58m,"Plank",1,0,0,0,60,"","",
+2026-09-03 07:05:00,"Pull A",58m,"Running",1,0,0,3.2,1080,"","",
+2026-09-03 07:05:00,"Pull A",58m,"Pull Up",1,0,0,0,0,"non fatta","",
+2026-09-05 10:00:00,"Gambe",1h 20m,"Squat (Barbell)",1,100.0,5,0,0,"","",
+2026-09-05 10:00:00,"Gambe",1h 20m,"Squat (Barbell)",2,100.0,5,0,0,"","",
+2026-09-05 10:00:00,"Gambe",1h 20m,"Leg Press",1,180.0,10,0,0,"","",

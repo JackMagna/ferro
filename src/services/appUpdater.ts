@@ -11,12 +11,14 @@ export interface DownloadProgress {
   status: 'running' | 'done' | 'failed';
   done: number;
   total: number;
+  /** codice di DownloadManager quando il download fallisce (es. 1009 file già esistente, 1002 risposta HTTP sbagliata) */
+  reason?: number;
 }
 interface FerroUpdatePlugin {
   status(): Promise<UpdaterStatus>;
   schedule(): Promise<UpdaterStatus>;
   openInstallSettings(): Promise<UpdaterStatus>;
-  download(o: { url: string; title: string }): Promise<{ id: number }>;
+  download(o: { url: string; title: string; version: string }): Promise<{ id: number }>;
   progress(o: { id: number }): Promise<DownloadProgress>;
   install(): Promise<void>;
 }
@@ -54,12 +56,12 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Scarica l'APK e apre il programma di installazione di Android.
  * `onProgress` riceve la frazione scaricata (0–1, o null se la dimensione non è nota).
  */
-export async function downloadAndInstall(url: string, title: string, onProgress: (f: number | null) => void): Promise<void> {
-  const { id } = await plugin.download({ url, title });
+export async function downloadAndInstall(url: string, title: string, version: string, onProgress: (f: number | null) => void): Promise<void> {
+  const { id } = await plugin.download({ url, title, version });
   for (;;) {
     await wait(500);
     const p = await plugin.progress({ id });
-    if (p.status === 'failed') throw new Error('download');
+    if (p.status === 'failed') throw new Error(`download non riuscito (codice ${p.reason ?? '?'})`);
     onProgress(p.total > 0 ? Math.min(1, p.done / p.total) : null);
     if (p.status === 'done') break;
   }

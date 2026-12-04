@@ -33,6 +33,8 @@ const de: Record<string, string> = {
   'Fatto': 'Fertig',
   'Ferro è per chi ha almeno 14 anni.': 'Ferro ist für Personen ab 14 Jahren.',
   'Fine recupero e ultimi secondi': 'Ende der Pause und letzte Sekunden',
+  'Avviso a schermo bloccato': 'Signal bei gesperrtem Bildschirm',
+  'La fine del recupero suona anche col telefono bloccato. Mette in pausa la musica di altre app.': 'Das Ende der Pause ertönt auch bei gesperrtem Handy. Hält Musik aus anderen Apps an.',
   'Foto del fronte': 'Foto der Vorderseite',
   'Foto del retro': 'Foto der Rückseite',
   'Fronte della tessera': 'Vorderseite der Karte',

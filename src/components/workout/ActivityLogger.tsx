@@ -26,13 +26,15 @@ interface Props {
   onNext?: () => void;
   /** risultato del blocco, se l'esercizio fa parte di un AMRAP, For Time… */
   blockSlot?: ReactNode;
+  /** nota della seduta e nota della volta scorsa */
+  noteSlot?: ReactNode;
 }
 
 /**
  * Diario per ciò che non è «carico × ripetizioni»: cardio a tempo o distanza, ripetute, nuoto, esercizi di un blocco,
  * righe non capite (si mostra il testo del coach). Una voce sola da segnare come fatta, con durata e distanza modificabili.
  */
-export function ActivityLogger({ exercise, week, plan, set, lastTime, position, onChange, onComplete, onPrev, onNext, blockSlot }: Props) {
+export function ActivityLogger({ exercise, week, plan, set, lastTime, position, onChange, onComplete, onPrev, onNext, blockSlot, noteSlot }: Props) {
   const activity = exercise.activity ?? activityOf(exercise.name);
   const swim = activity === 'nuoto';
   const text = exercise.weeks[week] ?? '';
@@ -65,10 +67,12 @@ export function ActivityLogger({ exercise, week, plan, set, lastTime, position, 
         {lastText && <p className="text-sm text-muted">{t('Ultima volta:')} <span className="tabular-nums text-chalk/80">{lastText}</span></p>}
       </header>
 
+      {noteSlot}
+
       {blockSlot}
 
       {set && (
-        <div className="space-y-3">
+        <div className="contents space-y-3">
           {withDuration && (
             <NumberStepper
               label={t('Durata')} unit="min" value={Math.round((set.durationSec ?? 0) / 60)} steps={[1, 5]}
@@ -86,7 +90,7 @@ export function ActivityLogger({ exercise, week, plan, set, lastTime, position, 
           {plan.kind === 'intervalli' && (
             <NumberStepper label={t('Ripetute fatte')} unit={t('rip')} value={set.reps} steps={[1]} size="lg" onChange={(v) => onChange({ reps: v })} />
           )}
-          <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+8.25rem)] z-20 -mx-4 bg-gradient-to-t from-ink from-70% to-transparent px-4 pb-1 pt-4 lg:bottom-[5.25rem]">
+          <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+8.25rem)] z-20 -mx-4 bg-gradient-to-t from-ink from-70% to-transparent px-4 pb-1 pt-4 side:bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] [@media(max-height:500px)]:static">
             <Button
               block
               size="lg"

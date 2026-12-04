@@ -1,6 +1,7 @@
 import type { ProgramBlock, ProgramDay, ProgramExercise, SectionType, WorkoutProgram } from '../types';
 import { looksLikeActivityText, parseBlockHeader } from './activity';
 import { isPrescriptionText, parsePrescription } from './prescription';
+import { athleteLoads } from './load';
 
 export interface ParsedSheet {
   program: WorkoutProgram;
@@ -226,6 +227,15 @@ export function parseCoachSheet(rows: string[][], tab = ''): ParsedSheet {
       const inferred: SectionType = values.length && values.every((v) => /max/i.test(v)) ? 'core' : values.length && values.every((v) => /^\d+\s*-\s*\d+/.test(v)) ? 'cedimento' : 'progressione';
       const type: SectionType = ownIsMax ? 'core' : section?.type ?? inferred;
       const usesSection = !ownIsMax && !!section;
+      // carichi scritti a mano dall'atleta nelle settimane già fatte («75. 7-6», «40/42,5», nota dell'app «3X10 · 40 kg»)
+      const sheetLoads: Record<number, number[]> = {};
+      Object.entries(cols).forEach(([w, j]) => {
+        const raw = cell(r, j);
+        const kept = cleanCell(raw);
+        if (kept && !raw.includes(' · ') && own[Number(w)]) return; // è la prescrizione del coach
+        const kg = athleteLoads(raw);
+        if (kg) sheetLoads[Number(w)] = kg;
+      });
       const note = noteCol >= 0 ? cell(r, noteCol) : '';
       exercises.push({
         id: `ex-${di + 1}-${exercises.length + 1}`,
@@ -237,6 +247,7 @@ export function parseCoachSheet(rows: string[][], tab = ''): ParsedSheet {
         restTimeSec: (values.length ? parsePrescription(values[0]).restSec : undefined) ?? (usesSection ? section?.rest ?? 120 : type === 'core' ? 90 : 120),
         weeks,
         cellMode: inherits ? 'loads' : undefined,
+        ...(Object.keys(sheetLoads).length ? { sheetLoads } : {}),
         sheetRow: i + 1
       });
     }

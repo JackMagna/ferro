@@ -275,6 +275,35 @@ html[data-mode="light"] .text-plate {
   padding-top: env(safe-area-inset-top, 0px);
 }
 
+/* Notch in orizzontale (iPhone): testata, barre fisse e contenuto restano fuori dalle aree sicure di lato */
+@utility px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/*
+ * Doppio schermo con la cerniera in verticale (Surface Duo e simili, app aperta su entrambi gli schermi):
+ * a sinistra la barra delle sezioni (e, in Allenamento, foto e muscoli dell'esercizio), a destra l'app
+ * come su un telefono. Nulla attraversa la cerniera. Le variabili esistono solo con due segmenti.
+ */
+/*
+ * «side»: schermi larghi e non bassi (iPad, iPhone Fold aperto, Galaxy Fold aperto, computer): barra laterale
+ * al posto della testata e della barra in basso (linee guida Apple: con lo spazio «regular» la barra delle schede
+ * diventa una barra laterale). Non sul telefono in orizzontale, troppo basso per l'elenco delle sezioni.
+ */
+@custom-variant side (@media (min-width: 44rem) and (min-height: 30rem));
+@custom-variant dual (@media (horizontal-viewport-segments: 2));
+@media (horizontal-viewport-segments: 2) {
+  .dual-pane-left { width: env(viewport-segment-width 0 0) !important; }
+  .dual-pane-right { padding-left: env(viewport-segment-left 1 0) !important; }
+  .dual-fixed-right { left: env(viewport-segment-left 1 0) !important; }
+}
+/* Cerniera in orizzontale (schermi uno sopra l'altro): le finestre a comparsa stanno tutte nello schermo di sotto */
+@media (vertical-viewport-segments: 2) {
+  .dual-pane-right { padding-top: env(viewport-segment-top 0 1) !important; }
+  .dual-pane-right > [role="dialog"] { max-height: calc(env(viewport-segment-height 0 1) - 3rem) !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

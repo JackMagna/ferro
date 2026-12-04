@@ -46,7 +46,7 @@ export function SignInMethods({ user }: { user: User }) {
         {withPassword && <li>{t('Email e password')}{user.emailVerified ? '' : ` · ${t('email non verificata')}`}</li>}
       </ul>
       {withPassword && !user.emailVerified && (
-        <Button size="sm" disabled={busy} onClick={() => void run(resendVerification, t('Email di verifica inviata a {email}', { email: user.email ?? '' }))}>
+        <Button size="sm" disabled={busy} onClick={() => void run(resendVerification, t('Email di verifica inviata a {email}. Se non la vedi, guarda nella posta indesiderata.', { email: user.email ?? '' }))}>
           {t("Invia di nuovo l'email di verifica")}
         </Button>
       )}

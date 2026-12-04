@@ -33,6 +33,8 @@ const es: Record<string, string> = {
   'Fatto': 'Listo',
   'Ferro è per chi ha almeno 14 anni.': 'Ferro es para mayores de 14 años.',
   'Fine recupero e ultimi secondi': 'Fin del descanso y últimos segundos',
+  'Avviso a schermo bloccato': 'Aviso con la pantalla bloqueada',
+  'La fine del recupero suona anche col telefono bloccato. Mette in pausa la musica di altre app.': 'El fin del descanso suena aunque el teléfono esté bloqueado. Pausa la música de otras apps.',
   'Foto del fronte': 'Foto del anverso',
   'Foto del retro': 'Foto del reverso',
   'Fronte della tessera': 'Anverso de la tarjeta',

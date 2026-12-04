@@ -1,10 +1,15 @@
 /** Segnali sonori brevi con Web Audio (nessun file da scaricare) e vibrazione, entrambi disattivabili. */
 import { readJSON, writeJSON } from './storage';
 
-export interface FeedbackPrefs { sound: boolean; vibration: boolean }
+export interface FeedbackPrefs {
+  sound: boolean;
+  vibration: boolean;
+  /** iPhone e browser: segnale di fine recupero anche a schermo bloccato (lib/lockAlarm.ts) */
+  lockAlarm: boolean;
+}
 const FEEDBACK_KEY = 'irontrack:feedback';
 const feedbackListeners = new Set<() => void>();
-let prefs: FeedbackPrefs = { sound: true, vibration: true, ...readJSON<Partial<FeedbackPrefs>>(FEEDBACK_KEY, {}) };
+let prefs: FeedbackPrefs = { sound: true, vibration: true, lockAlarm: false, ...readJSON<Partial<FeedbackPrefs>>(FEEDBACK_KEY, {}) };
 export const getFeedback = () => prefs;
 export const subscribeFeedback = (cb: () => void) => {
   feedbackListeners.add(cb);

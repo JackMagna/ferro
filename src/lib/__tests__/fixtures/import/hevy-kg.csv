@@ -1,0 +1,12 @@
+"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
+"Push Day","15 Nov 2026, 18:02","15 Nov 2026, 19:10","Buona sessione","Bench Press (Barbell)",,"",0,"warmup",50,8,,,
+"Push Day","15 Nov 2026, 18:02","15 Nov 2026, 19:10","Buona sessione","Bench Press (Barbell)",,"",1,"normal",85,6,,,8
+"Push Day","15 Nov 2026, 18:02","15 Nov 2026, 19:10","Buona sessione","Bench Press (Barbell)",,"",2,"normal",85,6,,,8.5
+"Push Day","15 Nov 2026, 18:02","15 Nov 2026, 19:10","Buona sessione","Bench Press (Barbell)",,"",3,"failure",85,5,,,10
+"Push Day","15 Nov 2026, 18:02","15 Nov 2026, 19:10","Buona sessione","Lateral Raise (Cable)",0,"",0,"normal",7.5,15,,,
+"Push Day","15 Nov 2026, 18:02","15 Nov 2026, 19:10","Buona sessione","Triceps Pushdown (Cable - Straight Bar)",0,"",0,"normal",30,12,,,
+"Push Day","15 Nov 2026, 18:02","15 Nov 2026, 19:10","Buona sessione","Lateral Raise (Cable)",0,"",1,"dropset",5,10,,,
+"Push Day","15 Nov 2026, 18:02","15 Nov 2026, 19:10","Buona sessione","Treadmill",,"",0,"normal",,,1.5,600,
+"Leg Day","17 Nov 2026, 07:30","17 Nov 2026, 08:45","","Hip Thrust (Barbell)",,"",0,"normal",120,10,,,
+"Leg Day","17 Nov 2026, 07:30","17 Nov 2026, 08:45","","Leg Extension (Machine)",,"",0,"normal",45,12,,,
+"Leg Day","17 Nov 2026, 07:30","17 Nov 2026, 08:45","","Spinte con manubri su fitball",,"",0,"normal",20,10,,,

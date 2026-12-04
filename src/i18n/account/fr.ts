@@ -1,6 +1,9 @@
 /** Accesso con email e password e metodi di accesso (fr). Chiave = testo italiano nel codice (vedi src/lib/i18n.ts). */
 const x: Record<string, string> = {
-  "Account creato. Ti abbiamo mandato un'email per verificare l'indirizzo.": "Compte créé. Nous vous avons envoyé un e-mail pour vérifier l’adresse.",
+  "Account creato. Ti abbiamo mandato un'email per verificare l'indirizzo: se non la vedi, guarda nella posta indesiderata.": "Compte créé. Nous vous avons envoyé un e-mail pour vérifier l’adresse : si vous ne le voyez pas, regardez dans les spams.",
+  "Account creato, ma l'email di verifica non è partita. Puoi rimandarla da Account e dati.": "Compte créé, mais l’e-mail de vérification n’est pas parti. Vous pouvez le renvoyer depuis Compte et données.",
+  "Email di verifica inviata a {email}. Se non la vedi, guarda nella posta indesiderata.": "E-mail de vérification envoyé à {email}. Si vous ne le voyez pas, regardez dans les spams.",
+  "Se esiste un account con questo indirizzo, ti abbiamo mandato un link per scegliere una nuova password. Arriva da «noreply» in pochi minuti: se non la vedi, guarda nella posta indesiderata o in Promozioni.": "Si un compte existe avec cette adresse, nous vous avons envoyé un lien pour choisir un nouveau mot de passe. Il arrive de « noreply » en quelques minutes : si vous ne le voyez pas, regardez dans les spams ou dans Promotions.",
   "Usa email e password": "Utiliser e-mail et mot de passe",
   "La password deve avere almeno 8 caratteri.": "Le mot de passe doit contenir au moins 8 caractères.",
   "Password aggiunta: ora puoi entrare anche con email e password.": "Mot de passe ajouté : vous pouvez aussi vous connecter avec e-mail et mot de passe.",
@@ -8,7 +11,6 @@ const x: Record<string, string> = {
   "Google": "Google",
   "Email e password": "E-mail et mot de passe",
   "email non verificata": "e-mail non vérifié",
-  "Email di verifica inviata a {email}": "E-mail de vérification envoyé à {email}",
   "Invia di nuovo l'email di verifica": "Renvoyer l’e-mail de vérification",
   "Collega Google per entrare con un tocco e per usare il foglio del coach.": "Associez Google pour vous connecter en un geste et utiliser la feuille de votre coach.",
   "Google collegato al tuo account.": "Google associé à votre compte.",
@@ -19,7 +21,6 @@ const x: Record<string, string> = {
   "Scrivi la password per confermare": "Saisissez le mot de passe pour confirmer",
   "L'indirizzo email non è valido.": "L’adresse e-mail n’est pas valide.",
   "Scrivi la password del tuo account.": "Saisissez le mot de passe de votre compte.",
-  "Se esiste un account con questo indirizzo, ti abbiamo mandato un link per scegliere una nuova password. Guarda anche nella posta indesiderata.": "Si un compte existe avec cette adresse, nous vous avons envoyé un lien pour choisir un nouveau mot de passe. Regardez aussi dans les spams.",
   "Crea un account": "Créer un compte",
   "Nuova password": "Nouveau mot de passe",
   "Accedi con email": "Se connecter par e-mail",

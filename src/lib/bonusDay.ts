@@ -10,6 +10,7 @@
  * Gli esercizi del bonus hanno lo stesso id di quelli della scheda: le serie contano per i giorni originali
  * (record, ultimo carico, foglio del coach) e, una volta fatte, spariscono dal bonus.
  */
+import { plannedExerciseId } from './setDetails';
 import type { ProgramDay, SetEntry, WorkoutProgram, WorkoutSession } from '../types';
 import { plannedSetCount } from './activity';
 import { todayISO } from './ids';
@@ -49,7 +50,12 @@ export function computeBonusDay(program: WorkoutProgram, sessions: WorkoutSessio
   const programWeek = Math.min(Math.max(1, latest.weekNumber), program.totalWeeks);
 
   const doneSets = new Map<string, number>();
-  week.forEach((s) => s.sets.forEach((set) => doneSets.set(set.exerciseId, (doneSets.get(set.exerciseId) ?? 0) + 1)));
+  // un sostituto conta per l'esercizio che ha preso il posto; i due lati della stessa serie contano una volta
+  week.forEach((s) => s.sets.forEach((set, i) => {
+    if (set.side === 'dx' && s.sets[i - 1]?.side === 'sx' && s.sets[i - 1].exerciseId === set.exerciseId) return;
+    const id = plannedExerciseId(set);
+    doneSets.set(id, (doneSets.get(id) ?? 0) + 1);
+  }));
   const trainedDays = new Set(week.filter((s) => !isBonusSession(s)).map((s) => s.dayId));
   const lastTrainedIdx = Math.max(-1, ...program.days.map((d, i) => (trainedDays.has(d.id) ? i : -1)));
 

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Check, ChevronLeft, ChevronRight, RotateCcw } from '../ui/icons';
+import { Check, ChevronLeft, ChevronRight, Minus, Plus, RefreshCw, RotateCcw, X } from '../ui/icons';
 import type { ProgramExercise, SetEntry, SetLog } from '../../types';
 import { describePrescription, parsePrescription } from '../../lib/prescription';
 import { formatLoad } from '../../lib/ids';
@@ -8,6 +8,7 @@ import { NumberStepper } from './NumberStepper';
 import { WEIGHT_STEPS, decimalText, getWeightStep, setWeightStep, stepButtons } from '../../lib/weightStep';
 import { Button } from '../ui/Button';
 import { t } from '../../lib/i18n';
+import { SIDE_LABEL, dropsText, isUnilateral, nextDrop, setLabel } from '../../lib/setDetails';
 
 interface Props {
   exercise: ProgramExercise;
@@ -28,9 +29,18 @@ interface Props {
   holds?: boolean;
   /** descrizione già pronta della prescrizione (per le tenute) */
   description?: string;
+  /** divide le serie da fare in sinistro e destro, o le riunisce */
+  onToggleSides?: () => void;
+  /** nota della seduta e nota della volta scorsa */
+  noteSlot?: ReactNode;
+  /** apre la scelta dell'esercizio da fare al posto di questo */
+  onSwap?: () => void;
+  /** nome dell'esercizio della scheda, se questo lo sostituisce */
+  swappedFrom?: string;
+  onUndoSwap?: () => void;
 }
 
-export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, restSlot, holds, description }: Props) {
+export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, restSlot, holds, description, onToggleSides, noteSlot, onSwap, swappedFrom, onUndoSwap }: Props) {
   const current = sets[setIndex];
   // passo del carico di questo esercizio, ricordato sul dispositivo
   const [step, setStep] = useState(() => getWeightStep(exercise.name));
@@ -43,7 +53,12 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
 
   const amount = (s: { weightKg: number; reps: number; durationSec?: number }) =>
     holds ? `${s.weightKg ? `${formatLoad(s.weightKg)} kg · ` : ''}${s.durationSec ?? 0}"` : `${formatLoad(s.weightKg)}×${s.reps}`;
-  const lastSummary = lastTime.length ? lastTime.map(amount).join('  ') : null;
+  const withExtras = (s: SetEntry) =>
+    [s.side ? SIDE_LABEL[s.side] : '', amount(s), dropsText(s.drops, formatLoad)].filter(Boolean).join(' ');
+  const lastSummary = lastTime.length ? lastTime.map(withExtras).join('  ') : null;
+  const sides = isUnilateral(sets);
+  const drops = current?.drops ?? [];
+  const setDrops = (list: typeof drops) => onChange(setIndex, { drops: list.length ? list : undefined });
 
   return (
     <section aria-labelledby="exercise-title" className="space-y-4">
@@ -55,7 +70,25 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
           <span aria-hidden="true">·</span>
           <span>{t('Recupero {time}', { time: exercise.restTimeSec >= 60 ? `${Math.round((exercise.restTimeSec / 60) * 10) / 10} min` : `${exercise.restTimeSec} s` })}</span>
         </div>
-        <h2 id="exercise-title" className="font-display text-2xl font-bold leading-tight sm:text-4xl">{exercise.name}</h2>
+        <div className="flex items-start gap-2">
+          <h2 id="exercise-title" className="min-w-0 flex-1 font-display text-2xl font-bold leading-tight sm:text-4xl">{exercise.name}</h2>
+          {onSwap && (
+            <button
+              type="button"
+              onClick={onSwap}
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold text-muted hover:text-chalk"
+              aria-label={t('Sostituisci {name} con un altro esercizio', { name: exercise.name })}
+            >
+              <RefreshCw className="h-4 w-4" /> {t('Sostituisci')}
+            </button>
+          )}
+        </div>
+        {swappedFrom && (
+          <p className="text-sm text-muted">
+            {t('Al posto di')} <span className="text-chalk/90">{swappedFrom}</span>
+            {onUndoSwap && <> · <button type="button" onClick={onUndoSwap} className="font-semibold text-plate underline underline-offset-2">{t('Torna alla scheda')}</button></>}
+          </p>
+        )}
         <p className="text-lg">
           <span className="font-semibold text-plate">{prescription || '—'}</span>
           {prescription && <span className="text-muted"> ({description ?? describePrescription(prescription)})</span>}
@@ -64,6 +97,8 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
         {exercise.warmupNote && <p className="text-sm text-muted">{t('Prima: {note}', { note: exercise.warmupNote })}</p>}
         {lastSummary && <p className="text-sm text-muted">{t('Ultima volta:')} <span className="tabular-nums text-chalk/80">{lastSummary}</span></p>}
       </header>
+
+      {noteSlot}
 
       <div role="tablist" aria-label={t('Serie')} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {sets.map((s, i) => (
@@ -77,19 +112,37 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
               i === setIndex ? 'border-chalk bg-chalk text-ink' : s.completed ? 'border-go/50 text-go' : 'border-line text-muted'
             }`}
           >
-            <span className="text-sm font-semibold">{t('Serie {n}', { n: i + 1 })}</span>
-            <span className="text-xs tabular-nums">{s.completed ? amount(s) : holds ? `${s.durationSec ?? 0}"` : `${formatLoad(s.weightKg)} kg`}</span>
+            <span className="whitespace-nowrap text-sm font-semibold">{setLabel(sets, i)}</span>
+            <span className="text-xs tabular-nums">
+              {s.completed ? amount(s) : holds ? `${s.durationSec ?? 0}"` : `${formatLoad(s.weightKg)} kg`}
+              {s.drops?.length ? ` ↘${s.drops.length}` : ''}
+            </span>
           </button>
         ))}
         <button type="button" onClick={onAddSet} className="h-14 shrink-0 rounded-xl border border-dashed border-line px-3 text-sm text-muted hover:text-chalk">
           {t('+ Serie')}
         </button>
       </div>
+      {onToggleSides && !holds && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={sides}
+          onClick={onToggleSides}
+          className="-mt-2 inline-flex h-11 items-center gap-2 text-sm text-muted hover:text-chalk"
+        >
+          <span className={`relative h-6 w-10 rounded-full transition ${sides ? 'bg-go' : 'bg-raised'}`} aria-hidden="true">
+            <span className={`absolute top-1 h-4 w-4 rounded-full bg-chalk transition-[left] ${sides ? 'left-5' : 'left-1'}`} />
+          </span>
+          {t('Per lato (sinistro e destro)')}
+        </button>
+      )}
 
       {current && (
-        <div className="space-y-3">
+        <div className="contents space-y-3">
+          {/* «contents»: il pulsante fisso può salire fino al titolo dell'esercizio, così sui telefoni bassi si vede subito */}
           <NumberStepper
-            label={t('Carico, serie {n}', { n: setIndex + 1 })} unit="kg" value={current.weightKg} decimals steps={stepButtons(step)}
+            label={t('Carico, {serie}', { serie: setLabel(sets, setIndex, true) })} unit="kg" value={current.weightKg} decimals steps={stepButtons(step)}
             onChange={(v) => onChange(setIndex, { weightKg: v })}
             extra={
               <label className="inline-flex h-8 items-center gap-1 text-sm text-muted">
@@ -110,8 +163,41 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
           ) : (
             <NumberStepper label={p.isMax ? t('Ripetizioni (al massimo)') : t('Ripetizioni')} unit={t('rip')} value={current.reps} min={1} steps={[1]} size="lg" onChange={(v) => onChange(setIndex, { reps: v })} />
           )}
+          {!holds && (
+            <div className="space-y-2">
+              {drops.map((d, j) => (
+                <div key={j} className="flex items-center gap-1 rounded-xl border border-line px-1.5 py-1" role="group" aria-label={t('Scalata {n}', { n: j + 1 })}>
+                  <span className="w-5 shrink-0 text-center text-plate" aria-hidden="true">↘</span>
+                  <MiniStepper
+                    label={t('Carico scalata {n}', { n: j + 1 })} value={d.weightKg} unit="kg" step={step} decimals
+                    onChange={(v) => setDrops(drops.map((x, k) => (k === j ? { ...x, weightKg: v } : x)))}
+                  />
+                  <span className="text-muted" aria-hidden="true">×</span>
+                  <MiniStepper
+                    label={t('Ripetizioni scalata {n}', { n: j + 1 })} value={d.reps} unit={t('rip')} step={1} min={1}
+                    onChange={(v) => setDrops(drops.map((x, k) => (k === j ? { ...x, reps: v } : x)))}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setDrops(drops.filter((_, k) => k !== j))}
+                    className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:text-stop"
+                    aria-label={t('Togli scalata {n}', { n: j + 1 })}
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setDrops([...drops, nextDrop(drops[drops.length - 1] ?? current, step)])}
+                className="h-11 rounded-xl border border-dashed border-line px-3 text-sm text-muted hover:text-chalk"
+              >
+                {t('+ Scalata (dropset)')}
+              </button>
+            </div>
+          )}
           {/* Resta sempre visibile sopra le barre in basso mentre si scorre */}
-          <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+8.25rem)] z-20 -mx-4 bg-gradient-to-t from-ink from-70% to-transparent px-4 pb-1 pt-4 lg:bottom-[5.25rem]">
+          <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+8.25rem)] z-20 -mx-4 bg-gradient-to-t from-ink from-70% to-transparent px-4 pb-1 pt-4 side:bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] [@media(max-height:500px)]:static">
             {restSlot}
             <Button
               block
@@ -121,7 +207,7 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
               onClick={onComplete}
               className="h-16 font-display text-xl shadow-lg shadow-black/40"
             >
-              {current.completed ? t('Serie {n} fatta: aggiorna', { n: setIndex + 1 }) : t('Completa serie {n}', { n: setIndex + 1 })}
+              {current.completed ? t('{serie} fatta: aggiorna', { serie: setLabel(sets, setIndex) }) : t('Completa {serie}', { serie: setLabel(sets, setIndex, true) })}
             </Button>
           </div>
         </div>
@@ -134,5 +220,25 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
         </Button>
       </div>
     </section>
+  );
+}
+
+/** Numero piccolo con − e + (scalate del dropset): bersagli da 44px, valore scritto per intero. */
+function MiniStepper({ label, value, unit, step, min = 0, decimals, onChange }: {
+  label: string; value: number; unit: string; step: number; min?: number; decimals?: boolean; onChange: (v: number) => void;
+}) {
+  const bump = (d: number) => onChange(Math.max(min, Math.round((value + d) * 1000) / 1000));
+  return (
+    <div className="flex items-center" role="group" aria-label={label}>
+      <button type="button" onClick={() => bump(-step)} className="inline-flex h-11 w-9 items-center justify-center rounded-lg text-muted hover:text-chalk" aria-label={t('{label}: meno {n}', { label, n: decimalText(step) })}>
+        <Minus className="h-4 w-4" />
+      </button>
+      <span className="min-w-[3rem] text-center font-semibold tabular-nums" aria-live="polite">
+        {decimals ? decimalText(value) : value}<span className="ml-0.5 text-xs font-normal text-muted">{unit}</span>
+      </span>
+      <button type="button" onClick={() => bump(step)} className="inline-flex h-11 w-9 items-center justify-center rounded-lg text-muted hover:text-chalk" aria-label={t('{label}: più {n}', { label, n: decimalText(step) })}>
+        <Plus className="h-4 w-4" />
+      </button>
+    </div>
   );
 }

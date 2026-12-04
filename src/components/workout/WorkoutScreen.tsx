@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { Heart } from '../ui/icons';
 import { workoutNoticeState } from '../../lib/workoutNotice';
 import { askWorkoutNotice, clearWorkoutNotice, showWorkoutNotice } from '../../services/workoutNotice';
-import type { ProgramDay, SetLog, WorkoutProgram, WorkoutSession } from '../../types';
+import type { ProgramDay, ProgramExercise, SetLog, WorkoutProgram, WorkoutSession } from '../../types';
 import { useLibrary } from '../../hooks/useLibrary';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { isPersonalRecord, lastSetsFor, volumeOf } from '../../lib/stats';
@@ -10,13 +11,19 @@ import { formatKg, formatLoad, newId, todayISO } from '../../lib/ids';
 import { getFeedback, sound, subscribeFeedback, unlockAudio, vibrate } from '../../lib/sound';
 import type { HeartRateConnection } from '../../services/heartRate';
 import { BONUS_DAY_ID, computeBonusDay } from '../../lib/bonusDay';
-import { buildDraft, clearDraft, draftHasProgress, loadDraft, saveDraft, suggestNext, type WorkoutDraft } from './draft';
+import { buildDraft, clearDraft, draftHasProgress, loadDraft, saveDraft, suggestNext, type ExerciseSwap, type WorkoutDraft } from './draft';
+import { isUnilateral, lastNoteFor, logicalIndexes, logicalSetCount, mergeSides, sessionNotes, splitSides, substituteId, swapOptions } from '../../lib/setDetails';
+import { suggestLibraryId } from '../../lib/exerciseMatch';
+import { normalize } from '../../lib/exerciseLibrary';
+import { ExerciseNote } from './ExerciseNote';
+import { SwapPicker, type SwapOption } from './SwapPicker';
 import { ExerciseList } from './ExerciseList';
 import { SetLogger } from './SetLogger';
 import { ActivityLogger, BlockResultCard } from './ActivityLogger';
 import { describePlan, planFor } from '../../lib/activity';
 import { ExerciseAside } from './ExerciseAside';
 import { RestTimer } from './RestTimer';
+import { armLockAlarm, lockAlarmEnabled } from '../../lib/lockAlarm';
 import { HeartRateSheet } from './HeartRateSheet';
 import { Segmented } from '../ui/Segmented';
 import { Button } from '../ui/Button';
@@ -36,9 +43,16 @@ interface Props {
 
 export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLinkExercise }: Props) {
   const toast = useToast();
-  const { byId } = useLibrary();
-  const wide = useMediaQuery('(min-width: 768px)');
-  const xl = useMediaQuery('(min-width: 1280px)');
+  const { byId, list: library } = useLibrary();
+  // doppio schermo (Surface Duo aperto su due schermi): a destra i comandi come su telefono, a sinistra foto e muscoli
+  const dual = useMediaQuery('(horizontal-viewport-segments: 2)');
+  // due colonne (comandi + foto e muscoli) quando accanto alla barra laterale c'è posto per entrambe (iPhone Fold aperto)
+  const wide = useMediaQuery('(min-width: 900px)') && !dual;
+  const xl = useMediaQuery('(min-width: 1280px)') && !dual;
+  const [leftPane, setLeftPane] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setLeftPane(dual ? document.getElementById('pane-left') : null);
+  }, [dual]);
 
   // giorno bonus: esercizi saltati nei giorni precedenti della settimana (compare solo se ce ne sono)
   const bonus = useMemo(() => computeBonusDay(program, sessions), [program, sessions]);
@@ -55,6 +69,7 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
   const [hrOpen, setHrOpen] = useState(false);
   const [hr, setHr] = useState<HeartRateConnection | null>(null);
   const [bpm, setBpm] = useState<number | null>(null);
+  const [swapOpen, setSwapOpen] = useState(false);
 
   // Prima apertura: prepara l'allenamento suggerito
   useEffect(() => {
@@ -96,16 +111,23 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
 
   const totals = useMemo(() => {
     const all = Object.entries(draft?.sets ?? {}).filter(([id]) => day?.exercises.some((e) => e.id === id));
-    const sets = all.flatMap(([, l]) => l);
-    const done = sets.filter((s) => s.completed);
-    return { total: sets.length, done: done.length, volume: volumeOf(done) };
+    const done = all.flatMap(([, l]) => l).filter((s) => s.completed);
+    // per lato: una serie è fatta quando sono fatti entrambi i lati
+    const total = all.reduce((t, [, l]) => t + logicalSetCount(l), 0);
+    const doneCount = all.reduce((t, [, l]) => {
+      const idx = logicalIndexes(l);
+      const open = new Set(idx.filter((_, i) => !l[i].completed));
+      return t + new Set(idx).size - open.size;
+    }, 0);
+    return { total, done: doneCount, anyDone: done.length > 0, volume: volumeOf(done) };
   }, [draft, day]);
 
   // Notifica dell'allenamento in corso (app Android): da quando si completa la prima serie fino a Concludi
   const feedback = useSyncExternalStore(subscribeFeedback, getFeedback);
   const [restEnd, setRestEnd] = useState<number | null>(null);
   useEffect(() => {
-    const ex = draft && day?.exercises[Math.min(draft.exIndex, day.exercises.length - 1)];
+    const planned = draft && day?.exercises[Math.min(draft.exIndex, day.exercises.length - 1)];
+    const ex = planned && draft ? withSwap(planned, draft.swaps) : undefined;
     if (!draft?.startedAt || !day || !ex) {
       void clearWorkoutNotice();
       return;
@@ -145,6 +167,11 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
   // carico × ripetizioni, tenuta, cardio, nuoto, blocco o testo: decide la schermata, i record e il recupero
   const plan = planFor(exercise, draft.week);
   const block = exercise.blockId ? day.blocks?.find((b) => b.id === exercise.blockId) : undefined;
+  // esercizio sostituito al volo: si mostra e si salva quello nuovo, le serie restano al posto di quello della scheda
+  const swap = draft.swaps?.[exercise.id];
+  const shown = withSwap(exercise, draft.swaps);
+  // nell'elenco resta l'id della scheda (le serie sono salvate lì), cambia solo il nome
+  const shownExercises = day.exercises.map((e) => (draft.swaps?.[e.id] ? { ...e, name: draft.swaps[e.id].name } : e));
 
   const select = (dayId: string, week: number) => {
     // il bonus usa la settimana del programma degli allenamenti di questa settimana
@@ -178,9 +205,45 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
     setDraft((d) => {
       if (!d) return d;
       const list = d.sets[exercise.id] ?? [];
-      const last = list[list.length - 1] ?? { weightKg: 20, reps: 10, completed: false };
-      return { ...d, sets: { ...d.sets, [exercise.id]: [...list, { ...last, completed: false }] }, setIndex: list.length };
+      const { drops: _drops, ...last } = list[list.length - 1] ?? { weightKg: 20, reps: 10, completed: false };
+      // per lato: una serie nuova è una coppia sinistro + destro
+      const added = isUnilateral(list) ? [{ ...last, side: 'sx' as const, completed: false }, { ...last, side: 'dx' as const, completed: false }] : [{ ...last, completed: false }];
+      return { ...d, sets: { ...d.sets, [exercise.id]: [...list, ...added] }, setIndex: list.length };
     });
+
+  const toggleSides = () =>
+    setDraft((d) => {
+      if (!d) return d;
+      const list = d.sets[exercise.id] ?? [];
+      const next = isUnilateral(list) ? mergeSides(list) : splitSides(list);
+      return { ...d, sets: { ...d.sets, [exercise.id]: next }, setIndex: firstOpen(next) };
+    });
+
+  const setNote = (text: string) => setDraft((d) => (d ? { ...d, notes: { ...d.notes, [exercise.id]: text } } : d));
+
+  /** Sostituisce (o rimette) l'esercizio: le serie da fare prendono i carichi dell'ultima volta del nuovo esercizio. */
+  const applySwap = (next: ExerciseSwap | null) =>
+    setDraft((d) => {
+      if (!d) return d;
+      const target = next ? { id: next.id, name: next.name } : exercise;
+      const lastAll = lastSetsFor(sessions, target.id, target.name);
+      const last = lastAll.filter((x, i) => !(x.side === 'dx' && lastAll[i - 1]?.side === 'sx'));
+      const list = d.sets[exercise.id] ?? [];
+      const idx = logicalIndexes(list);
+      const sets = list.map((s, i) => {
+        if (s.completed) return s;
+        const { drops: _drops, ...rest } = s;
+        return { ...rest, weightKg: last[idx[i]]?.weightKg ?? last[last.length - 1]?.weightKg ?? s.weightKg };
+      });
+      const swaps = { ...d.swaps };
+      if (next) swaps[exercise.id] = next;
+      else delete swaps[exercise.id];
+      return { ...d, swaps, sets: { ...d.sets, [exercise.id]: sets } };
+    });
+  const pickSwap = (o: SwapOption) => {
+    if (normalize(o.name) === normalize(exercise.name)) return applySwap(null);
+    applySwap({ id: o.id ?? substituteId(o.name), name: o.name, libraryId: o.libraryId ?? (library.length ? suggestLibraryId(o.name, library) : undefined) });
+  };
 
   const complete = () => {
     unlockAudio();
@@ -188,8 +251,8 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
     const current = sets[setIndex];
     if (!current) return;
     const wasDone = current.completed;
-    const record = !wasDone && plan.kind === 'carico' && isPersonalRecord(sessions, exercise.id, exercise.name, current.weightKg, current.reps);
-    if (record) toast(t('Record su {name}: {load} × {reps}', { name: exercise.name, load: `${formatLoad(current.weightKg)}\u00a0kg`, reps: current.reps }), 'record');
+    const record = !wasDone && plan.kind === 'carico' && isPersonalRecord(sessions, shown.id, shown.name, current.weightKg, current.reps);
+    if (record) toast(t('Record su {name}: {load} × {reps}', { name: shown.name, load: `${formatLoad(current.weightKg)}\u00a0kg`, reps: current.reps }), 'record');
     sound.setDone();
     // serie registrata: un tocco breve; record: un colpo doppio, l'unico momento "espressivo"
     vibrate(record ? [30, 60, 30, 60, 90] : 20);
@@ -209,7 +272,11 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
       };
     });
     const withRest = plan.kind === 'carico' || plan.kind === 'tenuta';
-    if (!wasDone && withRest && exercise.restTimeSec > 0) setRest({ key: Date.now(), seconds: exercise.restTimeSec });
+    if (!wasDone && withRest && exercise.restTimeSec > 0) {
+      setRest({ key: Date.now(), seconds: exercise.restTimeSec });
+      // dentro il tocco, se no Safari non fa partire l'audio
+      if (lockAlarmEnabled()) armLockAlarm(Date.now() + exercise.restTimeSec * 1000);
+    }
   };
 
   const finish = () => {
@@ -217,16 +284,27 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
     // nel bonus le serie continuano la numerazione di quelle già fatte in settimana (foglio del coach)
     const offset = doneBefore(day.id) ?? {};
     const startedAt = draft.startedAt ?? endedAt;
-    const entries = day.exercises.flatMap((ex) =>
-      (draft.sets[ex.id] ?? [])
+    const entries = day.exercises.flatMap((ex) => {
+      const list = draft.sets[ex.id] ?? [];
+      // i due lati della stessa serie hanno lo stesso numero di serie
+      const idx = logicalIndexes(list);
+      const done = withSwap(ex, draft.swaps);
+      return list
         .map((s, i) => ({ s, i }))
         .filter(({ s }) => s.completed)
         .map(({ s, i }) => ({
-          exerciseId: ex.id, exerciseName: ex.name, setIndex: i + (offset[ex.id] ?? 0), weightKg: s.weightKg, reps: s.reps,
+          exerciseId: done.id, exerciseName: done.name, setIndex: idx[i] + (offset[ex.id] ?? 0), weightKg: s.weightKg, reps: s.reps,
           ...(s.durationSec ? { durationSec: s.durationSec } : {}),
-          ...(s.distanceM ? { distanceM: s.distanceM } : {})
-        }))
-    );
+          ...(s.distanceM ? { distanceM: s.distanceM } : {}),
+          ...(s.side ? { side: s.side } : {}),
+          ...(s.drops?.length ? { drops: s.drops.map((x) => ({ weightKg: x.weightKg, reps: x.reps })) } : {}),
+          ...(done.id !== ex.id ? { replaces: ex.id } : {})
+        }));
+    });
+    const notes = sessionNotes(day.exercises.map((ex) => {
+      const done = withSwap(ex, draft.swaps);
+      return { exerciseId: done.id, exerciseName: done.name, text: draft.notes?.[ex.id] ?? '' };
+    }));
     const blockResults = Object.values(draft.blockResults ?? {}).filter((b) => (day.blocks ?? []).some((x) => x.id === b.blockId));
     const session: WorkoutSession = {
       id: newId('s'),
@@ -240,6 +318,7 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
       totalVolumeKg: volumeOf(entries),
       sets: entries,
       ...(blockResults.length ? { blockResults } : {}),
+      ...(notes.length ? { notes } : {}),
       avgBpm: draft.hr.count ? Math.round(draft.hr.sum / draft.hr.count) : undefined,
       maxBpm: draft.hr.max || undefined,
       sheetsSynced: false
@@ -254,11 +333,21 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
   };
 
   const weekOptions = Array.from({ length: program.totalWeeks }, (_, i) => ({ value: i + 1, label: String(i + 1) }));
-  const libraryEx = exercise.libraryId ? byId.get(exercise.libraryId) : undefined;
-  const lastTime = lastSetsFor(sessions, exercise.id, exercise.name);
+  const libraryEx = shown.libraryId ? byId.get(shown.libraryId) : undefined;
+  const lastTime = lastSetsFor(sessions, shown.id, shown.name);
+  const noteSlot = (
+    <ExerciseNote
+      key={`${exercise.id}|${shown.id}`}
+      exerciseName={shown.name}
+      lastNote={lastNoteFor(sessions, shown.id, shown.name)}
+      value={draft.notes?.[exercise.id] ?? ''}
+      onChange={setNote}
+    />
+  );
+  const canSwap = !exercise.blockId && day.id !== BONUS_DAY_ID && !sets.some((s) => s.completed);
 
   return (
-    <div className="space-y-4 pb-28 sm:space-y-5 lg:pb-24">
+    <div className="space-y-4 pb-28 sm:space-y-5 side:pb-24">
       {/* Giorno, settimana, cardio */}
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-2">
@@ -283,15 +372,15 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
         </div>
       </div>
 
-      {!xl && <ExerciseList layout="row" exercises={day.exercises} sets={draft.sets} activeIndex={exIndex} onSelect={goTo} />}
+      {!xl && <ExerciseList layout="row" exercises={shownExercises} sets={draft.sets} activeIndex={exIndex} onSelect={goTo} />}
 
-      <div className={`grid gap-6 ${xl ? 'grid-cols-[15rem_minmax(0,1fr)_22rem]' : wide ? 'grid-cols-[minmax(0,1fr)_minmax(0,20rem)]' : 'grid-cols-1'}`}>
-        {xl && <ExerciseList layout="column" exercises={day.exercises} sets={draft.sets} activeIndex={exIndex} onSelect={goTo} />}
+      <div className={`grid gap-6 ${xl ? 'grid-cols-[15rem_minmax(0,1fr)_22rem]' : wide ? 'grid-cols-[minmax(0,1fr)_minmax(0,16rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]' : 'grid-cols-1'}`}>
+        {xl && <ExerciseList layout="column" exercises={shownExercises} sets={draft.sets} activeIndex={exIndex} onSelect={goTo} />}
         {plan.kind === 'carico' || plan.kind === 'tenuta' ? (
         <SetLogger
           holds={plan.kind === 'tenuta'}
           description={plan.kind === 'tenuta' ? describePlan(plan) : undefined}
-          exercise={exercise}
+          exercise={shown}
           week={draft.week}
           sets={sets}
           setIndex={setIndex}
@@ -304,6 +393,11 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
           onAddSet={addSet}
           onPrev={exIndex > 0 ? () => goTo(exIndex - 1) : undefined}
           onNext={exIndex < day.exercises.length - 1 ? () => goTo(exIndex + 1) : undefined}
+          onToggleSides={plan.kind === 'carico' ? toggleSides : undefined}
+          noteSlot={noteSlot}
+          onSwap={canSwap ? () => setSwapOpen(true) : undefined}
+          swappedFrom={swap ? exercise.name : undefined}
+          onUndoSwap={swap && !sets.some((s) => s.completed) ? () => applySwap(null) : undefined}
         />
         ) : (
           <ActivityLogger
@@ -314,6 +408,7 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
             lastTime={lastTime}
             position={t('{n} di {total}', { n: exIndex + 1, total: day.exercises.length })}
             onChange={(patch) => updateSet(0, patch)}
+            noteSlot={noteSlot}
             onComplete={complete}
             onPrev={exIndex > 0 ? () => goTo(exIndex - 1) : undefined}
             onNext={exIndex < day.exercises.length - 1 ? () => goTo(exIndex + 1) : undefined}
@@ -326,23 +421,34 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
             ) : undefined}
           />
         )}
-        <ExerciseAside exercise={libraryEx} name={exercise.name} collapsible={!wide} onLink={onLinkExercise && ((id) => onLinkExercise(exercise.name, id, exercise.libraryId))} />
+        {(() => {
+          const aside = <ExerciseAside exercise={libraryEx} name={shown.name} collapsible={!wide && !leftPane} onLink={onLinkExercise && !swap ? ((id) => onLinkExercise(exercise.name, id, exercise.libraryId)) : undefined} />;
+          return leftPane ? createPortal(aside, leftPane) : aside;
+        })()}
       </div>
 
       {/* Barra di fine allenamento */}
-      <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink/95 backdrop-blur lg:bottom-0 lg:left-60">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 lg:px-8">
+      <div className="px-safe dual-fixed-right fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink/95 backdrop-blur side:bottom-0 side:left-56 side:pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">{t('{done} di {total} serie', { done: totals.done, total: totals.total })}</p>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">
               <div className="h-full bg-go transition-[width]" style={{ width: `${totals.total ? (totals.done / totals.total) * 100 : 0}%` }} />
             </div>
           </div>
-          <Button variant={totals.done ? 'success' : 'secondary'} disabled={!totals.done} onClick={() => setFinishOpen(true)}>
+          <Button variant={totals.anyDone ? 'success' : 'secondary'} disabled={!totals.anyDone} onClick={() => setFinishOpen(true)}>
             {t('Concludi')}
           </Button>
         </div>
       </div>
+
+      <SwapPicker
+        open={swapOpen}
+        onClose={() => setSwapOpen(false)}
+        original={exercise.name}
+        options={swapOpen ? [...(swap ? [{ id: exercise.id, name: exercise.name, libraryId: exercise.libraryId, hint: t('In scheda') }] : []), ...swapOptions(program, day, sessions)] : []}
+        onPick={pickSwap}
+      />
 
       <HeartRateSheet
         open={hrOpen}
@@ -400,6 +506,13 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
       </Sheet>
     </div>
   );
+}
+
+/** L'esercizio come si fa oggi: quello della scheda o il suo sostituto (senza le note del coach, che erano per l'altro). */
+function withSwap(ex: ProgramExercise, swaps: Record<string, ExerciseSwap> | undefined): ProgramExercise {
+  const w = swaps?.[ex.id];
+  if (!w) return ex;
+  return { ...ex, id: w.id, name: w.name, libraryId: w.libraryId, linkedBy: undefined, note: undefined, warmupNote: undefined };
 }
 
 function firstOpen(list: SetLog[]): number {

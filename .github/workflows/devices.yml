@@ -1,0 +1,33 @@
+# Prova della PWA su iPhone, iPad e telefoni pieghevoli simulati (scripts/device-check.mjs):
+# Chromium con aree sicure (notch, barra Home) e cerniera del Surface Duo, poi WebKit (il motore di Safari) sugli iPhone e iPad.
+# Foto di ogni schermata negli artifact «prova-dispositivi». Niente account né segreti: dati finti, app senza account.
+name: Prova dispositivi
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['src/**', 'index.html', 'vite.config.ts', 'scripts/device-check.mjs', 'scripts/store-demo.mjs', '.github/workflows/devices.yml']
+
+jobs:
+  devices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions: { contents: read }
+    env:
+      VITE_FIREBASE_API_KEY: chiave-finta-per-la-prova
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Chromium (aree sicure e cerniera)
+        run: OUT=device-check/chromium node scripts/device-check.mjs
+      - name: WebKit (Safari) su iPhone e iPad
+        if: ${{ !cancelled() }}
+        run: ENGINE=webkit OUT=device-check/webkit node scripts/device-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: prova-dispositivi
+          path: device-check/
+          retention-days: 14

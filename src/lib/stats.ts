@@ -1,7 +1,8 @@
 import type { SetEntry, WorkoutSession } from '../types';
 
-export function volumeOf(sets: Pick<SetEntry, 'weightKg' | 'reps'>[]): number {
-  return Math.round(sets.reduce((acc, s) => acc + s.weightKg * s.reps, 0) * 10) / 10;
+/** Volume (kg × ripetizioni), comprese le scalate dei dropset. */
+export function volumeOf(sets: (Pick<SetEntry, 'weightKg' | 'reps'> & { drops?: SetEntry['drops'] })[]): number {
+  return Math.round(sets.reduce((acc, s) => acc + s.weightKg * s.reps + (s.drops ?? []).reduce((t, d) => t + d.weightKg * d.reps, 0), 0) * 10) / 10;
 }
 
 /** Massimale stimato (formula di Epley). Con 1 ripetizione restituisce il peso. */

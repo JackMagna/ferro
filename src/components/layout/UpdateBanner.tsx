@@ -16,7 +16,7 @@ type Step =
   | { kind: 'allow' }
   | { kind: 'download'; progress: number | null }
   | { kind: 'installing' }
-  | { kind: 'error' };
+  | { kind: 'error'; detail: string };
 
 /**
  * App Android scaricata dal sito: all'apertura avvisa se è uscita una versione nuova, con le novità.
@@ -58,10 +58,11 @@ export function UpdateBanner() {
     if (!status.canInstall) return setStep({ kind: 'allow' });
     setStep({ kind: 'download', progress: null });
     try {
-      await downloadAndInstall(apkUrlFor(latest.tag), t('Ferro {v}', { v: latest.tag }), (progress) => setStep({ kind: 'download', progress }));
+      await downloadAndInstall(apkUrlFor(latest.tag), t('Ferro {v}', { v: latest.tag }), latest.tag, (progress) => setStep({ kind: 'download', progress }));
       setStep({ kind: 'installing' });
-    } catch {
-      setStep({ kind: 'error' });
+    } catch (err) {
+      // il motivo tecnico resta visibile: serve a capire il problema se si ripete
+      setStep({ kind: 'error', detail: err instanceof Error ? err.message : String(err) });
     }
   };
 
@@ -90,7 +91,7 @@ export function UpdateBanner() {
     action = <Button size="sm" variant="primary" onClick={() => void start()}>{t('Riprova')}</Button>;
   } else if (step.kind === 'error') {
     title = t('Aggiornamento non riuscito');
-    lines = [t('Controlla la connessione e riprova, oppure scarica il file dal browser.')];
+    lines = [t('Controlla la connessione e riprova, oppure scarica il file dal browser.'), t('Dettagli: {d}', { d: step.detail })];
     action = (
       <span className="flex flex-col gap-1.5">
         <Button size="sm" variant="primary" onClick={() => void start()}>{t('Riprova')}</Button>

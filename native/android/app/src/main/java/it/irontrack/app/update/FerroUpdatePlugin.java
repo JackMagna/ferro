@@ -52,7 +52,7 @@ public class FerroUpdatePlugin extends Plugin {
         if (call != null) call.resolve(statusObject());
     }
 
-    /** { url, title } → { id }: avvia il download dell'APK. */
+    /** { url, title, version } → { id }: avvia il download dell'APK. */
     @PluginMethod
     public void download(PluginCall call) {
         String url = call.getString("url");
@@ -66,18 +66,20 @@ public class FerroUpdatePlugin extends Plugin {
         }
         try {
             JSObject r = new JSObject();
-            r.put("id", AppUpdate.download(getContext(), url, call.getString("title", "Ferro")));
+            r.put("id", AppUpdate.download(getContext(), url, call.getString("title", "Ferro"), call.getString("version", "")));
             call.resolve(r);
         } catch (Exception e) {
             call.reject("Download non avviato: " + e.getMessage());
         }
     }
 
-    /** { id } → { status: running | done | failed, done, total }. */
+    /** { id } → { status: running | done | failed, done, total, reason } (reason: codice di DownloadManager se fallisce). */
     @PluginMethod
     public void progress(PluginCall call) {
-        Long id = call.getLong("id");
-        if (id == null) {
+        // Non call.getLong: l'id di DownloadManager è un numero piccolo, dal JavaScript arriva come Integer
+        // e getLong (che accetta solo Long) rispondeva null. Era il motivo per cui l'aggiornamento falliva sempre.
+        long id = call.getData().optLong("id", -1);
+        if (id < 0) {
             call.reject("id mancante");
             return;
         }
@@ -86,6 +88,7 @@ public class FerroUpdatePlugin extends Plugin {
         r.put("status", p[0] == 1 ? "done" : p[0] == -1 ? "failed" : "running");
         r.put("done", p[1]);
         r.put("total", p[2]);
+        r.put("reason", p[3]);
         call.resolve(r);
     }
 

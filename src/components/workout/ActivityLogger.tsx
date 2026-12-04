@@ -86,7 +86,7 @@ export function ActivityLogger({ exercise, week, plan, set, lastTime, position, 
           {plan.kind === 'intervalli' && (
             <NumberStepper label={t('Ripetute fatte')} unit={t('rip')} value={set.reps} steps={[1]} size="lg" onChange={(v) => onChange({ reps: v })} />
           )}
-          <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+8.25rem)] z-20 -mx-4 bg-gradient-to-t from-ink from-70% to-transparent px-4 pb-1 pt-4 lg:bottom-[5.25rem]">
+          <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+8.25rem)] z-20 -mx-4 bg-gradient-to-t from-ink from-70% to-transparent px-4 pb-1 pt-4 lg:bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] [@media(max-height:500px)]:static">
             <Button
               block
               size="lg"

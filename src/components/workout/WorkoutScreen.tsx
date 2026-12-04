@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { Heart } from '../ui/icons';
 import { workoutNoticeState } from '../../lib/workoutNotice';
 import { askWorkoutNotice, clearWorkoutNotice, showWorkoutNotice } from '../../services/workoutNotice';
@@ -17,6 +18,7 @@ import { ActivityLogger, BlockResultCard } from './ActivityLogger';
 import { describePlan, planFor } from '../../lib/activity';
 import { ExerciseAside } from './ExerciseAside';
 import { RestTimer } from './RestTimer';
+import { armLockAlarm, lockAlarmEnabled } from '../../lib/lockAlarm';
 import { HeartRateSheet } from './HeartRateSheet';
 import { Segmented } from '../ui/Segmented';
 import { Button } from '../ui/Button';
@@ -37,8 +39,14 @@ interface Props {
 export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLinkExercise }: Props) {
   const toast = useToast();
   const { byId } = useLibrary();
-  const wide = useMediaQuery('(min-width: 768px)');
-  const xl = useMediaQuery('(min-width: 1280px)');
+  // doppio schermo (Surface Duo aperto su due schermi): a destra i comandi come su telefono, a sinistra foto e muscoli
+  const dual = useMediaQuery('(horizontal-viewport-segments: 2)');
+  const wide = useMediaQuery('(min-width: 768px)') && !dual;
+  const xl = useMediaQuery('(min-width: 1280px)') && !dual;
+  const [leftPane, setLeftPane] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setLeftPane(dual ? document.getElementById('pane-left') : null);
+  }, [dual]);
 
   // giorno bonus: esercizi saltati nei giorni precedenti della settimana (compare solo se ce ne sono)
   const bonus = useMemo(() => computeBonusDay(program, sessions), [program, sessions]);
@@ -209,7 +217,11 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
       };
     });
     const withRest = plan.kind === 'carico' || plan.kind === 'tenuta';
-    if (!wasDone && withRest && exercise.restTimeSec > 0) setRest({ key: Date.now(), seconds: exercise.restTimeSec });
+    if (!wasDone && withRest && exercise.restTimeSec > 0) {
+      setRest({ key: Date.now(), seconds: exercise.restTimeSec });
+      // dentro il tocco, se no Safari non fa partire l'audio
+      if (lockAlarmEnabled()) armLockAlarm(Date.now() + exercise.restTimeSec * 1000);
+    }
   };
 
   const finish = () => {
@@ -326,11 +338,14 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
             ) : undefined}
           />
         )}
-        <ExerciseAside exercise={libraryEx} name={exercise.name} collapsible={!wide} onLink={onLinkExercise && ((id) => onLinkExercise(exercise.name, id, exercise.libraryId))} />
+        {(() => {
+          const aside = <ExerciseAside exercise={libraryEx} name={exercise.name} collapsible={!wide && !leftPane} onLink={onLinkExercise && ((id) => onLinkExercise(exercise.name, id, exercise.libraryId))} />;
+          return leftPane ? createPortal(aside, leftPane) : aside;
+        })()}
       </div>
 
       {/* Barra di fine allenamento */}
-      <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink/95 backdrop-blur lg:bottom-0 lg:left-60">
+      <div className="px-safe dual-fixed-right fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink/95 backdrop-blur lg:bottom-0 lg:left-60 lg:pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 lg:px-8">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">{t('{done} di {total} serie', { done: totals.done, total: totals.total })}</p>

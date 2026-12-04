@@ -18,3 +18,4 @@ e2e-results-android/
 
 # configurazione Firebase con la chiave: non va nel repository (vedi .env.example)
 firebase-applet-config.json
+device-check/

@@ -3,6 +3,7 @@ import { canOverwrite, planAnnotations } from '../lib/sheetWrite';
 import { parseMeasuresTab, type MeasuresLayout, type SheetValues } from '../lib/measuresSheet';
 import { programRows } from '../lib/csv';
 import { a1ToCell, fillMergedCells, isInMerge, type GridRange } from '../lib/sheetMerges';
+import { volumeOf } from '../lib/stats';
 import { GoogleTokenExpiredError } from './firebase';
 import { t } from '../lib/i18n';
 
@@ -112,7 +113,7 @@ export async function appendSessions(token: string, spreadsheetId: string, sessi
   if (!sessions.length) return;
   await ensureTab(token, spreadsheetId, LOG_SHEET, LOG_HEADER);
   const values = sessions.flatMap((s) =>
-    s.sets.map((set) => [s.date, s.dayTitle, s.weekNumber, set.exerciseName, set.setIndex + 1, set.weightKg, set.reps, set.weightKg * set.reps])
+    s.sets.map((set) => [s.date, s.dayTitle, s.weekNumber, set.side ? `${set.exerciseName} (${set.side})` : set.exerciseName, set.setIndex + 1, set.weightKg, set.reps, volumeOf([set])])
   );
   await call(
     token,

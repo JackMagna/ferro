@@ -1,3 +1,4 @@
+import { SIDE_LABEL, dropsText } from '../../lib/setDetails';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Download, FileText, Plus, Trash2, Upload } from '../ui/icons';
 import type { Measurement, WorkoutProgram, WorkoutSession } from '../../types';
@@ -178,7 +179,7 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold">{formatDate(s.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {s.dayTitle}</p>
                           <p className="text-sm text-muted">
-                            {s.importedFrom ? t('Da {app}', { app: SOURCE_NAMES[s.importedFrom] }) : t('Settimana {n}', { n: s.weekNumber })} · {t('{n} serie', { n: s.sets.length })} · {sessionAmount(s)} · {s.durationMinutes} min
+                            {s.importedFrom ? t('Da {app}', { app: SOURCE_NAMES[s.importedFrom] }) : t('Settimana {n}', { n: s.weekNumber })} · {t('{n} serie', { n: logicalSetTotal(s) })} · {sessionAmount(s)} · {s.durationMinutes} min
                             {s.avgBpm ? ` · ${t('{n} bpm medi', { n: s.avgBpm })}` : ''}{!s.importedFrom && sessionOnGoogleHealth(s) ? ` · ${t('su Google Health')}` : ''}{!s.importedFrom && sessionInHealthConnect(s) ? ` · ${t('in Health Connect')}` : ''}
                           </p>
                         </div>
@@ -187,12 +188,16 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
                       {open && (
                         <div className="space-y-3 border-t border-line p-4">
                           <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-                            {byExercise.map(([name, sets]) => (
-                              <li key={name}>
-                                <p className="font-medium">{name}</p>
-                                <p className="text-sm tabular-nums text-muted">{sets.map(setLabel).join('  ')}</p>
-                              </li>
-                            ))}
+                            {byExercise.map(([name, sets]) => {
+                              const note = s.notes?.find((n) => n.exerciseName === name)?.text;
+                              return (
+                                <li key={name}>
+                                  <p className="font-medium">{name}</p>
+                                  <p className="text-sm tabular-nums text-muted">{sets.map(setLabel).join('  ')}</p>
+                                  {note && <p className="whitespace-pre-line text-sm text-chalk/80">{t("Nota: {note}", { note })}</p>}
+                                </li>
+                              );
+                            })}
                           </ul>
                           <div className="flex flex-wrap gap-2">
                             <Button size="sm" icon={<Download className="h-4 w-4" />} onClick={() => downloadText(tcxFilename(s), sessionToTCX(s), 'application/vnd.garmin.tcx+xml')}>
@@ -310,15 +315,24 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
 
 const cm = (v?: number) => (v === undefined ? '–' : formatKg(v));
 
+/** Serie della seduta: i due lati della stessa serie contano una volta. */
+function logicalSetTotal(s: WorkoutSession): number {
+  return s.sets.filter((x, i) => !(x.side === 'dx' && s.sets[i - 1]?.side === 'sx')).length;
+}
+
 function groupSets(s: WorkoutSession) {
   const map = new Map<string, WorkoutSession['sets']>();
   for (const set of s.sets) map.set(set.exerciseName, [...(map.get(set.exerciseName) ?? []), set]);
+  // esercizi con una nota ma senza serie completate
+  for (const n of s.notes ?? []) if (!map.has(n.exerciseName)) map.set(n.exerciseName, []);
   return [...map.entries()];
 }
 
 /** Una serie nello storico: carico × ripetizioni, oppure tempo e distanza per il cardio e le tenute. */
 function setLabel(x: WorkoutSession['sets'][number]): string {
-  if (x.weightKg > 0 || (!x.durationSec && !x.distanceM)) return `${formatKg(x.weightKg)}×${x.reps}`;
+  if (x.weightKg > 0 || (!x.durationSec && !x.distanceM)) {
+    return [x.side ? SIDE_LABEL[x.side] : '', `${formatKg(x.weightKg)}×${x.reps}`, dropsText(x.drops, formatKg)].filter(Boolean).join(' ');
+  }
   return [x.distanceM ? formatDistance(x.distanceM) : '', x.durationSec ? formatDuration(x.durationSec) : ''].filter(Boolean).join(t(' in '));
 }
 

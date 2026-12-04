@@ -1,3 +1,4 @@
+import { logicalSetCount } from './lib/setDetails';
 import { useEffect, useRef, useState } from 'react';
 import { t } from './lib/i18n';
 import type { User } from 'firebase/auth';
@@ -253,7 +254,7 @@ export default function App() {
               // da inviare se la fonte salute è collegata; gli altri si possono reinviare da Progressi
               healthSynced: health.connected && getHealthPrefs().autoLog ? false : undefined
             });
-            toast(t('Allenamento salvato: {n} serie', { n: s.sets.length }));
+            toast(t('Allenamento salvato: {n} serie', { n: logicalSetCount(s.sets) }));
           }}
           onEditProgram={() => { setEditProgram(true); setTab('program'); }}
           onLinkExercise={linkExercise}

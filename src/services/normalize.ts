@@ -1,4 +1,4 @@
-import type { BlockFormat, DietDay, DietPlan, FoodEntry, Measurement, MealType, PlanMeal, ProgramBlock, ProgramExercise, ScoreKind, SavedFood, SavedMeal, WaterLog, WorkoutProgram, WorkoutSession } from '../types';
+import type { BlockFormat, DietDay, DietPlan, FoodEntry, Measurement, MealType, PlanMeal, ProgramBlock, ProgramExercise, ScoreKind, SavedFood, Side, SavedMeal, WaterLog, WorkoutProgram, WorkoutSession } from '../types';
 import { DEFAULT_PROGRAM } from '../data/defaultProgram';
 import { volumeOf } from '../lib/stats';
 
@@ -17,6 +17,11 @@ function normalizeSheetLoads(v: unknown): Record<number, number[]> | undefined {
 type Loose = Record<string, unknown>;
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v)) ? Number(v) : d);
 const str = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
+/** scalate del dropset: solo quelle con carico e ripetizioni numerici */
+const drops = (v: unknown) =>
+  (Array.isArray(v) ? (v as Loose[]) : [])
+    .map((d) => ({ weightKg: num(d?.weightKg), reps: num(d?.reps) }))
+    .filter((d) => d.reps > 0);
 
 /**
  * Converte una sessione salvata (anche dalla versione precedente dell'app,
@@ -31,8 +36,12 @@ export function normalizeSession(raw: Loose, fallbackId?: string): WorkoutSessio
     weightKg: num(s.weightKg),
     reps: num(s.reps),
     ...(posNum(s.durationSec) ? { durationSec: posNum(s.durationSec) } : {}),
-    ...(posNum(s.distanceM) ? { distanceM: posNum(s.distanceM) } : {})
+    ...(posNum(s.distanceM) ? { distanceM: posNum(s.distanceM) } : {}),
+    ...(s.side === 'sx' || s.side === 'dx' ? { side: s.side as Side } : {}),
+    ...(drops(s.drops).length ? { drops: drops(s.drops) } : {}),
+    ...(str(s.replaces) ? { replaces: str(s.replaces) } : {})
   }));
+  const notes = (Array.isArray(raw.notes) ? raw.notes : []) as Loose[];
   const blockResults = (Array.isArray(raw.blockResults) ? raw.blockResults : []) as Loose[];
   const date = str(raw.date) || str(raw.createdAt).slice(0, 10) || new Date().toISOString().slice(0, 10);
   const durationMinutes = num(raw.durationMinutes, 0);
@@ -62,6 +71,9 @@ export function normalizeSession(raw: Loose, fallbackId?: string): WorkoutSessio
             notes: str(b.notes) || undefined
           }))
         }
+      : {}),
+    ...(notes.some((n) => str(n.text).trim())
+      ? { notes: notes.filter((n) => str(n.text).trim()).map((n) => ({ exerciseId: str(n.exerciseId), exerciseName: str(n.exerciseName, 'Esercizio'), text: str(n.text).trim() })) }
       : {}),
     avgBpm: raw.avgBpm === undefined ? undefined : num(raw.avgBpm),
     maxBpm: raw.maxBpm === undefined ? undefined : num(raw.maxBpm),

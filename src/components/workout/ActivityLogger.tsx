@@ -26,13 +26,15 @@ interface Props {
   onNext?: () => void;
   /** risultato del blocco, se l'esercizio fa parte di un AMRAP, For Time… */
   blockSlot?: ReactNode;
+  /** nota della seduta e nota della volta scorsa */
+  noteSlot?: ReactNode;
 }
 
 /**
  * Diario per ciò che non è «carico × ripetizioni»: cardio a tempo o distanza, ripetute, nuoto, esercizi di un blocco,
  * righe non capite (si mostra il testo del coach). Una voce sola da segnare come fatta, con durata e distanza modificabili.
  */
-export function ActivityLogger({ exercise, week, plan, set, lastTime, position, onChange, onComplete, onPrev, onNext, blockSlot }: Props) {
+export function ActivityLogger({ exercise, week, plan, set, lastTime, position, onChange, onComplete, onPrev, onNext, blockSlot, noteSlot }: Props) {
   const activity = exercise.activity ?? activityOf(exercise.name);
   const swim = activity === 'nuoto';
   const text = exercise.weeks[week] ?? '';
@@ -64,6 +66,8 @@ export function ActivityLogger({ exercise, week, plan, set, lastTime, position, 
         {exercise.note && <p className="text-[15px] text-chalk/90">{exercise.note}</p>}
         {lastText && <p className="text-sm text-muted">{t('Ultima volta:')} <span className="tabular-nums text-chalk/80">{lastText}</span></p>}
       </header>
+
+      {noteSlot}
 
       {blockSlot}
 

@@ -89,6 +89,22 @@ export interface WorkoutProgram {
   updatedAt?: string;
 }
 
+/** Lato di una serie negli esercizi unilaterali */
+export type Side = 'sx' | 'dx';
+
+/** Una scalata del dropset: carico più basso subito dopo la serie, senza recupero */
+export interface DropStep {
+  weightKg: number;
+  reps: number;
+}
+
+/** Nota dell'atleta su un esercizio in una seduta («sedile al 4», «spalla dolorante») */
+export interface ExerciseNote {
+  exerciseId: string;
+  exerciseName: string;
+  text: string;
+}
+
 export interface SetEntry {
   exerciseId: string;
   exerciseName: string;
@@ -99,6 +115,12 @@ export interface SetEntry {
   durationSec?: number;
   /** distanza fatta, in metri */
   distanceM?: number;
+  /** lato (esercizi unilaterali): i due lati della stessa serie hanno lo stesso setIndex */
+  side?: Side;
+  /** scalate del dropset dopo la serie */
+  drops?: DropStep[];
+  /** id dell'esercizio della scheda sostituito da questo durante l'allenamento */
+  replaces?: string;
 }
 
 /** Risultato di un blocco: tempo del For Time, giri + ripetizioni dell'AMRAP, RX o Scaled. */
@@ -126,6 +148,8 @@ export interface WorkoutSession {
   totalVolumeKg: number;
   sets: SetEntry[];
   blockResults?: BlockResult[];
+  /** note sugli esercizi scritte durante l'allenamento */
+  notes?: ExerciseNote[];
   avgBpm?: number;
   maxBpm?: number;
   sheetsSynced?: boolean;
@@ -168,6 +192,8 @@ export interface SetLog {
   completed: boolean;
   durationSec?: number;
   distanceM?: number;
+  side?: Side;
+  drops?: DropStep[];
 }
 
 /* ---------- Alimentazione ---------- */

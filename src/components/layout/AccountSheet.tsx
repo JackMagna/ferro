@@ -27,7 +27,7 @@ interface Props {
   data: AppData;
   onLogin: () => void;
   /** accesso o registrazione con email riusciti */
-  onEmailDone: (user: User, created: boolean) => void;
+  onEmailDone: (user: User, created: boolean, verificationSent?: boolean) => void;
   onLogout: () => void;
   /** elimina l'account e tutti i dati (la conferma la chiede chi lo implementa); password per chi entra solo con email */
   onDeleteAccount: (password?: string) => void;
@@ -78,7 +78,7 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
               <p className="text-muted">{t("Stai usando l'app senza account: i dati sono solo su questo dispositivo.")}</p>
               <Button variant="primary" icon={<LogIn className="h-4 w-4" />} onClick={onLogin}>{t('Accedi con Google')}</Button>
               {withEmail ? (
-                <EmailAuth onDone={(u, created) => { setWithEmail(false); onEmailDone(u, created); }} onCancel={() => setWithEmail(false)} />
+                <EmailAuth onDone={(u, created, sent) => { setWithEmail(false); onEmailDone(u, created, sent); }} onCancel={() => setWithEmail(false)} />
               ) : (
                 <Button onClick={() => setWithEmail(true)}>{t('Usa email e password')}</Button>
               )}

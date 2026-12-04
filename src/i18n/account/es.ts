@@ -1,6 +1,9 @@
 /** Accesso con email e password e metodi di accesso (es). Chiave = testo italiano nel codice (vedi src/lib/i18n.ts). */
 const x: Record<string, string> = {
-  "Account creato. Ti abbiamo mandato un'email per verificare l'indirizzo.": "Cuenta creada. Te hemos enviado un correo para verificar la dirección.",
+  "Account creato. Ti abbiamo mandato un'email per verificare l'indirizzo: se non la vedi, guarda nella posta indesiderata.": "Cuenta creada. Te hemos enviado un correo para verificar la dirección: si no lo ves, mira en el correo no deseado.",
+  "Account creato, ma l'email di verifica non è partita. Puoi rimandarla da Account e dati.": "Cuenta creada, pero el correo de verificación no se ha enviado. Puedes reenviarlo desde Cuenta y datos.",
+  "Email di verifica inviata a {email}. Se non la vedi, guarda nella posta indesiderata.": "Correo de verificación enviado a {email}. Si no lo ves, mira en el correo no deseado.",
+  "Se esiste un account con questo indirizzo, ti abbiamo mandato un link per scegliere una nuova password. Arriva da «noreply» in pochi minuti: se non la vedi, guarda nella posta indesiderata o in Promozioni.": "Si existe una cuenta con esta dirección, te hemos enviado un enlace para elegir una nueva contraseña. Llega de «noreply» en pocos minutos: si no lo ves, mira en el correo no deseado o en Promociones.",
   "Usa email e password": "Usar correo y contraseña",
   "La password deve avere almeno 8 caratteri.": "La contraseña debe tener al menos 8 caracteres.",
   "Password aggiunta: ora puoi entrare anche con email e password.": "Contraseña añadida: ahora también puedes entrar con correo y contraseña.",
@@ -8,7 +11,6 @@ const x: Record<string, string> = {
   "Google": "Google",
   "Email e password": "Correo y contraseña",
   "email non verificata": "correo no verificado",
-  "Email di verifica inviata a {email}": "Correo de verificación enviado a {email}",
   "Invia di nuovo l'email di verifica": "Volver a enviar el correo de verificación",
   "Collega Google per entrare con un tocco e per usare il foglio del coach.": "Vincula Google para entrar con un toque y usar la hoja de tu entrenador.",
   "Google collegato al tuo account.": "Google vinculado a tu cuenta.",
@@ -19,7 +21,6 @@ const x: Record<string, string> = {
   "Scrivi la password per confermare": "Escribe la contraseña para confirmar",
   "L'indirizzo email non è valido.": "La dirección de correo no es válida.",
   "Scrivi la password del tuo account.": "Escribe la contraseña de tu cuenta.",
-  "Se esiste un account con questo indirizzo, ti abbiamo mandato un link per scegliere una nuova password. Guarda anche nella posta indesiderata.": "Si existe una cuenta con esta dirección, te hemos enviado un enlace para elegir una nueva contraseña. Mira también en el correo no deseado.",
   "Crea un account": "Crear una cuenta",
   "Nuova password": "Nueva contraseña",
   "Accedi con email": "Entrar con correo",

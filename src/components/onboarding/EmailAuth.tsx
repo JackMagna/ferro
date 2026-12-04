@@ -8,8 +8,8 @@ import { emailFormError, type EmailMode } from '../../lib/emailAuth';
 type Mode = EmailMode;
 
 interface Props {
-  /** dopo l'accesso o la registrazione riuscita */
-  onDone: (user: User, created: boolean) => void;
+  /** dopo l'accesso o la registrazione riuscita; `verificationSent` solo per la registrazione */
+  onDone: (user: User, created: boolean, verificationSent?: boolean) => void;
   onCancel: () => void;
 }
 
@@ -42,10 +42,11 @@ export function EmailAuth({ onDone, onCancel }: Props) {
         await resetPassword(email).catch((err: { code?: string }) => {
           if (!String(err?.code).includes('user-not-found')) throw err;
         });
-        setInfo(t('Se esiste un account con questo indirizzo, ti abbiamo mandato un link per scegliere una nuova password. Guarda anche nella posta indesiderata.'));
+        setInfo(t('Se esiste un account con questo indirizzo, ti abbiamo mandato un link per scegliere una nuova password. Arriva da «noreply» in pochi minuti: se non la vedi, guarda nella posta indesiderata o in Promozioni.'));
         setMode('signin');
       } else if (mode === 'signup') {
-        onDone(await signUpWithEmail(email, password, name), true);
+        const { user, verificationSent } = await signUpWithEmail(email, password, name);
+        onDone(user, true, verificationSent);
       } else {
         onDone(await signInWithEmail(email, password), false);
       }

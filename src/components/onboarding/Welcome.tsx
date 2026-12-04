@@ -11,7 +11,7 @@ interface Props {
   onLogin: () => void;
   onGuest: () => void;
   /** accesso o registrazione con email riusciti */
-  onEmailDone: (user: User, created: boolean) => void;
+  onEmailDone: (user: User, created: boolean, verificationSent?: boolean) => void;
   busy: boolean;
 }
 

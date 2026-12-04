@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Download, FileText, Plus, Trash2 } from '../ui/icons';
+import { ChevronDown, Download, FileText, Plus, Trash2, Upload } from '../ui/icons';
 import type { Measurement, WorkoutProgram, WorkoutSession } from '../../types';
 import { exerciseTrend, personalBest, sessionsThisWeek } from '../../lib/stats';
 import { formatDate, formatKg, newId } from '../../lib/ids';
@@ -9,6 +9,8 @@ import { downloadText } from '../../lib/download';
 import { LineChart } from './LineChart';
 import { MeasurementForm } from './MeasurementForm';
 import { BodyImport } from './BodyImport';
+import { HistoryImport } from './HistoryImport';
+import { SOURCE_NAMES } from '../../lib/workoutImport';
 import { useHealthConsent } from '../privacy/HealthConsent';
 import { MeasuresSyncBar } from './MeasuresSyncBar';
 import type { MeasuresState } from '../../hooks/useSheetsSync';
@@ -29,6 +31,9 @@ interface Props {
   onAddMeasurement: (m: Measurement) => void;
   onDeleteMeasurement: (id: string) => void;
   onDeleteSession: (id: string) => void;
+  /** storico importato da Strong o Hevy */
+  onImportSessions: (list: WorkoutSession[]) => Promise<void>;
+  onDeleteSessions: (ids: string[]) => Promise<void>;
   onStartWorkout: () => void;
   health: HealthApi;
   loggedIn: boolean;
@@ -39,16 +44,29 @@ interface Props {
   onResolveMeasure: (c: MeasureConflict, choice: 'sheet' | 'app') => void;
 }
 
-export function ProgressScreen({ program, sessions, measurements, onAddMeasurement, onDeleteMeasurement, onDeleteSession, onStartWorkout, health, loggedIn, sheetConnected, pendingMeasures, measuresState, onSyncMeasures, onResolveMeasure }: Props) {
+export function ProgressScreen({ program, sessions, measurements, onAddMeasurement, onDeleteMeasurement, onDeleteSession, onImportSessions, onDeleteSessions, onStartWorkout, health, loggedIn, sheetConnected, pendingMeasures, measuresState, onSyncMeasures, onResolveMeasure }: Props) {
   const [view, setView] = useState<'training' | 'body'>('training');
   const [formOpen, setFormOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const consent = useHealthConsent();
   const [openSession, setOpenSession] = useState<string | null>(null);
 
   // l'andamento (massimale stimato) ha senso solo per gli esercizi a carico, non per corsa, nuoto o tenute
   const loadDays = useMemo(() => program.days.map((d) => ({ ...d, exercises: d.exercises.filter((e) => isLoadPlan(planFor(e, 1))) })).filter((d) => d.exercises.length), [program]);
-  const exercises = useMemo(() => loadDays.flatMap((d) => d.exercises.map((e) => ({ ...e, dayTitle: d.title }))), [loadDays]);
+  // esercizi a carico che non sono nella scheda (storico importato, schede vecchie), dal più frequente
+  const otherExercises = useMemo(() => {
+    const inProgram = new Set(program.days.flatMap((d) => d.exercises.flatMap((e) => [e.id, e.name.trim().toLowerCase()])));
+    const found = new Map<string, { id: string; name: string; count: number }>();
+    for (const s of sessions) for (const set of s.sets) {
+      if (set.weightKg <= 0 || !set.exerciseId || inProgram.has(set.exerciseId) || inProgram.has(set.exerciseName.trim().toLowerCase())) continue;
+      const f = found.get(set.exerciseId);
+      if (f) f.count++;
+      else found.set(set.exerciseId, { id: set.exerciseId, name: set.exerciseName, count: 1 });
+    }
+    return [...found.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [program, sessions]);
+  const exercises = useMemo(() => [...loadDays.flatMap((d) => d.exercises.map((e) => ({ id: e.id, name: e.name, dayTitle: d.title }))), ...otherExercises.map((e) => ({ id: e.id, name: e.name, dayTitle: '' }))], [loadDays, otherExercises]);
   const [exerciseId, setExerciseId] = useState(exercises[0]?.id ?? '');
   const selected = exercises.find((e) => e.id === exerciseId) ?? exercises[0];
 
@@ -78,8 +96,13 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
 
       {view === 'training' && (
         sessions.length === 0 ? (
-          <EmptyState title={t('Nessun allenamento salvato')} action={<Button variant="primary" onClick={onStartWorkout}>{t('Inizia un allenamento')}</Button>}>
-            {t('Quando concludi un allenamento, qui trovi volume, record e lo storico delle serie.')}
+          <EmptyState title={t('Nessun allenamento salvato')} action={
+            <div className="flex flex-wrap gap-2">
+              <Button variant="primary" onClick={onStartWorkout}>{t('Inizia un allenamento')}</Button>
+              <Button icon={<Upload className="h-4 w-4" />} onClick={() => setHistoryOpen(true)}>{t('Importa da Strong o Hevy')}</Button>
+            </div>
+          }>
+            {t('Quando concludi un allenamento, qui trovi volume, record e lo storico delle serie.')} {t('Arrivi da Strong o Hevy? Porta qui il tuo storico.')}
           </EmptyState>
         ) : (
           <div className="space-y-6">
@@ -117,6 +140,11 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
                           {d.exercises.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
                         </optgroup>
                       ))}
+                      {otherExercises.length > 0 && (
+                        <optgroup label={t('Altri esercizi')}>
+                          {otherExercises.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+                        </optgroup>
+                      )}
                     </select>
                   </label>
                 </div>
@@ -133,6 +161,7 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
             <section>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-xl font-semibold">{t('Storico')}</h2>
+                <Button size="sm" icon={<Upload className="h-4 w-4" />} onClick={() => setHistoryOpen(true)}>{t('Importa da Strong o Hevy')}</Button>
                 {health.unsent > 0 && (
                   <Button size="sm" disabled={health.busy} onClick={() => void health.syncAllSessions()}>
                     {health.busy ? t('Invio…') : health.unsent === 1 ? t('Invia 1 allenamento a {app}', { app: health.source === 'googlehealth' ? 'Google Health' : 'Health Connect' }) : t('Invia {n} allenamenti a {app}', { n: health.unsent, app: health.source === 'googlehealth' ? 'Google Health' : 'Health Connect' })}
@@ -149,8 +178,8 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold">{formatDate(s.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {s.dayTitle}</p>
                           <p className="text-sm text-muted">
-                            {t('Settimana {n}', { n: s.weekNumber })} · {t('{n} serie', { n: s.sets.length })} · {sessionAmount(s)} · {s.durationMinutes} min
-                            {s.avgBpm ? ` · ${t('{n} bpm medi', { n: s.avgBpm })}` : ''}{sessionOnGoogleHealth(s) ? ` · ${t('su Google Health')}` : ''}{sessionInHealthConnect(s) ? ` · ${t('in Health Connect')}` : ''}
+                            {s.importedFrom ? t('Da {app}', { app: SOURCE_NAMES[s.importedFrom] }) : t('Settimana {n}', { n: s.weekNumber })} · {t('{n} serie', { n: s.sets.length })} · {sessionAmount(s)} · {s.durationMinutes} min
+                            {s.avgBpm ? ` · ${t('{n} bpm medi', { n: s.avgBpm })}` : ''}{!s.importedFrom && sessionOnGoogleHealth(s) ? ` · ${t('su Google Health')}` : ''}{!s.importedFrom && sessionInHealthConnect(s) ? ` · ${t('in Health Connect')}` : ''}
                           </p>
                         </div>
                         <ChevronDown className={`h-5 w-5 shrink-0 text-muted transition ${open ? 'rotate-180' : ''}`} />
@@ -174,7 +203,7 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
                                 {health.source === 'googlehealth' ? t('Registra su Google Health') : t('Salva in Health Connect')}
                               </Button>
                             )}
-                            {health.connected && !s.avgBpm && (
+                            {health.connected && !s.avgBpm && !s.importedFrom && (
                               <Button size="sm" disabled={health.busy} onClick={() => health.importHeartRate(s)}>{t('Importa frequenza')}</Button>
                             )}
                             <Button size="sm" variant="danger" icon={<Trash2 className="h-4 w-4" />} onClick={() => window.confirm(t('Eliminare questo allenamento?')) && onDeleteSession(s.id)}>
@@ -251,6 +280,15 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
 
       <Sheet open={formOpen} onClose={() => setFormOpen(false)} title={t('Nuova misura')}>
         <MeasurementForm latest={latestAny} totalWeeks={program.totalWeeks} currentWeek={currentWeek} startDate={startDate} onCancel={() => setFormOpen(false)} onSave={(m) => { onAddMeasurement(m); setFormOpen(false); }} />
+      </Sheet>
+      <Sheet open={historyOpen} onClose={() => setHistoryOpen(false)} title={t('Importa da Strong o Hevy')}>
+        <HistoryImport
+          program={program}
+          sessions={sessions}
+          onClose={() => setHistoryOpen(false)}
+          onImport={async (list) => { await onImportSessions(list); setHistoryOpen(false); }}
+          onDeleteImported={onDeleteSessions}
+        />
       </Sheet>
       <Sheet open={importOpen} onClose={() => setImportOpen(false)} title={t('Importa da referto')}>
         <BodyImport

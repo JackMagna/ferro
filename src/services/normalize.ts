@@ -56,7 +56,8 @@ export function normalizeSession(raw: Loose, fallbackId?: string): WorkoutSessio
     sheetsSynced: raw.sheetsSynced === undefined ? undefined : !!raw.sheetsSynced,
     healthSynced: raw.healthSynced === undefined ? undefined : !!raw.healthSynced,
     healthLogId: str(raw.healthLogId) || undefined,
-    hcSynced: raw.hcSynced === true ? true : undefined
+    hcSynced: raw.hcSynced === true ? true : undefined,
+    ...(raw.importedFrom === 'strong' || raw.importedFrom === 'hevy' ? { importedFrom: raw.importedFrom } : {})
   };
 }
 

@@ -1,0 +1,5 @@
+title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_lbs,reps,distance_miles,duration_seconds,rpe
+Allenamento mattutino,"3 lug 2026, 06:45","3 lug 2026, 07:40",,Squat (Barbell),,,0,normal,225,5,,,
+Allenamento mattutino,"3 lug 2026, 06:45","3 lug 2026, 07:40",,Squat (Barbell),,,1,normal,225,5,,,
+Allenamento mattutino,"3 lug 2026, 06:45","3 lug 2026, 07:40",,Running,,,0,normal,,,2,1200,
+Allenamento serale,"12 dic 2025, 20:10","12 dic 2025, 21:05",,Bicep Curl (Dumbbell),,,0,normal,30,10,,,

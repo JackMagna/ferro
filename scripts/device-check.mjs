@@ -30,6 +30,11 @@ const DEVICES = [
   { id: 'iphone-16', name: 'iPhone 16 / 17', w: 393, h: 852, dpr: 3, ua: IOS_UA, inset: { top: 59, bottom: 34 } },
   { id: 'iphone-17-pro-max', name: 'iPhone 17 Pro Max', w: 440, h: 956, dpr: 3, ua: IOS_UA, inset: { top: 62, bottom: 34 } },
   { id: 'iphone-16-orizzontale', name: 'iPhone 16 in orizzontale', w: 852, h: 393, dpr: 3, ua: IOS_UA, inset: { left: 59, right: 59, bottom: 21 } },
+  // iPhone Fold (settembre 2026): misure dalle indiscrezioni (esterno 2088 × 1422, interno 2713 × 1920, piega senza segno),
+  // a 3 pixel per punto. L'interno è più largo che alto, come un iPad mini in orizzontale; nessuna cerniera da evitare.
+  { id: 'iphone-fold-chiuso', name: 'iPhone Fold chiuso', w: 474, h: 696, dpr: 3, ua: IOS_UA, inset: { top: 50, bottom: 34 } },
+  { id: 'iphone-fold-aperto', name: 'iPhone Fold aperto', w: 904, h: 640, dpr: 3, ua: IOS_UA, inset: { top: 32, bottom: 20 } },
+  { id: 'iphone-fold-aperto-verticale', name: 'iPhone Fold aperto, girato in verticale', w: 640, h: 904, dpr: 3, ua: IOS_UA, inset: { top: 32, bottom: 20 } },
   { id: 'ipad-mini', name: 'iPad mini', w: 744, h: 1133, dpr: 2, ua: IPAD_UA, inset: { top: 24, bottom: 20 }, touch: true },
   { id: 'ipad-pro-11-orizzontale', name: 'iPad Pro 11" in orizzontale', w: 1194, h: 834, dpr: 2, ua: IPAD_UA, inset: { top: 24, bottom: 20 }, touch: true },
   { id: 'fold7-chiuso', name: 'Galaxy Z Fold 7 chiuso', w: 384, h: 952, dpr: 2.8, ua: ANDROID_UA, inset: { top: 32, bottom: 24 } },

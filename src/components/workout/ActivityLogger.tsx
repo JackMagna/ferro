@@ -68,7 +68,7 @@ export function ActivityLogger({ exercise, week, plan, set, lastTime, position, 
       {blockSlot}
 
       {set && (
-        <div className="space-y-3">
+        <div className="contents space-y-3">
           {withDuration && (
             <NumberStepper
               label={t('Durata')} unit="min" value={Math.round((set.durationSec ?? 0) / 60)} steps={[1, 5]}

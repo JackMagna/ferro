@@ -132,6 +132,8 @@ export interface WorkoutSession {
   healthLogId?: string;
   /** true = già in Health Connect (segno separato da Google Health, dalla v2.5.2) */
   hcSynced?: boolean;
+  /** storico importato da un'altra app (lib/workoutImport.ts) */
+  importedFrom?: 'strong' | 'hevy';
 }
 
 export interface Measurement {

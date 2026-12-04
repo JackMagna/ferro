@@ -27,6 +27,9 @@ export interface AppDataActions {
   addSession(s: WorkoutSession): void;
   updateSession(id: string, patch: Partial<WorkoutSession>): void;
   deleteSession(id: string): void;
+  /** molte sedute insieme (storico importato da Strong o Hevy), a gruppi di 450 scritture */
+  addSessions(list: WorkoutSession[]): Promise<void>;
+  deleteSessions(ids: string[]): Promise<void>;
   addMeasurement(m: Measurement): void;
   updateMeasurement(id: string, patch: Partial<Measurement>): void;
   deleteMeasurement(id: string): void;
@@ -197,6 +200,33 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
     deleteSession(id) {
       if (uid) void deleteDoc(doc(db, 'users', uid, 'sessions', id)).catch(fail(t('Eliminazione non riuscita')));
       else updateLocal((d) => ({ ...d, sessions: d.sessions.filter((s) => s.id !== id) }));
+    },
+    async addSessions(list) {
+      if (!list.length) return;
+      if (uid) {
+        // senza await: offline il commit aspetta il server, ma la cache locale (e la schermata) si aggiorna subito
+        for (let i = 0; i < list.length; i += 450) {
+          const batch = writeBatch(db);
+          list.slice(i, i + 450).forEach((s) => batch.set(doc(db, 'users', uid, 'sessions', s.id), { ...s, userId: uid }));
+          void batch.commit().catch(fail(t('Import degli allenamenti non riuscito')));
+        }
+      } else {
+        const ids = new Set(list.map((s) => s.id));
+        updateLocal((d) => ({ ...d, sessions: [...list, ...d.sessions.filter((s) => !ids.has(s.id))].sort(sortSessions) }));
+      }
+    },
+    async deleteSessions(ids) {
+      if (!ids.length) return;
+      if (uid) {
+        for (let i = 0; i < ids.length; i += 450) {
+          const batch = writeBatch(db);
+          ids.slice(i, i + 450).forEach((id) => batch.delete(doc(db, 'users', uid, 'sessions', id)));
+          void batch.commit().catch(fail(t('Eliminazione non riuscita')));
+        }
+      } else {
+        const gone = new Set(ids);
+        updateLocal((d) => ({ ...d, sessions: d.sessions.filter((s) => !gone.has(s.id)) }));
+      }
     },
     addMeasurement(m) {
       if (uid) void setDoc(doc(db, 'users', uid, 'measurements', m.id), { ...m, userId: uid }).catch(fail(t('Salvataggio della misura non riuscito')));

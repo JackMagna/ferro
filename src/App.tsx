@@ -310,6 +310,23 @@ export default function App() {
           }}
           onDeleteMeasurement={actions.deleteMeasurement}
           onDeleteSession={actions.deleteSession}
+          onImportSessions={async (list) => {
+            try {
+              await actions.addSessions(list);
+              toast(list.length === 1 ? t('Importato 1 allenamento') : t('Importati {n} allenamenti', { n: list.length }));
+            } catch {
+              toast(t('Import non riuscito: riprova tra poco.'), 'error');
+              throw new Error('import');
+            }
+          }}
+          onDeleteSessions={async (ids) => {
+            try {
+              await actions.deleteSessions(ids);
+              toast(t('Storico importato eliminato'));
+            } catch {
+              toast(t('Eliminazione non riuscita'), 'error');
+            }
+          }}
           onStartWorkout={() => setTab('workout')}
           health={health}
           loggedIn={!!user}

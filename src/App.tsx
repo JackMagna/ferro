@@ -16,6 +16,8 @@ import { readJSON, removeKey, writeJSON } from './lib/storage';
 import { AppShell, type Tab } from './components/layout/AppShell';
 import { AccountSheet } from './components/layout/AccountSheet';
 import { UpdateBanner } from './components/layout/UpdateBanner';
+import { BackupBanner } from './components/layout/BackupBanner';
+import { useAutoBackup } from './hooks/useAutoBackup';
 import { Welcome } from './components/onboarding/Welcome';
 import { TourNews, useTour } from './components/onboarding/Tour';
 import { WorkoutScreen } from './components/workout/WorkoutScreen';
@@ -47,6 +49,8 @@ export default function App() {
   const [waitedTooLong, setWaitedTooLong] = useState(false);
   const [editProgram, setEditProgram] = useState(false);
   const [data, actions] = useAppData(user, (msg) => toast(msg, 'error'));
+  // senza account: copie automatiche, promemoria e ripristino (con l'account i dati sono nel cloud)
+  const backup = useAutoBackup({ guest: authReady && !user && guest, data, importAll: actions.importAll, notify: (m, kind) => toast(m, kind) });
 
   // Attenzione: in Chrome recenti scrollTo restituisce una Promise. Se l'effetto la restituisce,
   // React la tratta come funzione di pulizia e va in crash al cambio di sezione. Serve il blocco { }.
@@ -223,6 +227,7 @@ export default function App() {
     <HealthConsentContext.Provider value={consentGate.api}>
     <AppShell tab={tab} onTab={setTab} accountLabel={accountLabel} onAccount={() => setAccountOpen(true)}>
       <UpdateBanner />
+      <BackupBanner backup={backup} />
       {(tab === 'workout' || tab === 'program') && <CoachUpdateBanner watch={coachWatch} trainer={data.program.trainer} />}
       {/* L'allenamento resta montato: timer e sensore cardio non si interrompono cambiando sezione */}
       <div hidden={tab !== 'workout'}>
@@ -349,6 +354,7 @@ export default function App() {
         onLogout={signOut}
         onDeleteAccount={removeAccount}
         onImport={importBackup}
+        backup={backup}
         health={health}
         onDeleteHealthData={deleteHealthData}
         onTour={() => { setAccountOpen(false); setTab('workout'); setTimeout(tour.start, 300); }}

@@ -1,10 +1,9 @@
-import { useRef, useState } from 'react';
-import { Compass, Download, LogIn, LogOut, Smartphone, Upload } from '../ui/icons';
+import { useState } from 'react';
+import { Compass, LogIn, LogOut, Smartphone } from '../ui/icons';
 import type { User } from 'firebase/auth';
 import type { AppData } from '../../hooks/useAppData';
 import { useInstallPrompt } from '../../hooks/usePWA';
 import { downloadText } from '../../lib/download';
-import { isAndroidApp } from '../../services/healthConnect';
 import { todayISO } from '../../lib/ids';
 import { Sheet } from '../ui/Sheet';
 import { Button } from '../ui/Button';
@@ -19,6 +18,8 @@ import { t } from '../../lib/i18n';
 import { GymCardPanel } from './GymCardPanel';
 import { DeleteAccount, SignInMethods } from './SignInMethods';
 import { EmailAuth } from '../onboarding/EmailAuth';
+import { BackupPanel } from './BackupPanel';
+import type { AutoBackupApi } from '../../hooks/useAutoBackup';
 
 interface Props {
   open: boolean;
@@ -32,6 +33,8 @@ interface Props {
   /** elimina l'account e tutti i dati (la conferma la chiede chi lo implementa); password per chi entra solo con email */
   onDeleteAccount: (password?: string) => void;
   onImport: (raw: unknown) => void;
+  /** backup automatico senza account */
+  backup: AutoBackupApi;
   health: HealthApi;
   /** elimina misure, pasti e dieta; con true non chiede conferma (già chiesta) */
   onDeleteHealthData: (confirmed?: boolean) => void;
@@ -39,7 +42,7 @@ interface Props {
   onTour: () => void;
 }
 
-export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, onLogout, onDeleteAccount, onImport, health, onDeleteHealthData, onTour }: Props) {
+export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, onLogout, onDeleteAccount, onImport, backup, health, onDeleteHealthData, onTour }: Props) {
   const consent = useHealthConsent();
   const revoke = () => {
     if (!window.confirm(t('Revocare il consenso ai dati sulla salute? Ferro scollega Google Health e Health Connect e non salva più misure, pasti e dieta.'))) return;
@@ -48,7 +51,6 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
     health.setSource('none');
     if (window.confirm(t('Vuoi eliminare anche i dati sanitari già salvati (misure, pasti e dieta)?\n\nOK: sì, eliminali · Annulla: no, tienili'))) onDeleteHealthData(true);
   };
-  const fileRef = useRef<HTMLInputElement>(null);
   const { canInstall, installed, isIOS, install } = useInstallPrompt();
   const [withEmail, setWithEmail] = useState(false);
 
@@ -108,31 +110,7 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
           </section>
         )}
 
-        <section className="space-y-3 border-t border-line pt-5">
-          <h3 className="font-display text-lg font-semibold">{t('Backup')}</h3>
-          <p className="text-sm text-muted">{t('Un file con scheda, allenamenti e misure. Puoi reimportarlo su un altro dispositivo.')}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button icon={<Download className="h-4 w-4" />} onClick={exportBackup}>{t('Esporta backup')}</Button>
-            <Button icon={<Upload className="h-4 w-4" />} onClick={() => fileRef.current?.click()}>{t('Importa backup')}</Button>
-            <input
-              ref={fileRef}
-              type="file"
-              // nell'app Android il selettore di file non riconosce sempre i .json: lì si mostrano tutti i file
-              accept={isAndroidApp() ? undefined : 'application/json,.json'}
-              className="hidden"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                e.target.value = '';
-                if (!file) return;
-                try {
-                  onImport(JSON.parse(await file.text()));
-                } catch {
-                  onImport(null);
-                }
-              }}
-            />
-          </div>
-        </section>
+        <BackupPanel backup={backup} onExport={exportBackup} onImport={onImport} />
 
         <div className="space-y-2 border-t border-line pt-4 text-sm text-faint">
           <p>{t("Versione dell'app:")} {typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : t('sviluppo')}</p>

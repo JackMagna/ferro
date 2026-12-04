@@ -345,13 +345,23 @@ function actionSettings() {
   return { url: window.location.origin + window.location.pathname };
 }
 
-/** Registrazione: crea l'account, salva il nome (se c'è) e manda l'email di verifica. */
-export async function signUpWithEmail(email: string, password: string, name?: string): Promise<User> {
+/**
+ * Registrazione: crea l'account, salva il nome (se c'è) e manda l'email di verifica.
+ * `verificationSent` è falso se Firebase ha rifiutato l'invio (es. troppe richieste):
+ * l'account esiste comunque e l'email si rimanda da Account e dati.
+ */
+export async function signUpWithEmail(email: string, password: string, name?: string): Promise<{ user: User; verificationSent: boolean }> {
   const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password);
   const displayName = name?.trim();
   if (displayName) await updateProfile(user, { displayName }).catch(() => undefined);
-  await sendEmailVerification(user, actionSettings()).catch(() => undefined);
-  return user;
+  const verificationSent = await sendEmailVerification(user, actionSettings()).then(
+    () => true,
+    (err) => {
+      console.warn('[Ferro] email di verifica non inviata', err);
+      return false;
+    }
+  );
+  return { user, verificationSent };
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<User> {

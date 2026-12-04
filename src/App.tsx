@@ -130,9 +130,10 @@ export default function App() {
     }
   };
 
-  const emailDone = (u: User, created: boolean) => {
+  const emailDone = (u: User, created: boolean, verificationSent = true) => {
     const name = u.displayName?.split(' ')[0] ?? '';
-    toast(created ? t("Account creato. Ti abbiamo mandato un'email per verificare l'indirizzo.") : t('Ciao {nome}', { nome: name }).trim());
+    if (created && !verificationSent) toast(t("Account creato, ma l'email di verifica non è partita. Puoi rimandarla da Account e dati."), 'error');
+    else toast(created ? t("Account creato. Ti abbiamo mandato un'email per verificare l'indirizzo: se non la vedi, guarda nella posta indesiderata.") : t('Ciao {nome}', { nome: name }).trim());
     setAccountOpen(false);
   };
 

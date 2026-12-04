@@ -1,6 +1,9 @@
 /** Accesso con email e password e metodi di accesso (en). Chiave = testo italiano nel codice (vedi src/lib/i18n.ts). */
 const x: Record<string, string> = {
-  "Account creato. Ti abbiamo mandato un'email per verificare l'indirizzo.": "Account created. We sent you an email to verify your address.",
+  "Account creato. Ti abbiamo mandato un'email per verificare l'indirizzo: se non la vedi, guarda nella posta indesiderata.": "Account created. We sent you an email to verify your address: if you can’t see it, check your spam folder.",
+  "Account creato, ma l'email di verifica non è partita. Puoi rimandarla da Account e dati.": "Account created, but the verification email wasn’t sent. You can send it again from Account and data.",
+  "Email di verifica inviata a {email}. Se non la vedi, guarda nella posta indesiderata.": "Verification email sent to {email}. If you can’t see it, check your spam folder.",
+  "Se esiste un account con questo indirizzo, ti abbiamo mandato un link per scegliere una nuova password. Arriva da «noreply» in pochi minuti: se non la vedi, guarda nella posta indesiderata o in Promozioni.": "If an account exists for this address, we sent you a link to choose a new password. It comes from “noreply” within a few minutes: if you can’t see it, check your spam or Promotions folder.",
   "Usa email e password": "Use email and password",
   "La password deve avere almeno 8 caratteri.": "The password must be at least 8 characters.",
   "Password aggiunta: ora puoi entrare anche con email e password.": "Password added: you can now also sign in with email and password.",
@@ -8,7 +11,6 @@ const x: Record<string, string> = {
   "Google": "Google",
   "Email e password": "Email and password",
   "email non verificata": "email not verified",
-  "Email di verifica inviata a {email}": "Verification email sent to {email}",
   "Invia di nuovo l'email di verifica": "Send the verification email again",
   "Collega Google per entrare con un tocco e per usare il foglio del coach.": "Link Google to sign in with one tap and to use your coach’s sheet.",
   "Google collegato al tuo account.": "Google linked to your account.",
@@ -19,7 +21,6 @@ const x: Record<string, string> = {
   "Scrivi la password per confermare": "Enter your password to confirm",
   "L'indirizzo email non è valido.": "The email address is not valid.",
   "Scrivi la password del tuo account.": "Enter your account password.",
-  "Se esiste un account con questo indirizzo, ti abbiamo mandato un link per scegliere una nuova password. Guarda anche nella posta indesiderata.": "If an account exists for this address, we sent you a link to choose a new password. Check your spam folder too.",
   "Crea un account": "Create an account",
   "Nuova password": "New password",
   "Accedi con email": "Sign in with email",

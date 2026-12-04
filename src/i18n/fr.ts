@@ -33,6 +33,8 @@ const fr: Record<string, string> = {
   'Fatto': 'Terminé',
   'Ferro è per chi ha almeno 14 anni.': 'Ferro est destiné aux personnes de 14 ans et plus.',
   'Fine recupero e ultimi secondi': 'Fin de la récupération et dernières secondes',
+  'Avviso a schermo bloccato': 'Alerte écran verrouillé',
+  'La fine del recupero suona anche col telefono bloccato. Mette in pausa la musica di altre app.': 'La fin de la récupération sonne même téléphone verrouillé. Met en pause la musique des autres apps.',
   'Foto del fronte': 'Photo du recto',
   'Foto del retro': 'Photo du verso',
   'Fronte della tessera': 'Recto de la carte',

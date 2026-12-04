@@ -87,7 +87,8 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
       </div>
 
       {current && (
-        <div className="space-y-3">
+        <div className="contents space-y-3">
+          {/* «contents»: il pulsante fisso può salire fino al titolo dell'esercizio, così sui telefoni bassi si vede subito */}
           <NumberStepper
             label={t('Carico, serie {n}', { n: setIndex + 1 })} unit="kg" value={current.weightKg} decimals steps={stepButtons(step)}
             onChange={(v) => onChange(setIndex, { weightKg: v })}
@@ -111,7 +112,7 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
             <NumberStepper label={p.isMax ? t('Ripetizioni (al massimo)') : t('Ripetizioni')} unit={t('rip')} value={current.reps} min={1} steps={[1]} size="lg" onChange={(v) => onChange(setIndex, { reps: v })} />
           )}
           {/* Resta sempre visibile sopra le barre in basso mentre si scorre */}
-          <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+8.25rem)] z-20 -mx-4 bg-gradient-to-t from-ink from-70% to-transparent px-4 pb-1 pt-4 lg:bottom-[5.25rem]">
+          <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+8.25rem)] z-20 -mx-4 bg-gradient-to-t from-ink from-70% to-transparent px-4 pb-1 pt-4 side:bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] [@media(max-height:500px)]:static">
             {restSlot}
             <Button
               block

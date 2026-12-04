@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus, X } from '../ui/icons';
 import { sound, vibrate } from '../../lib/sound';
+import { armLockAlarm, disarmLockAlarm, lockAlarmArmed, lockAlarmEnabled } from '../../lib/lockAlarm';
 import { openExactAlarmSettings, workoutNoticeStatus } from '../../services/workoutNotice';
 import { t } from '../../lib/i18n';
 
@@ -49,6 +50,19 @@ export function RestTimer({ startKey, seconds, onClose, onEnd }: Props) {
     return () => clearInterval(t);
   }, []);
 
+  // timer chiuso o allenamento finito: l'avviso a schermo bloccato non deve più suonare
+  useEffect(() => {
+    return () => {
+      disarmLockAlarm();
+    };
+  }, []);
+  /** +30 s / −15 s: nuova ora di fine, e l'avviso a schermo bloccato si rifà (siamo dentro il tocco) */
+  const moveEnd = (next: (e: number) => number) => {
+    const e = next(endAt);
+    setEndAt(e);
+    if (lockAlarmEnabled()) armLockAlarm(e);
+  };
+
   // Schermo acceso durante il recupero (dove il browser lo permette); si riprende se la pagina torna visibile.
   useEffect(() => {
     let lock: WakeLockSentinel | null = null;
@@ -78,12 +92,13 @@ export function RestTimer({ startKey, seconds, onClose, onEnd }: Props) {
       done.current = true;
       // a schermo bloccato la pagina è ferma: allo sblocco non suona in ritardo (ci ha già pensato la notifica)
       if (Date.now() - endAt < 3000) {
-        sound.restOver();
+        // con l'avviso a schermo bloccato il segnale lo suona già il file audio
+        if (!lockAlarmArmed()) sound.restOver();
         vibrate([300, 150, 300]);
       }
     } else if (!finished && left <= 3 && lastTick.current !== left) {
       lastTick.current = left;
-      sound.tick();
+      if (!lockAlarmArmed()) sound.tick();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished, left]);
@@ -102,10 +117,10 @@ export function RestTimer({ startKey, seconds, onClose, onEnd }: Props) {
             <p className="text-sm text-muted">{finished ? t('Recupero finito. Torna sotto.') : left <= 10 ? t('Preparati') : t('Recupero')}</p>
             <p className={`num-live font-display text-4xl font-bold leading-none ${finished || left <= 10 ? 'text-plate' : ''}`}>{fmt(left)}</p>
           </div>
-          <button type="button" onClick={() => setEndAt((e) => Math.max(Date.now(), e - 15000))} aria-label={t('Togli 15 secondi')} className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-ink text-chalk">
+          <button type="button" onClick={() => moveEnd((e) => Math.max(Date.now(), e - 15000))} aria-label={t('Togli 15 secondi')} className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-ink text-chalk">
             <Minus className="h-5 w-5" />
           </button>
-          <button type="button" onClick={() => setEndAt((e) => Math.max(Date.now(), e) + 30000)} aria-label={t('Aggiungi 30 secondi')} className="inline-flex h-12 items-center gap-1 rounded-xl bg-ink px-3 font-semibold text-chalk">
+          <button type="button" onClick={() => moveEnd((e) => Math.max(Date.now(), e) + 30000)} aria-label={t('Aggiungi 30 secondi')} className="inline-flex h-12 items-center gap-1 rounded-xl bg-ink px-3 font-semibold text-chalk">
             <Plus className="h-4 w-4" />30s
           </button>
           <button type="button" onClick={onClose} aria-label={t('Chiudi timer')} className="inline-flex h-12 w-12 items-center justify-center rounded-xl text-muted hover:text-chalk">

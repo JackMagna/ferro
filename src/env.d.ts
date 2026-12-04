@@ -1,5 +1,7 @@
 /** Versione della build (commit e ora), iniettata da vite.config.ts */
 declare const __APP_VERSION__: string;
+/** Versione di package.json (es. 2.8.0), iniettata da vite.config.ts */
+declare const __APP_RELEASE__: string;
 
 interface ImportMetaEnv {
   /** ID client OAuth «Applicazione web» del progetto Google: serve solo all'app Android per l'accesso Google nativo */

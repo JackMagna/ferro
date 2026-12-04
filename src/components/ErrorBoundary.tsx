@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { t } from '../lib/i18n';
+import { reportError } from '../services/errorReports';
 
 interface State { error: Error | null; key?: unknown }
 interface Props { children: ReactNode; /** errore dentro una sezione: il resto dell'app resta usabile */ inline?: boolean; resetKey?: unknown }
@@ -19,6 +20,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Errore dell\'app', error, info.componentStack);
+    reportError(error, 'react');
   }
 
   private resetCaches = async () => {

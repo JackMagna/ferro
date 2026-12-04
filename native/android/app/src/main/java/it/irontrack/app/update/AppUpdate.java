@@ -31,7 +31,6 @@ import java.util.regex.Pattern;
 public final class AppUpdate {
     static final String PREFS = "ferro_update";
     static final int JOB_ID = 4210;
-    private static final String FILE = "ferro-aggiornamento.apk";
     private static final Pattern VERSION = Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)$");
 
     private AppUpdate() {}
@@ -92,40 +91,52 @@ public final class AppUpdate {
         if (js != null) js.cancel(JOB_ID);
     }
 
+    /** File scaricato per ultimo (il nome cambia a ogni download, vedi download). */
     private static File file(Context ctx) {
-        return new File(ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), FILE);
+        String name = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("apk", null);
+        return name == null ? null : new File(ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), name);
     }
 
-    /** Avvia il download dell'APK nella cartella privata dell'app; restituisce l'id di DownloadManager. */
-    public static long download(Context ctx, String url, String title) {
-        File f = file(ctx);
-        if (f.exists()) f.delete();
+    /**
+     * Avvia il download dell'APK nella cartella privata dell'app; restituisce l'id di DownloadManager.
+     * Nome nuovo a ogni download (versione e ora): se un file vecchio non si lascia cancellare,
+     * DownloadManager non si ferma con «file già esistente». Gli APK vecchi si cancellano prima.
+     */
+    public static long download(Context ctx, String url, String title, String version) {
+        File dir = ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        File[] old = dir == null ? null : dir.listFiles((d, n) -> n.endsWith(".apk"));
+        if (old != null) for (File f : old) f.delete();
+        String v = version == null ? "" : version.replaceAll("[^A-Za-z0-9.]", "");
+        String name = "ferro-" + (v.isEmpty() ? "" : v + "-") + System.currentTimeMillis() + ".apk";
         DownloadManager dm = (DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
         DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url))
             .setTitle(title)
             .setMimeType("application/vnd.android.package-archive")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-            .setDestinationInExternalFilesDir(ctx, Environment.DIRECTORY_DOWNLOADS, FILE);
-        return dm.enqueue(r);
+            .setDestinationInExternalFilesDir(ctx, Environment.DIRECTORY_DOWNLOADS, name);
+        long id = dm.enqueue(r);
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("apk", name).apply();
+        return id;
     }
 
-    /** Stato del download: { status: running | done | failed, done, total } (byte). */
+    /** Stato del download: { stato (1 fatto, -1 fallito, 0 in corso), byte scaricati, byte totali, motivo dell'errore }. */
     public static long[] progress(Context ctx, long id) {
         DownloadManager dm = (DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
         try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(id))) {
-            if (c == null || !c.moveToFirst()) return new long[] { -1, 0, 0 };
+            if (c == null || !c.moveToFirst()) return new long[] { -1, 0, 0, 0 };
             int status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
             long done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
             long total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+            long reason = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
             long s = status == DownloadManager.STATUS_SUCCESSFUL ? 1 : status == DownloadManager.STATUS_FAILED ? -1 : 0;
-            return new long[] { s, done, total };
+            return new long[] { s, done, total, s == -1 ? reason : 0 };
         }
     }
 
     /** Apre il programma di installazione di Android sull'APK scaricato (l'utente conferma con «Aggiorna»). */
     public static boolean install(Context ctx) {
         File f = file(ctx);
-        if (!f.exists()) return false;
+        if (f == null || !f.exists()) return false;
         // FileProvider dichiarato da Capacitor (res/xml/file_paths.xml: external-path copre la cartella dell'app)
         Uri uri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", f);
         Intent i = new Intent(Intent.ACTION_VIEW)

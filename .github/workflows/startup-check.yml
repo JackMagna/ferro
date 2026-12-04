@@ -1,10 +1,20 @@
 # Prova di avvio sull'emulatore Android: APK del ramo (come versione vera, firmato) installato sopra quelli pubblicati, con logcat.
 name: Prova avvio
 # Si avvia a mano (Actions → Prova avvio): prima di pubblicare una versione con codice nativo nuovo.
+# Con «prova: aggiornamento» prova invece l'aggiornamento dall'app (scripts/update-check.sh): un APK che si crede
+# v2.7.9 scarica e installa l'ultima release dal banner.
 on:
   workflow_dispatch:
+    inputs:
+      prova:
+        description: 'avvio oppure aggiornamento'
+        default: avvio
+      codice:
+        description: 'solo per «aggiornamento»: commit da cui prendere il codice dell’app (vuoto = questo ramo)'
+        default: ''
 jobs:
   check:
+    if: inputs.prova != 'aggiornamento'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     permissions: { contents: read }
@@ -59,3 +69,59 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash scripts/startup-check.sh
+
+  update:
+    if: inputs.prova == 'aggiornamento'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Codice dell'app da un altro commit (per confrontare prima e dopo una correzione)
+        if: inputs.codice != ''
+        run: git fetch --no-tags origin ${{ inputs.codice }} && git checkout FETCH_HEAD -- src native
+      - run: bun install --frozen-lockfile
+      - name: Build web (come una versione vecchia)
+        run: bun run build
+        env:
+          VITE_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          VITE_APP_VERSION: v2.7.9
+          APP_BASE: /
+      - name: APK firmato (versionCode basso, così la release si installa sopra)
+        run: |
+          printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$GITHUB_WORKSPACE/release.jks"
+          npx cap add android
+          node scripts/patch-android.mjs
+          npx cap sync android
+          (cd android && ./gradlew --no-daemon -q assembleRelease)
+          mkdir -p apk && cp $(find android/app/build/outputs -name '*release*.apk' | head -1) apk/old.apk
+          rm -f release.jks
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          VERSION_CODE: 1
+          VERSION_NAME: v2.7.9
+          ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash scripts/update-check.sh

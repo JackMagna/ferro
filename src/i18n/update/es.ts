@@ -13,6 +13,7 @@ const x: Record<string, string> = {
   'Riprova': 'Reintentar',
   'Aggiornamento non riuscito': 'No se pudo actualizar',
   'Controlla la connessione e riprova, oppure scarica il file dal browser.': 'Comprueba la conexión y vuelve a intentarlo, o descarga el archivo desde el navegador.',
-  'Browser': 'Navegador'
+  'Browser': 'Navegador',
+  'Dettagli: {d}': 'Detalles: {d}'
 };
 export default x;

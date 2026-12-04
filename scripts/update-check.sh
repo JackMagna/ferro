@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Prova dell'aggiornamento dall'app sull'emulatore: installa un APK che si crede v2.7.9 (firmato come le release),
 # entra senza account, tocca «Update» nel banner e controlla che Android installi l'ultima release sopra.
-set -x
 OUT=update-check; mkdir -p $OUT
 PKG=it.irontrack.app
 ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1; }
@@ -25,11 +24,14 @@ adb install apk/old.apk
 version
 # «Installa app sconosciute» per Ferro: in prova si concede da adb (l'app mostra comunque il passaggio)
 adb shell appops set $PKG REQUEST_INSTALL_PACKAGES allow
+# permesso delle notifiche già dato: la finestra di Android coprirebbe il banner
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep 15; texts avvio
 tap "Use without an account"; tap "Usa senza account"; sleep 10
 tap "Skip"; tap "Salta"; sleep 3
+tap "Allow"; tap "Consenti"; sleep 2
 texts banner
 tap "Update"; tap "Aggiorna"
 for i in $(seq 1 24); do

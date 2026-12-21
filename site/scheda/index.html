@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ferro – La tua scheda dal coach</title>
+<link rel="icon" href="/app/icon.svg">
+<style>
+  :root{color-scheme:dark;--ink:#1a1c1f;--panel:#222529;--line:#3a3f45;--chalk:#eeebe4;--muted:#a8a69e;--plate:#f0c33c;--plate-ink:#2a2104;--go:#5bbf8a}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--ink);color:var(--chalk)}
+  main{max-width:30rem;margin:0 auto;padding:2.5rem 1.25rem 3rem}
+  h1{font-size:1.6rem;line-height:1.2;margin:.8rem 0 .4rem}
+  p{margin:.5rem 0}
+  .muted{color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:1rem 1.1rem;margin:1rem 0}
+  .btn{display:block;width:100%;text-align:center;font:600 1rem system-ui,sans-serif;padding:.85rem 1rem;border-radius:.8rem;border:1px solid var(--line);background:transparent;color:var(--chalk);text-decoration:none;cursor:pointer;margin-top:.6rem}
+  .btn.primary{background:var(--plate);border-color:var(--plate);color:var(--plate-ink)}
+  .ok{color:var(--go)}
+  ol{padding-left:1.2rem;margin:.4rem 0}
+  li{margin:.25rem 0}
+  [hidden]{display:none!important}
+  code{word-break:break-all;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <img src="/app/icon-192.png" alt="" width="56" height="56" style="border-radius:14px">
+
+  <div data-bad hidden>
+    <h1>Link non valido</h1>
+    <p class="muted">Questo link non contiene una scheda. Chiedi al coach di mandartelo di nuovo, oppure apri Ferro e incolla il link del foglio in Scheda → «Scheda del coach».</p>
+    <a class="btn primary" href="/app/">Apri Ferro</a>
+  </div>
+
+  <div data-good hidden>
+    <h1>Il tuo coach ti ha mandato la scheda</h1>
+    <p class="muted">Ferro la legge dal foglio Google del coach e la tiene aggiornata. Nel foglio trovi anche i carichi che scrivi in palestra.</p>
+
+    <div class="card" data-android hidden>
+      <strong>Hai già Ferro sul telefono?</strong>
+      <a class="btn primary" data-open-app href="#">Apri la scheda in Ferro</a>
+    </div>
+
+    <div class="card" data-android hidden>
+      <strong>Non hai ancora Ferro?</strong>
+      <ol>
+        <li>Tocca il pulsante: copio il link e scarico l'app.</li>
+        <li>Apri il file scaricato e installa Ferro (Android ti chiede di consentirlo).</li>
+        <li>Apri Ferro: la scheda è già pronta da collegare.</li>
+      </ol>
+      <button class="btn primary" type="button" data-download>Copia il link e scarica Ferro</button>
+      <p class="ok" data-copied hidden>Link copiato. Se dopo l'installazione Ferro non lo trova, vai in Scheda → «Scheda del coach» e tocca «Incolla».</p>
+    </div>
+
+    <div class="card">
+      <strong data-web-title>Usa Ferro dal browser</strong>
+      <p class="muted" data-ios hidden>Su iPhone Ferro si usa da Safari. Per averla come app: Condividi → «Aggiungi alla schermata Home». Se dopo non vedi la scheda, torna su questa pagina e usa «Copia il link», poi in Ferro tocca «Incolla».</p>
+      <a class="btn" data-open-web href="/app/">Apri la scheda nel browser</a>
+      <button class="btn" type="button" data-copy>Copia il link</button>
+    </div>
+
+    <p class="muted" style="font-size:.9rem">Per leggere la scheda accedi con l'account Google con cui il coach ti ha condiviso il foglio. Il link contiene solo l'indirizzo del foglio: senza la condivisione del coach nessuno può aprirlo.</p>
+  </div>
+</main>
+<script>
+  // Stesso formato di src/lib/coachLink.ts: ?id=<ID del foglio>&tab=<nome della scheda>
+  var APK = 'https://github.com/JackMagna/ferro/releases/latest/download/ferro-release.apk';
+  var PACKAGE = 'it.irontrack.app';
+  var q = new URLSearchParams(location.search);
+  var raw = (q.get('id') || '').trim();
+  var m = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  var id = m ? m[1] : raw;
+  var tab = (q.get('tab') || '').trim().slice(0, 100);
+  var valid = /^[a-zA-Z0-9_-]{20,100}$/.test(id);
+  document.querySelector(valid ? '[data-good]' : '[data-bad]').hidden = false;
+
+  if (valid) {
+    var params = new URLSearchParams({ id: id });
+    if (tab) params.set('tab', tab);
+    var link = location.origin + '/scheda/?' + params;
+    var webParams = new URLSearchParams({ scheda: id });
+    if (tab) webParams.set('tab', tab);
+    document.querySelector('[data-open-web]').href = '/app/?' + webParams;
+
+    var ua = navigator.userAgent;
+    var android = /Android/i.test(ua);
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (android) {
+      document.querySelectorAll('[data-android]').forEach(function (el) { el.hidden = false; });
+      document.querySelector('[data-web-title]').textContent = 'Oppure usa Ferro dal browser';
+      // Apre l'app anche se Android non ha ancora verificato il collegamento al sito; senza app resta qui.
+      document.querySelector('[data-open-app]').href = 'intent://' + location.host + '/scheda/?' + params +
+        '#Intent;scheme=https;package=' + PACKAGE + ';S.browser_fallback_url=' + encodeURIComponent(link + '&app=assente') + ';end';
+      if (q.get('app') === 'assente') document.querySelector('[data-open-app]').closest('.card').hidden = true;
+    }
+    if (ios) document.querySelector('[data-ios]').hidden = false;
+
+    var copy = function () {
+      var done = function () { document.querySelector('[data-copied]').hidden = false; };
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(link).then(done, function () {});
+      var ta = document.createElement('textarea');
+      ta.value = link; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      ta.remove();
+      return Promise.resolve();
+    };
+    document.querySelector('[data-copy]').addEventListener('click', function (e) {
+      copy().then(function () { e.target.textContent = 'Link copiato'; });
+    });
+    document.querySelector('[data-download]').addEventListener('click', function () {
+      copy().then(function () { location.href = APK; });
+    });
+  }
+</script>
+</body>
+</html>

@@ -31,6 +31,7 @@ import { useToast } from './components/ui/Toast';
 import { Logo } from './components/layout/Logo';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { parseAppleImport } from './lib/appleHealthBridge';
+import { useCoachLink } from './hooks/useCoachLink';
 import { newId, todayISO } from './lib/ids';
 import type { FoodEntry } from './types';
 import { hasValidConsent } from './lib/consent';
@@ -169,6 +170,12 @@ export default function App() {
     }
   };
 
+  // Link della scheda mandato dal coach: dopo l'accesso (o senza account) si va in Scheda e si apre il foglio
+  const coachLink = useCoachLink();
+  useEffect(() => {
+    if (coachLink.link && signedIn) setTab('program');
+  }, [coachLink.link, signedIn]);
+
   // Pesate da Apple Salute: il Comando rapido «Salute Ferro» apre l'app con ?salute=…
   const appleImportDone = useRef(false);
   useEffect(() => {
@@ -274,6 +281,8 @@ export default function App() {
           onLogin={login}
           startEditing={editProgram}
           onEditingConsumed={() => setEditProgram(false)}
+          coachLink={signedIn ? coachLink.link : null}
+          onCoachLinkDone={coachLink.clear}
         />
         </ErrorBoundary>
       )}

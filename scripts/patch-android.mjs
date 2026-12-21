@@ -82,6 +82,25 @@ for (const [cls, res] of widgets) {
     </application>`
   );
 }
+// Link della scheda del coach (https://palestra-kohl.vercel.app/scheda/?id=…): App Link verificato con
+// site/.well-known/assetlinks.json, così il link apre Ferro invece del browser. L'app lo legge con @capacitor/app
+// (src/hooks/useCoachLink.ts). Solo il percorso /scheda: il resto del sito si apre sempre nel browser.
+if (!m.includes('android:pathPrefix="/scheda"')) {
+  m = m.replace(
+    /(android:name="\.MainActivity"[\s\S]*?<\/intent-filter>)/,
+    `$1
+
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="palestra-kohl.vercel.app" />
+                <data android:pathPrefix="/scheda" />
+            </intent-filter>`
+  );
+}
 // Notifica dell'allenamento in corso e avviso di fine recupero a schermo bloccato
 // (POST_NOTIFICATIONS da Android 13; SCHEDULE_EXACT_ALARM lo concede l'utente in «Sveglie e promemoria»).
 for (const p of ['POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM']) {

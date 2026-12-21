@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferro per i coach – Manda la scheda con un link</title>
+<meta name="description" content="Crea il link di Ferro per la scheda che hai scritto su Google Sheets: l'atleta lo apre e si ritrova la scheda già collegata.">
+<link rel="icon" href="/app/icon.svg">
+<style>
+  :root{color-scheme:dark;--ink:#1a1c1f;--panel:#222529;--line:#3a3f45;--chalk:#eeebe4;--muted:#a8a69e;--plate:#f0c33c;--plate-ink:#2a2104;--go:#5bbf8a;--stop:#e8705a}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--ink);color:var(--chalk)}
+  main{max-width:38rem;margin:0 auto;padding:2.5rem 1.25rem 3rem}
+  h1{font-size:1.7rem;line-height:1.2;margin:.8rem 0 .4rem}
+  h2{font-size:1.2rem;margin:2rem 0 .4rem}
+  p{margin:.5rem 0}
+  a{color:var(--plate)}
+  .muted{color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:1rem 1.1rem;margin:1rem 0}
+  label{display:block;margin:.7rem 0 .25rem;font-weight:600}
+  input,textarea{width:100%;font:15px system-ui,sans-serif;padding:.7rem .8rem;border-radius:.7rem;border:1px solid var(--line);background:var(--ink);color:var(--chalk)}
+  textarea{font:12px/1.4 ui-monospace,monospace;height:12rem}
+  .row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+  .btn{flex:1;min-width:9rem;text-align:center;font:600 .95rem system-ui,sans-serif;padding:.75rem 1rem;border-radius:.8rem;border:1px solid var(--line);background:transparent;color:var(--chalk);text-decoration:none;cursor:pointer}
+  .btn.primary{background:var(--plate);border-color:var(--plate);color:var(--plate-ink)}
+  .err{color:var(--stop)}
+  #qr{background:#fff;border-radius:.8rem;padding:.6rem;width:13rem;margin:1rem auto 0}
+  #qr svg{display:block;width:100%;height:auto}
+  ol{padding-left:1.2rem}
+  li{margin:.3rem 0}
+  [hidden]{display:none!important}
+  code{font-size:.9em;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <a href="/"><img src="/app/icon-192.png" alt="Ferro" width="56" height="56" style="border-radius:14px"></a>
+  <h1>Manda la scheda con un link</h1>
+  <p class="muted">Scrivi la scheda su Google Sheets come sempre. Qui crei il link da mandare all'atleta: lo apre dal telefono e Ferro collega il foglio da solo, senza copiare indirizzi.</p>
+
+  <div class="card">
+    <form data-form>
+      <label for="sheet">Link del foglio Google</label>
+      <input id="sheet" required placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off">
+      <label for="tab">Nome della scheda (facoltativo)</label>
+      <input id="tab" placeholder="Es. «Scheda dicembre»: la linguetta in basso nel foglio" autocomplete="off">
+      <div class="row"><button class="btn primary" type="submit">Crea il link</button></div>
+      <p class="err" data-error hidden>Questo non sembra il link di un foglio Google. Copialo dalla barra degli indirizzi del foglio.</p>
+    </form>
+
+    <div data-result hidden>
+      <label for="out">Link per l'atleta</label>
+      <input id="out" readonly>
+      <div class="row">
+        <button class="btn primary" type="button" data-copy>Copia il link</button>
+        <button class="btn" type="button" data-share hidden>Condividi</button>
+        <a class="btn" data-whatsapp target="_blank" rel="noopener" href="#">WhatsApp</a>
+      </div>
+      <div id="qr" aria-label="Codice QR del link"></div>
+      <p class="muted" style="text-align:center;font-size:.9rem">In palestra l'atleta può inquadrare il codice con la fotocamera.</p>
+    </div>
+  </div>
+
+  <h2>Prima di mandarlo</h2>
+  <ol>
+    <li>Nel foglio tocca <strong>Condividi</strong> e aggiungi l'email Google dell'atleta come <strong>Editor</strong>. Ferro legge la scheda e scrive lì i carichi fatti in palestra.</li>
+    <li>Il link contiene solo l'indirizzo del foglio: chi non ha la tua condivisione non può aprirlo.</li>
+    <li>Se modifichi la scheda nel foglio, Ferro avvisa l'atleta e gli mostra le differenze. Non serve mandare un link nuovo.</li>
+  </ol>
+
+  <h2>Cosa succede dall'altra parte</h2>
+  <ol>
+    <li><strong>Ha già Ferro su Android</strong>: il link apre l'app sulla scheda.</li>
+    <li><strong>Non ha Ferro</strong>: la pagina copia il link e scarica l'app; al primo avvio Ferro trova la scheda da collegare.</li>
+    <li><strong>iPhone o computer</strong>: Ferro si apre nel browser con la scheda pronta.</li>
+  </ol>
+
+  <h2>Il link direttamente dal foglio</h2>
+  <p class="muted">Se mandi spesso schede, aggiungi a Google Sheets il menu <strong>Ferro → Link della scheda per l'atleta</strong>. Crea il link della scheda aperta con il codice QR, senza passare da qui.</p>
+  <ol>
+    <li>Nel foglio apri <strong>Estensioni → Apps Script</strong>.</li>
+    <li>Cancella il codice che c'è, incolla quello qui sotto e salva (icona del dischetto).</li>
+    <li>Ricarica il foglio: compare il menu <strong>Ferro</strong>. Al primo uso Google chiede il permesso: lo script lavora solo sul foglio in cui lo incolli (<code>@OnlyCurrentDoc</code>) e non manda dati a nessuno.</li>
+  </ol>
+  <p class="muted" style="font-size:.9rem">Lo script non è ancora verificato da Google: al permesso compare «Google non ha verificato questa app». Tocca «Avanzate» e poi «Vai a…». Per usarlo su più schede, mettilo in un foglio modello e duplica quello (File → Crea una copia): lo script viene copiato insieme al foglio.</p>
+  <textarea readonly data-code>Carico il codice…</textarea>
+  <div class="row"><button class="btn" type="button" data-copy-code>Copia il codice</button><a class="btn" href="/coach/Ferro.gs" download>Scarica Ferro.gs</a></div>
+</main>
+<script src="/coach/qrcode.js"></script>
+<script>
+  // Stesso formato di src/lib/coachLink.ts e di site/scheda/: /scheda/?id=<ID del foglio>&tab=<nome>
+  var BASE = location.origin + '/scheda/';
+  var sheet = document.getElementById('sheet');
+  var tabInput = document.getElementById('tab');
+  var out = document.getElementById('out');
+
+  function sheetId(text) {
+    var t = (text || '').trim();
+    var m = t.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+    var id = m ? m[1] : t;
+    return /^[a-zA-Z0-9_-]{20,100}$/.test(id) ? id : null;
+  }
+
+  function make() {
+    var id = sheetId(sheet.value);
+    document.querySelector('[data-error]').hidden = !!id;
+    document.querySelector('[data-result]').hidden = !id;
+    if (!id) return;
+    var params = new URLSearchParams({ id: id });
+    var tab = tabInput.value.trim().slice(0, 100);
+    if (tab) params.set('tab', tab);
+    var link = BASE + '?' + params;
+    out.value = link;
+    var text = 'Ecco la tua scheda su Ferro: apri il link dal telefono. ' + link;
+    document.querySelector('[data-whatsapp]').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(link);
+      qr.make();
+      document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    } catch (e) {
+      document.getElementById('qr').hidden = true;
+    }
+  }
+
+  document.querySelector('[data-form]').addEventListener('submit', function (e) { e.preventDefault(); make(); });
+
+  function copyText(text, button, label) {
+    var done = function () { button.textContent = label; };
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(done, function () {});
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    ta.remove();
+  }
+  document.querySelector('[data-copy]').addEventListener('click', function (e) { copyText(out.value, e.target, 'Link copiato'); });
+
+  if (navigator.share) {
+    var share = document.querySelector('[data-share]');
+    share.hidden = false;
+    share.addEventListener('click', function () {
+      navigator.share({ title: 'La tua scheda su Ferro', text: 'Ecco la tua scheda su Ferro: apri il link dal telefono.', url: out.value }).catch(function () {});
+    });
+  }
+
+  // Dal menu del foglio arriva già compilata: /coach/?id=…&tab=…
+  var q = new URLSearchParams(location.search);
+  if (q.get('id')) {
+    sheet.value = q.get('id');
+    tabInput.value = q.get('tab') || '';
+    make();
+  }
+
+  var code = document.querySelector('[data-code]');
+  fetch('/coach/Ferro.gs').then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (t) { code.value = t; }, function () {
+    code.value = 'Non riesco a caricare il codice: scaricalo con il pulsante qui sotto.';
+  });
+  document.querySelector('[data-copy-code]').addEventListener('click', function (e) { copyText(code.value, e.target, 'Codice copiato'); });
+</script>
+</body>
+</html>

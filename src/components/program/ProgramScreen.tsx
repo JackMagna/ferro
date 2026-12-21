@@ -16,6 +16,7 @@ import { t } from '../../lib/i18n';
 import { blankProgram, parseProgramFile, programFile } from '../../lib/programFile';
 import { downloadText } from '../../lib/download';
 import { isAndroidApp } from '../../services/healthConnect';
+import type { CoachLink } from '../../lib/coachLink';
 
 interface Props {
   user: User | null;
@@ -28,6 +29,9 @@ interface Props {
   onLogin: () => void;
   startEditing?: boolean;
   onEditingConsumed?: () => void;
+  /** Link della scheda mandato dal coach: apre subito la lettura del foglio. */
+  coachLink?: CoachLink | null;
+  onCoachLinkDone?: () => void;
 }
 
 export function ProgramScreen(props: Props) {
@@ -37,6 +41,10 @@ export function ProgramScreen(props: Props) {
   const [draft, setDraft] = useState<WorkoutProgram | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (props.coachLink) setImportOpen(true);
+  }, [props.coachLink]);
 
   const startBlank = () => {
     if (program.days.some((d) => d.exercises.length) && !window.confirm(t('Iniziare una scheda nuova da zero? Quella attuale resta finché non salvi; gli allenamenti già fatti restano comunque.'))) return;
@@ -157,8 +165,9 @@ export function ProgramScreen(props: Props) {
 
       <CoachSheetImport
         open={importOpen}
-        onClose={() => setImportOpen(false)}
+        onClose={() => { setImportOpen(false); props.onCoachLinkDone?.(); }}
         currentProgram={program}
+        coachLink={props.coachLink}
         currentSpreadsheetId={props.spreadsheetId}
         onImport={(next, id) => {
           props.onSetSpreadsheetId(id);

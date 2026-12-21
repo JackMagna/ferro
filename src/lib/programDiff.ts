@@ -13,6 +13,8 @@ const txt = (s: string | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
 function weeksOf(e: ProgramExercise): Record<number, string> {
   const out: Record<number, string> = {};
   Object.entries(e.weeks).forEach(([w, v]) => { if (txt(v)) out[Number(w)] = txt(v).toUpperCase(); });
+  // il carico della colonna «CARICO» fa parte della settimana: se il coach lo cambia, è una modifica
+  Object.entries(e.coachLoads ?? {}).forEach(([w, v]) => { if (txt(v)) out[Number(w)] = `${out[Number(w)] ?? ''} · ${txt(v).toUpperCase()}`; });
   return out;
 }
 

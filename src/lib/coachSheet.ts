@@ -1,7 +1,8 @@
 import type { ProgramBlock, ProgramDay, ProgramExercise, SectionType, WorkoutProgram } from '../types';
 import { looksLikeActivityText, parseBlockHeader } from './activity';
 import { isPrescriptionText, parsePrescription } from './prescription';
-import { athleteLoads } from './load';
+import { athleteLoads, LOAD_HEADER_RE } from './load';
+import { parseTableSheet } from './tableSheet';
 
 export interface ParsedSheet {
   program: WorkoutProgram;
@@ -109,6 +110,12 @@ export function parseCoachSheet(rows: string[][], tab = ''): ParsedSheet {
   rows.forEach((r, i) => {
     if (DAY_RE.test(cell(r, 0))) dayStarts.push(i);
   });
+  // senza le colonne delle settimane può essere una tabella «Esercizio | Serie | Ripetizioni | Carico»
+  const weekGrid = dayStarts.some((i) => (rows[i] ?? []).some((c, j) => j > 0 && weekOf(clean(c)) !== null && !LOAD_HEADER_RE.test(clean(c))));
+  if (!weekGrid) {
+    const table = parseTableSheet(rows, tab);
+    if (table) return table;
+  }
   if (dayStarts.length === 0) {
     throw new Error('Non trovo nessuna riga "GIORNO 1", "GIORNO 2"… in questo foglio. Controlla di aver scelto la scheda giusta.');
   }
@@ -134,7 +141,10 @@ export function parseCoachSheet(rows: string[][], tab = ''): ParsedSheet {
     const cols: Record<number, number> = {};
     let noteCol = -1;
     let lastWeek = 0;
+    // colonne del carico del coach («CARICO», «KG», «CARICO 2 SETT.»): con la settimana o accanto a una settimana
+    const loadHeads: { col: number; week: number | null }[] = [];
     header.forEach((c, j) => {
+      if (j > 0 && LOAD_HEADER_RE.test(clean(c))) { loadHeads.push({ col: j, week: weekOf(clean(c)) }); return; }
       let w = weekOf(clean(c));
       // settimana ripetuta per sbaglio («6 SETT.», «6 SETT.», «6 SETT.»): è la successiva
       if (w !== null && j > 0 && w <= lastWeek && cols[w] !== undefined) w = lastWeek + 1;
@@ -146,6 +156,12 @@ export function parseCoachSheet(rows: string[][], tab = ''): ParsedSheet {
       return;
     }
     Object.assign(weekCols, cols);
+    const loadCol = loadColumns(cols, loadHeads);
+    const coachLoadsOf = (r: string[] | undefined): Record<number, string> | undefined => {
+      const out: Record<number, string> = {};
+      Object.entries(loadCol).forEach(([w, j]) => { const v = cell(r, j); if (v) out[Number(w)] = v; });
+      return Object.keys(out).length ? out : undefined;
+    };
 
     const next = di + 1 < dayStarts.length ? dayStarts[di + 1] : rows.length;
     const exercises: ProgramExercise[] = [];
@@ -173,6 +189,14 @@ export function parseCoachSheet(rows: string[][], tab = ''): ParsedSheet {
         break;
       }
       const hasWeeks = Object.values(cols).some((j) => cell(r, j) !== '');
+      // riga «CARICO» / «KG» sotto l'esercizio: il carico del coach per settimana
+      const prev = exercises[exercises.length - 1];
+      if (prev && LOAD_HEADER_RE.test(c0) && !/\d\s*[x×]\s*\d/i.test(c0)) {
+        const out: Record<number, string> = { ...prev.coachLoads };
+        Object.entries(cols).forEach(([w, j]) => { const v = cell(r, j); if (v) out[Number(w)] = v; });
+        if (Object.keys(out).length) prev.coachLoads = out;
+        continue;
+      }
       // intestazione di blocco: "AMRAP 12'", "For Time (cap 15')", "5 RFT", "Circuito x3"; la durata può stare nelle colonne
       const firstWeek = Object.values(cols).map((j) => cell(r, j)).find(Boolean) ?? '';
       const blockHead = !isSectionLabel(c0) && !isBareLabel(c0) ? parseBlockHeader(/\d/.test(c0) || !firstWeek ? c0 : `${c0} ${firstWeek}`) : null;
@@ -209,6 +233,7 @@ export function parseCoachSheet(rows: string[][], tab = ''): ParsedSheet {
           restTimeSec: 0,
           weeks: qty,
           blockId: block.id,
+          ...withCoachLoads(coachLoadsOf(r)),
           sheetRow: i + 1
         });
         continue;
@@ -248,6 +273,7 @@ export function parseCoachSheet(rows: string[][], tab = ''): ParsedSheet {
         weeks,
         cellMode: inherits ? 'loads' : undefined,
         ...(Object.keys(sheetLoads).length ? { sheetLoads } : {}),
+        ...withCoachLoads(coachLoadsOf(r)),
         sheetRow: i + 1
       });
     }
@@ -290,6 +316,28 @@ export function parseCoachSheet(rows: string[][], tab = ''): ParsedSheet {
       source: { tab, weekCols, annotate: true }
     }
   };
+}
+
+const withCoachLoads = (loads: Record<number, string> | undefined) => (loads ? { coachLoads: loads } : {});
+
+/**
+ * Settimana → colonna del carico del coach.
+ * Una colonna sola senza settimana vale per tutte; con più colonne ognuna va alla settimana scritta
+ * nell'intestazione («CARICO 2 SETT.») o a quella alla sua sinistra («1 SETT. | CARICO | 2 SETT. | CARICO»).
+ */
+function loadColumns(cols: Record<number, number>, heads: { col: number; week: number | null }[]): Record<number, number> {
+  const out: Record<number, number> = {};
+  if (!heads.length) return out;
+  const weeks = Object.entries(cols).map(([w, j]) => ({ w: Number(w), j })).sort((a, b) => a.j - b.j);
+  if (heads.length === 1 && heads[0].week === null) {
+    weeks.forEach(({ w }) => { out[w] = heads[0].col; });
+    return out;
+  }
+  for (const h of heads) {
+    const w = h.week ?? [...weeks].reverse().find((x) => x.j < h.col)?.w ?? weeks.find((x) => x.j > h.col)?.w;
+    if (w !== undefined && out[w] === undefined) out[w] = h.col;
+  }
+  return out;
 }
 
 function nextHasWeeks(rows: string[][], from: number, end: number, cols: Record<number, number>): boolean {

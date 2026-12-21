@@ -14,6 +14,17 @@ function normalizeSheetLoads(v: unknown): Record<number, number[]> | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
+/** Carico del coach per settimana («60», «+2,5»): testo breve, chiavi numeriche. */
+function normalizeCoachLoads(v: unknown): Record<number, string> | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const out: Record<number, string> = {};
+  for (const [k, text] of Object.entries(v as Record<string, unknown>)) {
+    const s = typeof text === 'string' || typeof text === 'number' ? String(text).trim().slice(0, 80) : '';
+    if (s && Number(k) > 0) out[Number(k)] = s;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 type Loose = Record<string, unknown>;
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v)) ? Number(v) : d);
 const str = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
@@ -170,6 +181,7 @@ export function normalizeProgram(raw: unknown): WorkoutProgram {
         sheetRow: e.sheetRow ? num(e.sheetRow) : undefined,
         cellMode: e.cellMode === 'loads' ? 'loads' : undefined,
         sheetLoads: normalizeSheetLoads(e.sheetLoads),
+        coachLoads: normalizeCoachLoads(e.coachLoads),
         activity: ACTIVITIES.includes(e.activity as never) ? e.activity : undefined,
         blockId: str(e.blockId) || undefined,
         weeks: Object.fromEntries(Object.entries(e.weeks ?? {}).map(([k, v]) => [Number(k), String(v)]))

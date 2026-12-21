@@ -122,8 +122,40 @@ export function extractLoad(text: string): { rest: string; load?: LoadSpec } {
       s = s.replace(m[0], ` ${m[1]} `);
     });
   }
+  // «4x8 60», «4x8 (60)», «4x8 - 60»: un numero solo dopo serie e ripetizioni, alla fine della cella, è il carico.
+  // Con il trattino o la barra deve essere oltre le ripetizioni (> 30): «4x8 - 10» resta una forbice.
+  if (!load.kg) {
+    const m = s.match(new RegExp(`^(\\s*\\d+\\s*X\\s*\\d+(?:\\s*[-/]\\s*\\d+)?)(?:\\s*\\(\\s*(${N})\\s*\\)|\\s+(${N})|\\s+[-–/]\\s*(${N}))\\s*$`));
+    const v = m ? num(m[2] ?? m[3] ?? m[4]) : 0;
+    if (m && v > 0 && v <= 500 && (m[4] === undefined || v > 30)) {
+      load.kg = [v];
+      s = `${m[1]} `;
+    }
+  }
   // «per lato» senza un carico vicino: lo legge parsePrescription
   return Object.keys(load).length ? { rest: s, load } : { rest: s };
+}
+
+/** Intestazione di una colonna o di una riga con il carico del coach: «CARICO», «KG», «PESO (kg)», «CARICO 2 SETT.». «Peso morto» no. */
+export const LOAD_HEADER_RE = /^(?:carich?[io]|kg|kili|chili|pes[oi]|load|weight)(?:\s*\(?\s*(?:kg|lbs?)\s*\)?)?\s*[:.]?\s*(?:\d+\s*[°ª^]?\s*(?:settimana|sett|week|wk)\.?)?\s*$/i;
+
+/**
+ * Carico scritto dal coach in una colonna o in una riga a parte («CARICO»): «60», «60 kg», «60/65/70», «20-24»,
+ * «+2,5», «-5», «manubri da 12», «corpo libero», «piastra 7». La percentuale («70%») la legge exercisePrescription.
+ */
+export function columnLoad(raw: string | undefined | null): LoadSpec | undefined {
+  const t = String(raw ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
+  if (!t || /%/.test(t)) return undefined;
+  // «+2,5», «+5», «-5»: rispetto all'ultima volta
+  const delta = t.match(new RegExp(`^([+\\-–])\\s*(${N})\\s*(${UNIT})?$`));
+  if (delta) {
+    const v = isLb(delta[3]) ? lbToKg(num(delta[2])) : num(delta[2]);
+    return v > 0 ? { addKg: delta[1] === '+' ? v : -v } : undefined;
+  }
+  const { load } = extractLoad(/^\d/.test(t) ? `CARICO ${t}` : t);
+  if (!load) return undefined;
+  if (load.kg?.some((x) => !Number.isFinite(x) || x <= 0 || x > 500)) return undefined;
+  return load;
 }
 
 /**

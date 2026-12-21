@@ -19,6 +19,8 @@ export interface ProgramExercise {
   cellMode?: 'loads';
   /** carichi scritti a mano dall'atleta nel foglio, per settimana («75. 7-6» → [75]): servono a proporre il peso senza storico in Ferro */
   sheetLoads?: Record<number, number[]>;
+  /** carico scritto dal coach in una colonna o riga a parte («CARICO», «KG»), per settimana, com'è nel foglio («60», «60/65/70», «+2,5», «70%») */
+  coachLoads?: Record<number, string>;
   /** disciplina scelta a mano (vuoto = dal nome: «Cyclette» è bici, «Corsa» è corsa…), vedi lib/activity.ts */
   activity?: 'forza' | 'corsa' | 'bici' | 'nuoto' | 'vogatore' | 'ellittica' | 'camminata' | 'pilates' | 'mobilita' | 'altro';
   /** blocco (AMRAP, EMOM, For Time, circuito) a cui appartiene l'esercizio; vuoto = esercizio classico */

@@ -1,5 +1,6 @@
 import { t } from './i18n';
-import { describeLoad, extractLoad, type LoadSpec } from './load';
+import type { ProgramExercise } from '../types';
+import { columnLoad, describeLoad, extractLoad, type LoadSpec } from './load';
 
 /** Un pezzo della prescrizione: «4x8-10», «2x15», «1xMAX». */
 export interface PrescriptionPart {
@@ -190,9 +191,40 @@ export const isPrescriptionText = (raw: string | undefined | null) => parsePresc
 
 const repsText = (part: PrescriptionPart) => (part.repsMax ? `${part.reps}-${part.repsMax}` : String(part.reps));
 
+/**
+ * Prescrizione dell'esercizio per la settimana, con il carico che il coach ha scritto in una colonna
+ * o in una riga a parte («CARICO», «KG»): vale se nella cella della settimana non c'è già un carico.
+ */
+export function exercisePrescription(ex: Pick<ProgramExercise, 'weeks' | 'coachLoads'>, week: number): Prescription {
+  const p = parsePrescription(ex.weeks[week]);
+  const extra = ex.coachLoads?.[week];
+  if (!extra || p.load || p.percent) return p;
+  const percent = extra.match(/(\d{2,3})\s*%/);
+  if (percent) return { ...p, percent: Number(percent[1]) };
+  const load = columnLoad(extra);
+  if (!load) return p;
+  return { ...p, load, increaseWeight: p.increaseWeight || (load.addKg ?? 0) > 0 };
+}
+
+/** Carico della colonna del coach da mostrare accanto alla settimana: «60 kg», «70%», «+2,5 kg»; vuoto se non c'è. */
+export function coachLoadLabel(ex: Pick<ProgramExercise, 'coachLoads'>, week: number): string {
+  const raw = ex.coachLoads?.[week]?.trim();
+  if (!raw) return '';
+  if (/%/.test(raw)) return raw;
+  return describeLoad(columnLoad(raw)) || raw;
+}
+
+/** Come describePrescription, con il carico della colonna del coach. */
+export function describeExercisePrescription(ex: Pick<ProgramExercise, 'weeks' | 'coachLoads'>, week: number): string {
+  return describeParsed(exercisePrescription(ex, week));
+}
+
 /** Testo leggibile, es. "3 × 10", "4 × 8-10", "3 serie: 10, 9, 8", "2 × 15 + 1 al massimo" */
 export function describePrescription(raw: string | undefined): string {
-  const p = parsePrescription(raw);
+  return describeParsed(parsePrescription(raw));
+}
+
+function describeParsed(p: Prescription): string {
   if (!p.understood) return t('non la capisco: propongo 3 × 10');
   let base: string;
   if (p.isMax) base = t('{n} serie al massimo', { n: p.sets });

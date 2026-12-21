@@ -4,6 +4,13 @@ import { useLibrary } from '../../hooks/useLibrary';
 import type { LibraryMuscle } from '../../lib/exerciseLibrary';
 import { MuscleMap } from '../exercise/MuscleMap';
 import { t } from '../../lib/i18n';
+import { coachLoadLabel } from '../../lib/prescription';
+
+/** La prescrizione della settimana con il carico della colonna «CARICO» del coach, se c'è: «4x8 · 60 kg» */
+const withLoad = (ex: ProgramDay['exercises'][number], w: number) => {
+  const load = coachLoadLabel(ex, w);
+  return ex.weeks[w] ? (load ? `${ex.weeks[w]} · ${load}` : ex.weeks[w]) : load || '—';
+};
 
 /** La scheda in sola lettura: card su telefono, tabella da tablet in su. */
 export function ProgramView({ program, day }: { program: WorkoutProgram; day: ProgramDay }) {
@@ -32,7 +39,7 @@ export function ProgramView({ program, day }: { program: WorkoutProgram; day: Pr
                 {weeks.map((w) => (
                   <div key={w} className="rounded-xl bg-ink px-2 py-1.5">
                     <dt className="text-xs text-faint">{t('Sett. {n}', { n: w })}</dt>
-                    <dd className="text-sm font-semibold break-words">{ex.weeks[w] || '—'}</dd>
+                    <dd className="text-sm font-semibold break-words">{withLoad(ex, w)}</dd>
                   </div>
                 ))}
               </dl>
@@ -63,7 +70,7 @@ export function ProgramView({ program, day }: { program: WorkoutProgram; day: Pr
                       <span className="block font-semibold">{ex.name}</span>
                       {ex.note && <span className="block text-sm text-muted">{ex.note}</span>}
                     </td>
-                    {weeks.map((w) => <td key={w} className={`min-w-[4.5rem] p-3 tabular-nums ${(ex.weeks[w] ?? '').includes(' ') ? '' : 'whitespace-nowrap'}`}>{ex.weeks[w] || '—'}</td>)}
+                    {weeks.map((w) => <td key={w} className={`min-w-[4.5rem] p-3 tabular-nums ${(ex.weeks[w] ?? '').includes(' ') ? '' : 'whitespace-nowrap'}`}>{withLoad(ex, w)}</td>)}
                   </tr>
                 ];
               })}

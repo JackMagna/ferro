@@ -48,7 +48,14 @@ describe('fogli in formati diversi', () => {
     expect(ex.map((e) => e.restTimeSec)).toEqual([90, 120]);
   });
   // prossimi passi del lettore (vedi il rapporto sulla lettura delle schede)
-  for (const s of SHEETS.filter((x) => !x.today)) it.todo(`${s.name}: da leggere`);
+  for (const s of SHEETS.filter((x) => x.table)) {
+    it(`${s.name}: lo legge come tabella`, () => {
+      const ex = parseCoachSheet(s.rows, 'Prova').program.days.flatMap((d) => d.exercises);
+      expect(ex.length).toBeGreaterThan(0);
+      for (const e of ex) expect(parsePrescription(e.weeks[1]).understood).toBe(true);
+    });
+  }
+  for (const s of SHEETS.filter((x) => !x.today && !x.table)) it.todo(`${s.name}: da leggere`);
 });
 
 describe('scheda di un secondo coach (struttura vera, dati inventati)', () => {

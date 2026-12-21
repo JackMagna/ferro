@@ -238,5 +238,8 @@ const fr: Record<string, string> = {
   "Animazione 3D": "Animation 3D",
   "Posizione di partenza: i numeri corrispondono alle regolazioni qui sotto": "Position de départ : les numéros correspondent aux réglages ci-dessous",
   "Animazione e disegno di ferro-esercizi, fatti da Ferro in 3D (licenza {license}).": "Animation et dessin de ferro-esercizi, réalisés en 3D par Ferro (licence {license}).",
+  "Incolla": "Coller",
+  "Negli appunti non c’è nessun link. Copia il link che ti ha mandato il coach e riprova.": "Aucun lien dans le presse-papiers. Copiez le lien envoyé par votre coach et réessayez.",
+  "Il tuo coach ti ha mandato la scheda: tocca «Apri foglio» e accedi con l’account Google con cui ti ha condiviso il foglio.": "Votre coach vous a envoyé le programme : touchez « Ouvrir la feuille » et connectez-vous avec le compte Google avec lequel il a partagé la feuille.",
 };
 export default fr;

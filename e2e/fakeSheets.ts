@@ -23,7 +23,8 @@ export class FakeSheets {
   appended: { tab: string; rows: unknown[][] }[] = [];
   requests: string[] = [];
 
-  constructor(tabs: Record<string, string[][]>) {
+  /** ID del foglio simulato (quello del link del coach deve essere lungo come i veri). */
+  constructor(tabs: Record<string, string[][]>, readonly id = SHEET_ID) {
     this.tabs = new Map(Object.entries(tabs).map(([k, v]) => [k, v.map((r) => [...r])]));
   }
 
@@ -59,8 +60,8 @@ export class FakeSheets {
     this.requests.push(`${req.method()} ${path}`);
     const json = (body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
     if (req.headers().authorization !== 'Bearer token-di-prova') return json({ error: { message: 'token' } }, 401);
-    if (!path.startsWith(SHEET_ID)) return json({ error: { message: 'not found' } }, 404);
-    const rest = path.slice(SHEET_ID.length);
+    if (!path.startsWith(this.id)) return json({ error: { message: 'not found' } }, 404);
+    const rest = path.slice(this.id.length);
     const body = req.postData() ? JSON.parse(req.postData()!) : {};
 
     if (rest === '' && req.method() === 'GET') {

@@ -1,5 +1,5 @@
 import type { BlockResult, ProgramDay, ProgramExercise, SetLog, WorkoutProgram, WorkoutSession } from '../../types';
-import { parsePrescription } from '../../lib/prescription';
+import { exercisePrescription } from '../../lib/prescription';
 import { planFor, plannedTotals } from '../../lib/activity';
 export { plannedSetCount } from '../../lib/activity';
 import { lastSetsFor, personalBest } from '../../lib/stats';
@@ -94,7 +94,7 @@ export function buildDraft(day: ProgramDay, week: number, sessions: WorkoutSessi
       sets[ex.id] = (doneBefore[ex.id] ?? 0) > 0 ? [] : [{ weightKg: 0, reps: plan.kind === 'intervalli' ? plan.reps : 0, completed: false, ...totals }];
       continue;
     }
-    const p = parsePrescription(ex.weeks[week]);
+    const p = exercisePrescription(ex, week);
     const fallbackWeight = ex.sectionType === 'core' ? 0 : 20;
     const skip = Math.min(doneBefore[ex.id] ?? 0, p.reps.length);
     // carico del coach per la settimana, poi l'ultima volta (o quanto scritto a mano nel foglio), poi il valore di riserva

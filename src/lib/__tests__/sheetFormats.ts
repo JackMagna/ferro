@@ -41,8 +41,8 @@ export const PRESCRIPTIONS: { text: string; reps: number[]; repsMax?: number[]; 
 /** Testi che non sono serie e ripetizioni: il lettore non deve inventare 3×10 senza dirlo. */
 export const NOT_PRESCRIPTIONS = ['a piacere', '12,5', '40/42', '3-1-1-0'];
 
-/** Fogli in formati diversi. `today`: il lettore di oggi li legge; gli altri sono il lavoro dei prossimi passi. */
-export const SHEETS: { name: string; today: boolean; rows: string[][] }[] = [
+/** Fogli in formati diversi. `today`: il lettore a settimane li legge; `table`: li legge il lettore a tabella (lib/tableSheet.ts); gli altri sono il lavoro dei prossimi passi. */
+export const SHEETS: { name: string; today: boolean; table?: boolean; rows: string[][] }[] = [
   {
     name: 'giorno con lettera e nome del gruppo', today: true,
     rows: [r('GIORNO A - PUSH', 'NOTE', '1 SETT.', '2 SETT.'), r('PANCA PIANA', '', '4x8', '4x6'), r('SPINTE MANUBRI', '', '10/8/6', '12,10,8,6')]
@@ -52,16 +52,16 @@ export const SHEETS: { name: string; today: boolean; rows: string[][] }[] = [
     rows: [r('GIORNO 1', 'NOTE', 'SETTIMANA 1', 'SETTIMANA 2'), r('SQUAT', '', '3 serie da 8 a 12', '4x8-10'), r('AFFONDI', 'per gamba', '3x12 per lato', '4x6+6')]
   },
   {
-    name: 'tabella classica: Esercizio, Serie, Ripetizioni, Recupero', today: false,
+    name: 'tabella classica: Esercizio, Serie, Ripetizioni, Recupero', today: false, table: true,
     rows: [r('SCHEDA A'), r('Esercizio', 'Serie', 'Ripetizioni', 'Recupero', 'Carico', 'Note'), r('Panca piana', '4', '8', '90"', '60 kg', ''), r('Lat machine', '3', '10', '60"', '', 'presa larga')]
   },
   { name: 'giorni chiamati con il giorno della settimana', today: false, rows: [r('LUNEDÌ - PETTO', 'Note', 'Sett 1', 'Sett 2'), r('Panca piana', '', '4x8', '4x6')] },
   { name: 'giorni chiamati PUSH, PULL, LEGS', today: false, rows: [r('PUSH', 'NOTE', '1 SETT.'), r('Panca', '', '4x8'), r('PULL', 'NOTE', '1 SETT.'), r('Rematore', '', '4x8')] },
   { name: 'griglia che parte dalla colonna B', today: false, rows: [r('', 'GIORNO 1', 'NOTE', '1 SETT.'), r('', 'Panca', '', '4x8')] },
   { name: 'numerazione A1/A2 con il nome in colonna B', today: false, rows: [r('GIORNO 1', 'ESERCIZIO', '1 SETT.'), r('A1', 'Panca piana', '4x8'), r('A2', 'Rematore', '4x8')] },
-  { name: 'una sola settimana, senza colonne delle settimane', today: false, rows: [r('GIORNO 1', 'Serie x rip', 'Recupero'), r('Panca', '4x8', '90"')] },
+  { name: 'una sola settimana, senza colonne delle settimane', today: false, table: true, rows: [r('GIORNO 1', 'Serie x rip', 'Recupero'), r('Panca', '4x8', '90"')] },
   { name: 'prescrizione dentro il nome', today: false, rows: [r('GIORNO 1', 'NOTE', '1 SETT.'), r('Panca piana 4x8'), r('Squat 5x5')] },
-  { name: 'foglio in inglese', today: false, rows: [r('WEEK 1', 'Sets', 'Reps'), r('Day 1'), r('Bench press', '4', '8')] }
+  { name: 'foglio in inglese', today: false, table: true, rows: [r('WEEK 1', 'Sets', 'Reps'), r('Day 1'), r('Bench press', '4', '8')] }
 ];
 
 /**

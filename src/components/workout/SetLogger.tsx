@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Check, ChevronLeft, ChevronRight, Minus, Plus, RefreshCw, RotateCcw, X } from '../ui/icons';
 import type { ProgramExercise, SetEntry, SetLog } from '../../types';
-import { describePrescription, parsePrescription } from '../../lib/prescription';
+import { describeExercisePrescription, exercisePrescription } from '../../lib/prescription';
 import { formatLoad } from '../../lib/ids';
 import { SECTION_LABELS } from '../../data/defaultProgram';
 import { NumberStepper } from './NumberStepper';
@@ -48,7 +48,7 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
     setStep(getWeightStep(exercise.name));
   }, [exercise.name]);
   const prescription = exercise.weeks[week];
-  const p = parsePrescription(prescription);
+  const p = exercisePrescription(exercise, week);
   const allDone = sets.length > 0 && sets.every((s) => s.completed);
 
   const amount = (s: { weightKg: number; reps: number; durationSec?: number }) =>
@@ -91,7 +91,7 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
         )}
         <p className="text-lg">
           <span className="font-semibold text-plate">{prescription || '—'}</span>
-          {prescription && <span className="text-muted"> ({description ?? describePrescription(prescription)})</span>}
+          {prescription && <span className="text-muted"> ({description ?? describeExercisePrescription(exercise, week)})</span>}
         </p>
         {exercise.note && <p className="text-[15px] text-chalk/90">{exercise.note}</p>}
         {exercise.warmupNote && <p className="text-sm text-muted">{t('Prima: {note}', { note: exercise.warmupNote })}</p>}

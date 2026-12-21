@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "it.irontrack.app",
+      "sha256_cert_fingerprints": [
+        "6A:7D:C4:A3:D3:E2:E8:26:B8:5E:4D:2B:F6:B8:62:24:43:AD:C2:B2:F9:63:30:88:E1:7E:3D:39:65:EF:4F:89"
+      ]
+    }
+  }
+]

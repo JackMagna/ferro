@@ -74,7 +74,7 @@ describe('menu Ferro per Google Sheets (Ferro.gs)', () => {
     const value = dialogs[0].html.match(/id="link" readonly value="([^"]+)"/)?.[1];
     expect(value).toBeTruthy();
     const link = value!.replace(/&amp;/g, '&');
-    expect(link.startsWith('https://palestra-kohl.vercel.app/scheda/?')).toBe(true);
+    expect(link.startsWith('https://ferroworkout.com/scheda/?')).toBe(true);
     expect(readCoachLink(link)).toEqual({ sheetId: ID, tab: 'Scheda dicembre & co.' });
     // il nome della scheda va nel testo con i caratteri HTML protetti
     expect(dialogs[0].html).toContain('<b>Scheda dicembre &amp; co.</b>');
@@ -91,6 +91,6 @@ describe('menu Ferro per Google Sheets (Ferro.gs)', () => {
   it('la pagina per i coach riceve ID e scheda', () => {
     const { context, dialogs } = load('Forza');
     context.ferroPaginaCoach();
-    expect(dialogs[0].html).toContain(`https://palestra-kohl.vercel.app/coach/?id=${ID}&amp;tab=Forza`);
+    expect(dialogs[0].html).toContain(`https://ferroworkout.com/coach/?id=${ID}&amp;tab=Forza`);
   });
 });

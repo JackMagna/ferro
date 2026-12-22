@@ -9,10 +9,10 @@
 Google Sheets, guides you set by set at the gym and writes the weights you lifted back into the sheet.
 No coach? Build your own program in the app. It is free, has no ads, works offline and does not require an account.
 
-**[Open the app](https://palestra-kohl.vercel.app/app/)** ·
+**[Open the app](https://ferroworkout.com/app/)** ·
 **[Download the Android APK](https://github.com/JackMagna/ferro/releases/latest/download/ferro-release.apk)** ·
-[Website](https://palestra-kohl.vercel.app/en/) ·
-[For coaches (in Italian)](https://palestra-kohl.vercel.app/coach/)
+[Website](https://ferroworkout.com/en/) ·
+[For coaches (in Italian)](https://ferroworkout.com/coach/)
 
 <p align="center">
   <img src="site/sito/img/allenamento-classico-dark.webp" width="24%" alt="Ferro workout tracker: logging leg press sets with the rest timer running">
@@ -62,8 +62,8 @@ The app is available in English, Italian, Spanish, French and German.
 | Device | How |
 |---|---|
 | Android | Download the [APK](https://github.com/JackMagna/ferro/releases/latest/download/ferro-release.apk) and open it. The app tells you when a new version is out. |
-| iPhone and iPad | Open the [app](https://palestra-kohl.vercel.app/app/) in Safari, then *Share → Add to Home Screen*. |
-| Computer | Open the [app](https://palestra-kohl.vercel.app/app/) in your browser. |
+| iPhone and iPad | Open the [app](https://ferroworkout.com/app/) in Safari, then *Share → Add to Home Screen*. |
+| Computer | Open the [app](https://ferroworkout.com/app/) in your browser. |
 
 Health Connect, home screen widgets and the workout notification are only in the Android app, which is not on Google Play yet.
 

@@ -8,7 +8,7 @@ import { loadLibrary } from '../../lib/exerciseLibrary';
 import { Sheet } from '../ui/Sheet';
 import { Button } from '../ui/Button';
 import { t } from '../../lib/i18n';
-import { findCoachLink, type CoachLink } from '../../lib/coachLink';
+import { COACH_LINK_BASE, findCoachLink, type CoachLink } from '../../lib/coachLink';
 import { readClipboard } from '../../hooks/useCoachLink';
 
 interface Props {
@@ -84,7 +84,7 @@ export function CoachSheetImport({ open, onClose, currentProgram, currentSpreads
     usedLink.current = key;
     const params = new URLSearchParams({ id: coachLink.sheetId });
     if (coachLink.tab) params.set('tab', coachLink.tab);
-    setLink(`https://palestra-kohl.vercel.app/scheda/?${params}`);
+    setLink(`${COACH_LINK_BASE}?${params}`);
     void loadTabs(false, coachLink.sheetId, coachLink.tab);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, coachLink]);

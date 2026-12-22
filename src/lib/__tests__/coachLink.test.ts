@@ -32,7 +32,7 @@ describe('link della scheda del coach', () => {
 
   it('crea il link e lo rilegge uguale, con il nome della scheda', () => {
     const link = buildCoachLink(SHEET_URL, ' Scheda dicembre & co ');
-    expect(link).toMatch(/^https:\/\/palestra-kohl\.vercel\.app\/scheda\/\?id=/);
+    expect(link).toMatch(/^https:\/\/ferroworkout\.com\/scheda\/\?id=/);
     expect(readCoachLink(link!)).toEqual({ sheetId: ID, tab: 'Scheda dicembre & co' });
     expect(readCoachLink(buildCoachLink(ID)!)).toEqual({ sheetId: ID });
     expect(buildCoachLink('non è un foglio')).toBeNull();

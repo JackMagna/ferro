@@ -9,10 +9,10 @@
 coach tiene su Google Sheets, ti guida serie per serie e riscrive nel foglio i carichi che hai usato.
 Non hai un coach? Crei la scheda direttamente nell'app. È gratis, senza pubblicità, funziona offline e non obbliga a creare un account.
 
-**[Apri l'app](https://palestra-kohl.vercel.app/app/)** ·
+**[Apri l'app](https://ferroworkout.com/app/)** ·
 **[Scarica l'APK per Android](https://github.com/JackMagna/ferro/releases/latest/download/ferro-release.apk)** ·
-[Sito](https://palestra-kohl.vercel.app/) ·
-[Per i coach](https://palestra-kohl.vercel.app/coach/)
+[Sito](https://ferroworkout.com/) ·
+[Per i coach](https://ferroworkout.com/coach/)
 
 <p align="center">
   <img src="site/sito/img/allenamento-classico-dark.webp" width="24%" alt="App palestra Ferro: serie di pressa 45° con il timer di recupero">
@@ -62,8 +62,8 @@ L'app è in italiano, inglese, spagnolo, francese e tedesco.
 | Dispositivo | Come si fa |
 |---|---|
 | Android | Scarica l'[APK](https://github.com/JackMagna/ferro/releases/latest/download/ferro-release.apk) e aprilo. L'app avvisa quando esce una versione nuova. |
-| iPhone e iPad | Apri l'[app](https://palestra-kohl.vercel.app/app/) in Safari, poi *Condividi → Aggiungi alla schermata Home*. |
-| Computer | Apri l'[app](https://palestra-kohl.vercel.app/app/) nel browser. |
+| iPhone e iPad | Apri l'[app](https://ferroworkout.com/app/) in Safari, poi *Condividi → Aggiungi alla schermata Home*. |
+| Computer | Apri l'[app](https://ferroworkout.com/app/) nel browser. |
 
 Health Connect, i widget e la notifica dell'allenamento ci sono solo nell'app Android, che non è ancora su Google Play.
 

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://palestra-kohl.vercel.app/sitemap.xml
+Sitemap: https://ferroworkout.com/sitemap.xml

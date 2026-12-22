@@ -12,7 +12,7 @@
  * Codice: https://github.com/JackMagna/ferro (site/coach/Ferro.gs). Licenza MIT.
  */
 
-var FERRO_SITO = 'https://palestra-kohl.vercel.app';
+var FERRO_SITO = 'https://ferroworkout.com';
 
 function onOpen() {
   SpreadsheetApp.getUi()

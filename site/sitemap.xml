@@ -2,73 +2,73 @@
 <!-- Pagine pubbliche del sito. Una pagina nuova va aggiunta qui; /scheda/ resta fuori (noindex). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://palestra-kohl.vercel.app/</loc>
+    <loc>https://ferroworkout.com/</loc>
     <lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="it" href="https://palestra-kohl.vercel.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://palestra-kohl.vercel.app/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://palestra-kohl.vercel.app/es/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://palestra-kohl.vercel.app/fr/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://palestra-kohl.vercel.app/de/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://palestra-kohl.vercel.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://ferroworkout.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ferroworkout.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ferroworkout.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ferroworkout.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ferroworkout.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ferroworkout.com/en/"/>
   </url>
   <url>
-    <loc>https://palestra-kohl.vercel.app/en/</loc>
+    <loc>https://ferroworkout.com/en/</loc>
     <lastmod>2026-11-25</lastmod>
-    <xhtml:link rel="alternate" hreflang="it" href="https://palestra-kohl.vercel.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://palestra-kohl.vercel.app/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://palestra-kohl.vercel.app/es/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://palestra-kohl.vercel.app/fr/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://palestra-kohl.vercel.app/de/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://palestra-kohl.vercel.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://ferroworkout.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ferroworkout.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ferroworkout.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ferroworkout.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ferroworkout.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ferroworkout.com/en/"/>
   </url>
   <url>
-    <loc>https://palestra-kohl.vercel.app/es/</loc>
+    <loc>https://ferroworkout.com/es/</loc>
     <lastmod>2026-11-25</lastmod>
-    <xhtml:link rel="alternate" hreflang="it" href="https://palestra-kohl.vercel.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://palestra-kohl.vercel.app/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://palestra-kohl.vercel.app/es/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://palestra-kohl.vercel.app/fr/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://palestra-kohl.vercel.app/de/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://palestra-kohl.vercel.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://ferroworkout.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ferroworkout.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ferroworkout.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ferroworkout.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ferroworkout.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ferroworkout.com/en/"/>
   </url>
   <url>
-    <loc>https://palestra-kohl.vercel.app/fr/</loc>
+    <loc>https://ferroworkout.com/fr/</loc>
     <lastmod>2026-11-25</lastmod>
-    <xhtml:link rel="alternate" hreflang="it" href="https://palestra-kohl.vercel.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://palestra-kohl.vercel.app/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://palestra-kohl.vercel.app/es/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://palestra-kohl.vercel.app/fr/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://palestra-kohl.vercel.app/de/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://palestra-kohl.vercel.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://ferroworkout.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ferroworkout.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ferroworkout.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ferroworkout.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ferroworkout.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ferroworkout.com/en/"/>
   </url>
   <url>
-    <loc>https://palestra-kohl.vercel.app/de/</loc>
+    <loc>https://ferroworkout.com/de/</loc>
     <lastmod>2026-11-25</lastmod>
-    <xhtml:link rel="alternate" hreflang="it" href="https://palestra-kohl.vercel.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://palestra-kohl.vercel.app/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://palestra-kohl.vercel.app/es/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://palestra-kohl.vercel.app/fr/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://palestra-kohl.vercel.app/de/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://palestra-kohl.vercel.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://ferroworkout.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ferroworkout.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ferroworkout.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ferroworkout.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ferroworkout.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ferroworkout.com/en/"/>
   </url>
   <url>
-    <loc>https://palestra-kohl.vercel.app/coach/</loc>
+    <loc>https://ferroworkout.com/coach/</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
   <url>
-    <loc>https://palestra-kohl.vercel.app/novita.html</loc>
+    <loc>https://ferroworkout.com/novita.html</loc>
     <lastmod>2026-11-25</lastmod>
   </url>
   <url>
-    <loc>https://palestra-kohl.vercel.app/privacypolicy.html</loc>
+    <loc>https://ferroworkout.com/privacypolicy.html</loc>
     <lastmod>2026-12-04</lastmod>
   </url>
   <url>
-    <loc>https://palestra-kohl.vercel.app/licenze.html</loc>
+    <loc>https://ferroworkout.com/licenze.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
   <url>
-    <loc>https://palestra-kohl.vercel.app/elimina-account.html</loc>
+    <loc>https://ferroworkout.com/elimina-account.html</loc>
     <lastmod>2026-11-25</lastmod>
   </url>
 </urlset>

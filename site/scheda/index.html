@@ -90,8 +90,9 @@
     if (android) {
       document.querySelectorAll('[data-android]').forEach(function (el) { el.hidden = false; });
       document.querySelector('[data-web-title]').textContent = 'Oppure usa Ferro dal browser';
+      // Indirizzo vecchio di proposito: le versioni di Ferro fino alla 2.10 riconoscono solo quello, le nuove entrambi.
       // Apre l'app anche se Android non ha ancora verificato il collegamento al sito; senza app resta qui.
-      document.querySelector('[data-open-app]').href = 'intent://' + location.host + '/scheda/?' + params +
+      document.querySelector('[data-open-app]').href = 'intent://palestra-kohl.vercel.app/scheda/?' + params +
         '#Intent;scheme=https;package=' + PACKAGE + ';S.browser_fallback_url=' + encodeURIComponent(link + '&app=assente') + ';end';
       if (q.get('app') === 'assente') document.querySelector('[data-open-app]').closest('.card').hidden = true;
     }

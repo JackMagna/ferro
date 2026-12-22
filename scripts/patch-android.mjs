@@ -82,7 +82,7 @@ for (const [cls, res] of widgets) {
     </application>`
   );
 }
-// Link della scheda del coach (https://palestra-kohl.vercel.app/scheda/?id=…): App Link verificato con
+// Link della scheda del coach (https://ferroworkout.com/scheda/?id=…, e il vecchio indirizzo palestra-kohl.vercel.app): App Link verificato con
 // site/.well-known/assetlinks.json, così il link apre Ferro invece del browser. L'app lo legge con @capacitor/app
 // (src/hooks/useCoachLink.ts). Solo il percorso /scheda: il resto del sito si apre sempre nel browser.
 if (!m.includes('android:pathPrefix="/scheda"')) {
@@ -96,6 +96,7 @@ if (!m.includes('android:pathPrefix="/scheda"')) {
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="http" />
                 <data android:scheme="https" />
+                <data android:host="ferroworkout.com" />
                 <data android:host="palestra-kohl.vercel.app" />
                 <data android:pathPrefix="/scheda" />
             </intent-filter>`

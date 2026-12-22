@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 
 /** Indirizzo pubblico del sito: serve all'app Android, che non ha le pagine del sito al suo interno. */
-export const SITE_ORIGIN = 'https://palestra-kohl.vercel.app';
+export const SITE_ORIGIN = 'https://ferroworkout.com';
 
 const native = () => {
   try {

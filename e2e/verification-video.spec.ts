@@ -23,7 +23,7 @@ test.use({
 });
 
 const OUT = 'verifica-google/tmp';
-const SITE = 'https://palestra-kohl.vercel.app';
+const SITE = 'https://ferroworkout.com';
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Nome in italiano o in inglese (la traduzione è in corso). */
 const bi = (it: string, en: string) => new RegExp(`^(${esc(it)}|${esc(en)})`, 'i');
@@ -84,13 +84,13 @@ test('video per la verifica Google (Sheets)', async ({ page }) => {
   // 1. sito e informativa
   mark('start');
   await page.goto(SITE + '/');
-  await caption(page, 'Ferro — home page', 'palestra-kohl.vercel.app');
+  await caption(page, 'Ferro — home page', 'ferroworkout.com');
   await page.waitForTimeout(3500);
   await smoothScroll(page, 600);
   await page.waitForTimeout(2500);
 
   await page.goto(SITE + '/privacypolicy.html');
-  await caption(page, 'Privacy policy', 'palestra-kohl.vercel.app/privacypolicy.html');
+  await caption(page, 'Privacy policy', 'ferroworkout.com/privacypolicy.html');
   await page.waitForTimeout(3000);
   // sezione 5: collegamenti con Google (Health, Fogli); la voce di Google Fogli evidenziata
   const sheetsItem = page.locator('li', { has: page.locator('strong', { hasText: /^Google (Fogli|Sheets)$/ }) }).first();
@@ -100,7 +100,7 @@ test('video per la verifica Google (Sheets)', async ({ page }) => {
 
   // 2. accesso
   await page.goto('./');
-  await caption(page, 'The Ferro app', 'palestra-kohl.vercel.app/app/');
+  await caption(page, 'The Ferro app', 'ferroworkout.com/app/');
   await page.waitForTimeout(3000);
   const signIn = page.getByRole('button', { name: bi('Accedi con Google', 'Sign in with Google') }).first();
   await signIn.scrollIntoViewIfNeeded();
@@ -193,7 +193,7 @@ test('video per la verifica Google (Sheets)', async ({ page }) => {
   const del = account.getByRole('button', { name: bi('Elimina account e dati', 'Delete account and data') });
   await del.evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   await page.waitForTimeout(5000);
-  await caption(page, 'Ferro', 'palestra-kohl.vercel.app · privacy policy: palestra-kohl.vercel.app/privacypolicy.html');
+  await caption(page, 'Ferro', 'ferroworkout.com · privacy policy: ferroworkout.com/privacypolicy.html');
   await page.waitForTimeout(3500);
   mark('end');
 

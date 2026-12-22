@@ -4,11 +4,12 @@
  * senza che l'atleta debba incollare nulla.
  *
  * Forme accettate:
- * - https://palestra-kohl.vercel.app/scheda/?id=<ID>&tab=<nome>   (link da mandare: su Android apre l'app se c'è)
- * - https://palestra-kohl.vercel.app/app/?scheda=<ID>&tab=<nome>  (l'app web, dopo la pagina /scheda/)
+ * - https://ferroworkout.com/scheda/?id=<ID>&tab=<nome>   (link da mandare: su Android apre l'app se c'è)
+ * - https://ferroworkout.com/app/?scheda=<ID>&tab=<nome>  (l'app web, dopo la pagina /scheda/)
+ * Valgono anche i link col vecchio indirizzo palestra-kohl.vercel.app: si guarda solo il percorso.
  * Nel link c'è solo l'ID del foglio: chi lo apre deve comunque avere il foglio condiviso dal coach.
  */
-export const COACH_LINK_BASE = 'https://palestra-kohl.vercel.app/scheda/';
+export const COACH_LINK_BASE = 'https://ferroworkout.com/scheda/';
 export const PENDING_COACH_LINK_KEY = 'irontrack:coach-link';
 /** Un link non usato dopo 30 giorni si dimentica. */
 const PENDING_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -48,7 +49,7 @@ export function buildCoachLink(sheet: string, tab?: string, base = COACH_LINK_BA
 export function readCoachLink(href: string): CoachLink | null {
   let url: URL;
   try {
-    url = new URL(href, 'https://palestra-kohl.vercel.app/');
+    url = new URL(href, 'https://ferroworkout.com/');
   } catch {
     return null;
   }

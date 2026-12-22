@@ -1,0 +1,40 @@
+# Ferro
+
+> Ferro is a free, open-source gym workout tracker for Android, iPhone and the browser. It reads the training program a coach keeps in Google Sheets, guides the athlete set by set and writes the weights lifted back into the sheet. No ads, no subscription, works offline, no account required.
+
+Key facts:
+
+- Price: free. No subscription, no ads, no paid tier.
+- Platforms: Android app (APK from the website, not on Google Play yet) and web app (PWA) for iPhone, iPad, Android and computers. There is no native iOS app: on iPhone it is added to the Home Screen from Safari.
+- Languages: Italian, English, Spanish, French, German. The animated exercise guides are in Italian only.
+- Program: imported from the coach's Google Sheet (days, exercises, weekly sets and reps, loads, rest, notes) or created in the app. The coach only has to share the sheet with edit permission. The coach's own sets and reps stay as they are.
+- Workout: sets, reps, weight, automatic rest timer, personal records, drop sets, exercise swaps, timers for AMRAP, EMOM, Tabata and For Time, running, swimming and timed holds, Bluetooth heart rate strap (not on iPhone).
+- Exercises: more than 800 with photos and muscles.
+- Nutrition: food diary with calories, macros and water, barcode scanner based on Open Food Facts, and the user's own diet plan. There is no AI inside the app.
+- Integrations: Health Connect (Android app), Apple Health (through two iPhone Shortcuts), import from Strong and Hevy, TCX export for Strava and Garmin. Google Health is limited to test accounts until Google completes its review.
+- Data: without an account it stays on the device; with a Google or email account it syncs to a private space. It can be exported and deleted at any time.
+- License: GPL-3.0-or-later.
+
+Ferro is a training log. It does not give medical advice and does not replace a coach.
+
+## Main pages
+
+- [Website in English](https://ferroworkout.com/en/): features, installation and frequently asked questions
+- [Website in Italian](https://ferroworkout.com/): original version, also in [Spanish](https://ferroworkout.com/es/), [French](https://ferroworkout.com/fr/) and [German](https://ferroworkout.com/de/)
+- [Open the app](https://ferroworkout.com/app/): runs in the browser, no account needed
+- [Android APK](https://github.com/JackMagna/ferro/releases/latest/download/ferro-release.apk): latest signed version
+- [For coaches](https://ferroworkout.com/coach/): create a link that opens a Google Sheets program in Ferro (in Italian)
+
+## Documentation
+
+- [README](https://raw.githubusercontent.com/JackMagna/ferro/main/README.md): full feature list in Markdown
+- [README in Italian](https://raw.githubusercontent.com/JackMagna/ferro/main/README.it.md): the same in Italian
+- [Development guide](https://raw.githubusercontent.com/JackMagna/ferro/main/docs/DEVELOPMENT.md): setup, sheet format and project structure
+- [Source code](https://github.com/JackMagna/ferro): GitHub repository
+
+## Optional
+
+- [Privacy policy](https://ferroworkout.com/privacypolicy.html): in Italian
+- [What's new](https://ferroworkout.com/novita.html): release notes, in Italian
+- [Licenses and credits](https://ferroworkout.com/licenze.html): third-party libraries and data, in Italian
+- [ferro-esercizi](https://github.com/JackMagna/ferro-esercizi): open library of animated exercise guides in Italian (CC BY-SA 4.0)

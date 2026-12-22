@@ -15,6 +15,13 @@ for n in re.findall(r'<node [^>]*>', x):
   [ -n "$xy" ] && adb shell input tap $xy
 }
 launch() { adb shell am force-stop it.irontrack.app; adb shell monkey -p it.irontrack.app -c android.intent.category.LAUNCHER 1; }
+# emulatore appena acceso: «Pixel Launcher isn't responding» copre l'app; si chiude e si riapre Ferro (come in update-check.sh)
+clear_dialog() { # nome della schermata da rifare
+  for _ in 1 2 3 4; do
+    grep -q "isn't responding" "$OUT/$1.xml" || break
+    tap_text "Close app"; sleep 5; launch; shot "$1" 15
+  done
+}
 run() { # nome, apk...
   name=$1; shift
   adb logcat -b all -c
@@ -24,9 +31,9 @@ run() { # nome, apk...
   for apk in "$@"; do
     v=$(basename $apk .apk)
     adb install -r $apk
-    launch; shot "$name-$v-a" 15
+    launch; shot "$name-$v-a" 15; clear_dialog "$name-$v-a"
     if [ $first = 1 ]; then tap_text "senza account"; tap_text "without an account"; shot "$name-$v-guest" 15; echo "== guest $name"; grep -o 'text="[^"]\{3,40\}"' $OUT/$name-$v-guest.xml | head -15; first=0; fi
-    launch; shot "$name-$v-b" 20
+    launch; shot "$name-$v-b" 20; clear_dialog "$name-$v-b"
   done
   adb logcat -d > "$OUT/$name.logcat.txt"
   echo "===== $name: crash"; adb logcat -b crash -d | tail -60
@@ -39,4 +46,8 @@ run fresh-new apk/new.apk
 run up260-new apk/v2.6.0.apk apk/new.apk
 run up261-new apk/v2.6.1.apk apk/new.apk
 for f in $OUT/*-new-b.xml; do echo "== testi $f"; grep -o 'text="[^"]\{3,40\}"' $f | head -12; done
+# i link della scheda devono poter aprire Ferro, dal dominio nuovo e da quello vecchio
+for h in ferroworkout.com palestra-kohl.vercel.app; do
+  echo "== link $h"; adb shell cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "https://$h/scheda/?id=prova" | grep irontrack || echo "MANCA $h"
+done
 echo "== crash totali"; grep -c "FATAL EXCEPTION" $OUT/*.logcat.txt || true

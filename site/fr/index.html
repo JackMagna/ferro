@@ -22,6 +22,195 @@
 <link rel="alternate" hreflang="fr" href="https://ferroworkout.com/fr/">
 <link rel="alternate" hreflang="de" href="https://ferroworkout.com/de/">
 <link rel="alternate" hreflang="x-default" href="https://ferroworkout.com/en/">
+<!-- dati strutturati: scripts/site-structured-data.mjs -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ferroworkout.com/#organization",
+   "name": "Ferro",
+   "url": "https://ferroworkout.com/",
+   "logo": "https://ferroworkout.com/app/icon-512.png",
+   "sameAs": [
+    "https://github.com/JackMagna/ferro"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://ferroworkout.com/#website",
+   "name": "Ferro",
+   "url": "https://ferroworkout.com/",
+   "inLanguage": [
+    "it",
+    "en",
+    "es",
+    "fr",
+    "de"
+   ],
+   "publisher": {
+    "@id": "https://ferroworkout.com/#organization"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://ferroworkout.com/#app",
+   "name": "Ferro",
+   "url": "https://ferroworkout.com/fr/",
+   "description": "Ferro lit le programme dans le Google Sheet de votre coach, vous accompagne à la salle et réécrit les charges dans la feuille. Musculation, course, natation, AMRAP et EMOM avec minuteur, cours collectifs. Connecté à Google Health et Health Connect. Gratuit, sans publicité.",
+   "applicationCategory": "HealthApplication",
+   "applicationSubCategory": "Workout tracker",
+   "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+   "inLanguage": [
+    "it",
+    "en",
+    "es",
+    "fr",
+    "de"
+   ],
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": 0,
+    "priceCurrency": "EUR"
+   },
+   "featureList": [
+    "Programme importé du Google Sheet du coach, avec les charges réécrites dans la feuille",
+    "Séries, charges, minuteur de récupération et records",
+    "Minuteurs pour AMRAP, EMOM, Tabata et For Time",
+    "Plus de 800 exercices avec photos et muscles",
+    "Journal des repas avec calories, macros et code-barres",
+    "Mensurations et progrès",
+    "Health Connect et Apple Santé",
+    "Import depuis Strong et Hevy, export TCX pour Strava et Garmin",
+    "Fonctionne hors ligne et sans compte"
+   ],
+   "image": "https://ferroworkout.com/sito/img/ferro-social.png",
+   "screenshot": [
+    "https://ferroworkout.com/sito/img/allenamento-classico-dark.webp",
+    "https://ferroworkout.com/sito/img/scheda-classico-dark.webp",
+    "https://ferroworkout.com/sito/img/progressi-brace-dark.webp",
+    "https://ferroworkout.com/sito/img/pasti-grafite-light.webp"
+   ],
+   "installUrl": "https://ferroworkout.com/app/",
+   "downloadUrl": "https://github.com/JackMagna/ferro/releases/latest/download/ferro-release.apk",
+   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+   "publisher": {
+    "@id": "https://ferroworkout.com/#organization"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://ferroworkout.com/fr/#faq",
+   "url": "https://ferroworkout.com/fr/",
+   "inLanguage": "fr",
+   "about": {
+    "@id": "https://ferroworkout.com/#app"
+   },
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Combien ça coûte ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Rien. Ferro est gratuite et sans publicité. Si vous voulez aider à couvrir les frais, vous pourrez faire un don quand ils seront ouverts."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Mon coach doit-il faire quelque chose ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Seulement partager avec vous son Google Sheet en tant qu’« Éditeur ». Ferro reconnaît les lignes des jours, les colonnes des semaines et les exercices. Les cellules écrites par le coach ne sont jamais modifiées."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Ça marche aussi pour la course, la natation ou le functional ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Oui. Les lignes en temps ou en distance, les exercices de gainage et les blocs (AMRAP, EMOM, For Time, Tabata) s’enregistrent tels qu’ils sont écrits dans le programme, avec le minuteur pour les blocs. Les cours réguliers s’ajoutent à part."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Et si je n’ai pas de coach ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Vous pouvez créer et modifier le programme directement dans l’app, avec une bibliothèque de plus de 800 exercices avec photos et muscles."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Ça marche sur iPhone ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Oui, depuis le navigateur : avec Safari, vous l’ajoutez à l’écran d’accueil et elle se comporte comme une app. Les données arrivent dans Apple Santé avec deux Raccourcis (voir iPhone et Apple Santé). Il n’y a pas de vibration, car Safari ne la permet pas."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Health Connect ou Google Health ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Sur Android, utilisez Health Connect, depuis l’app Android de Ferro : il est dans le téléphone, fonctionne pour tout le monde et les données ne passent pas par des serveurs externes. Google Health sert depuis le site et l’iPhone, avec le même compte Google ; tant que Google n’a pas terminé sa vérification, il n’est disponible que pour un groupe de comptes de test. Sur iPhone, il y a aussi Apple Santé, avec les Raccourcis."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Pourquoi Google affiche-t-il un avertissement quand je connecte la feuille du coach ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Pour lire et écrire dans le Google Sheet du coach, Ferro demande l’autorisation à Google. Tant que la vérification de Google n’est pas terminée, l’écran « Google n’a pas validé cette application » peut apparaître : touchez « Paramètres avancés », puis « Accéder à Ferro ». Ferro n’utilise que la feuille que vous connectez."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Où vont mes données ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Sans compte, elles restent uniquement sur le téléphone. Avec un compte Google, elles sont dans votre espace privé, lisible par vous seul. Vous pouvez tout exporter dans un fichier à tout moment. Les détails sont dans la politique de confidentialité (en italien)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Comment mettre à jour l’app Android ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Quand une nouvelle version sort, Ferro vous le dit dès que vous l’ouvrez. Vous touchez « Mettre à jour », le téléphone télécharge le fichier et vous l’installez par-dessus l’ancien : programme, séances et réglages sont conservés."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Puis-je avoir une version personnalisée ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Oui : nom, couleurs, icône, exercices et produits sur mesure pour coachs, salles et entreprises. Voir Sur mesure ou écrivez-moi depuis les contacts."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Le code est-il ouvert ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Oui, Ferro est open source sous licence GPL-3.0 : le code est sur GitHub. Vous pouvez vérifier ce qu’elle fait de vos données, signaler un problème ou proposer une modification."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Ça marche hors connexion ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Oui. À la salle, vous pouvez enregistrer vos séries même sans réseau : les données se synchronisent dès que la connexion revient."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- /dati strutturati -->
 <link rel="icon" type="image/svg+xml" href="/app/icons/ferro-classico.svg">
 <link rel="preload" href="/sito/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>

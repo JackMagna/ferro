@@ -22,6 +22,195 @@
 <link rel="alternate" hreflang="fr" href="https://ferroworkout.com/fr/">
 <link rel="alternate" hreflang="de" href="https://ferroworkout.com/de/">
 <link rel="alternate" hreflang="x-default" href="https://ferroworkout.com/en/">
+<!-- dati strutturati: scripts/site-structured-data.mjs -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ferroworkout.com/#organization",
+   "name": "Ferro",
+   "url": "https://ferroworkout.com/",
+   "logo": "https://ferroworkout.com/app/icon-512.png",
+   "sameAs": [
+    "https://github.com/JackMagna/ferro"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://ferroworkout.com/#website",
+   "name": "Ferro",
+   "url": "https://ferroworkout.com/",
+   "inLanguage": [
+    "it",
+    "en",
+    "es",
+    "fr",
+    "de"
+   ],
+   "publisher": {
+    "@id": "https://ferroworkout.com/#organization"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://ferroworkout.com/#app",
+   "name": "Ferro",
+   "url": "https://ferroworkout.com/de/",
+   "description": "Ferro liest den Trainingsplan aus dem Google Sheet deines Coaches, begleitet dich im Studio und schreibt die Gewichte zurück ins Sheet. Gewichte, Laufen, Schwimmen, AMRAP und EMOM mit Timer, Kurse. Verbunden mit Google Health und Health Connect. Kostenlos, ohne Werbung.",
+   "applicationCategory": "HealthApplication",
+   "applicationSubCategory": "Workout tracker",
+   "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+   "inLanguage": [
+    "it",
+    "en",
+    "es",
+    "fr",
+    "de"
+   ],
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": 0,
+    "priceCurrency": "EUR"
+   },
+   "featureList": [
+    "Trainingsplan aus dem Google Sheet des Coaches, Gewichte werden ins Sheet zurückgeschrieben",
+    "Sätze, Gewichte, Pausentimer und Rekorde",
+    "Timer für AMRAP, EMOM, Tabata und For Time",
+    "Über 800 Übungen mit Fotos und Muskeln",
+    "Ernährungstagebuch mit Kalorien, Makros und Barcode-Scanner",
+    "Körpermaße und Fortschritt",
+    "Health Connect und Apple Health",
+    "Import aus Strong und Hevy, TCX-Export für Strava und Garmin",
+    "Funktioniert offline und ohne Konto"
+   ],
+   "image": "https://ferroworkout.com/sito/img/ferro-social.png",
+   "screenshot": [
+    "https://ferroworkout.com/sito/img/allenamento-classico-dark.webp",
+    "https://ferroworkout.com/sito/img/scheda-classico-dark.webp",
+    "https://ferroworkout.com/sito/img/progressi-brace-dark.webp",
+    "https://ferroworkout.com/sito/img/pasti-grafite-light.webp"
+   ],
+   "installUrl": "https://ferroworkout.com/app/",
+   "downloadUrl": "https://github.com/JackMagna/ferro/releases/latest/download/ferro-release.apk",
+   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+   "publisher": {
+    "@id": "https://ferroworkout.com/#organization"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://ferroworkout.com/de/#faq",
+   "url": "https://ferroworkout.com/de/",
+   "inLanguage": "de",
+   "about": {
+    "@id": "https://ferroworkout.com/#app"
+   },
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Was kostet es?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nichts. Ferro ist kostenlos und ohne Werbung. Wenn du helfen willst, die Kosten zu decken, kannst du spenden, sobald Spenden möglich sind."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Muss mein Coach etwas tun?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nur sein Google Sheet mit dir als „Bearbeiter“ teilen. Ferro erkennt die Zeilen der Tage, die Spalten der Wochen und die Übungen. Die Zellen, die der Coach schreibt, werden nie verändert."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Passt es auch für Laufen, Schwimmen oder Functional Training?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja. Zeilen mit Zeit oder Distanz, Halteübungen und Blöcke (AMRAP, EMOM, For Time, Tabata) werden so erfasst, wie sie im Plan stehen, mit Timer für die Blöcke. Feste Kurse fügst du separat hinzu."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Und wenn ich keinen Coach habe?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Du kannst deinen Plan direkt in der App erstellen und bearbeiten, mit einer Bibliothek von über 800 Übungen mit Fotos und Muskeln."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Funktioniert es auf dem iPhone?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja, über den Browser: In Safari fügst du es zum Home-Bildschirm hinzu, und es verhält sich wie eine App. Die Daten kommen mit zwei Kurzbefehlen in Apple Health an (siehe iPhone und Apple Health). Vibration gibt es nicht, weil Safari sie nicht erlaubt."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Health Connect oder Google Health?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Auf Android nutzt du Health Connect, über die Android-App von Ferro: Es ist auf dem Handy, funktioniert für alle, und die Daten laufen nicht über externe Server. Google Health dient für die Website und das iPhone, mit demselben Google-Konto; bis Google die Prüfung abschließt, ist es nur für eine Gruppe von Testkonten verfügbar. Auf dem iPhone gibt es außerdem Apple Health, mit den Kurzbefehlen."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Warum zeigt Google eine Warnung, wenn ich das Sheet des Coaches verbinde?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Um im Google Sheet des Coaches zu lesen und zu schreiben, bittet Ferro Google um Erlaubnis. Solange die Prüfung durch Google nicht abgeschlossen ist, kann der Bildschirm „Google hat diese App nicht überprüft“ erscheinen: Tippe auf „Erweitert“, dann auf „Weiter zu Ferro“. Ferro nutzt nur das Sheet, das du verbindest."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Wo landen meine Daten?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ohne Konto bleiben sie nur auf dem Handy. Mit Google-Konto liegen sie in deinem privaten Bereich, den nur du lesen kannst. Du kannst jederzeit alles in eine Datei exportieren. Die Details stehen in der Datenschutzerklärung (auf Italienisch)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Wie aktualisiere ich die Android-App?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Wenn eine neue Version erscheint, sagt Ferro es dir, sobald du es öffnest. Du tippst auf „Aktualisieren“, das Handy lädt die Datei herunter und du installierst sie über die alte: Plan, Trainings und Einstellungen bleiben erhalten."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Kann ich eine eigene Version bekommen?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja: Name, Farben, Symbol, Übungen und Produkte nach Maß für Coaches, Studios und Unternehmen. Siehe Maßgeschneidert oder schreib mir über den Kontakt."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Ist der Code offen?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja, Ferro ist Open Source unter der Lizenz GPL-3.0: Der Code liegt auf GitHub. Du kannst prüfen, was es mit deinen Daten macht, ein Problem melden oder eine Änderung vorschlagen."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Funktioniert es offline?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja. Im Studio kannst du deine Sätze auch ohne Empfang eintragen: Die Daten werden synchronisiert, sobald die Verbindung zurück ist."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- /dati strutturati -->
 <link rel="icon" type="image/svg+xml" href="/app/icons/ferro-classico.svg">
 <link rel="preload" href="/sito/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>

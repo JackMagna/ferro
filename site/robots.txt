@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://palestra-kohl.vercel.app/sitemap.xml

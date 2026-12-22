@@ -1,127 +1,104 @@
-# Ferro
+# Ferro: app gratis e open source per la scheda di palestra, collegata al Google Sheet del coach
 
 [English](README.md) · **Italiano**
 
-App web (PWA) per seguire la scheda in palestra: serie, carichi, recuperi, record, misure e pasti.
-Funziona offline e si installa sul telefono. Prima si chiamava **IronTrack**: le chiavi di salvataggio e il formato
-del backup restano `irontrack`, così i dati esistenti continuano a funzionare.
+[![Ultima versione](https://img.shields.io/github/v/release/JackMagna/ferro?label=versione)](https://github.com/JackMagna/ferro/releases/latest)
+[![Licenza: GPL-3.0](https://img.shields.io/github/license/JackMagna/ferro?label=licenza)](LICENSE)
 
-Online: https://palestra-kohl.vercel.app (pagina di presentazione) · app in https://palestra-kohl.vercel.app/app/
+**Ferro** è un'app per seguire la scheda di allenamento in palestra su Android, iPhone e browser. Legge la scheda che il
+coach tiene su Google Sheets, ti guida serie per serie e riscrive nel foglio i carichi che hai usato.
+Non hai un coach? Crei la scheda direttamente nell'app. È gratis, senza pubblicità, funziona offline e non obbliga a creare un account.
+
+**[Apri l'app](https://palestra-kohl.vercel.app/app/)** ·
+**[Scarica l'APK per Android](https://github.com/JackMagna/ferro/releases/latest/download/ferro-release.apk)** ·
+[Sito](https://palestra-kohl.vercel.app/) ·
+[Per i coach](https://palestra-kohl.vercel.app/coach/)
+
+<p align="center">
+  <img src="site/sito/img/allenamento-classico-dark.webp" width="24%" alt="App palestra Ferro: serie di pressa 45° con il timer di recupero">
+  <img src="site/sito/img/scheda-classico-dark.webp" width="24%" alt="Scheda di allenamento importata dal Google Sheet del coach">
+  <img src="site/sito/img/progressi-brace-dark.webp" width="24%" alt="Progressi dei carichi e misure del corpo in Ferro">
+  <img src="site/sito/img/pasti-grafite-light.webp" width="24%" alt="Diario alimentare con calorie e macro in Ferro">
+</p>
+
+L'app è in italiano, inglese, spagnolo, francese e tedesco.
 
 ## Cosa fa
 
-- **Scheda modificabile** dall'app: giorni, esercizi, serie e ripetizioni per settimana, recuperi e note.
-- **Libreria esercizi pubblica**: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio pubblico), 800+ esercizi con foto e muscoli.
-- **Mappa muscolare**: [react-body-highlighter](https://github.com/giavinh79/react-body-highlighter) (MIT).
-- **Dati**: Firestore con cache offline (con account Google) oppure solo sul dispositivo (senza account). Backup e ripristino da file.
-- **Google Sheets**: legge la scheda del coach dal foglio condiviso e ci scrive i carichi (accanto a "3X10" nella cella della settimana) e le misure. Le celle che il coach modifica non vengono toccate.
-- **Misure**: la scheda MISURE del coach (colonne = settimane, righe PESO, VITA, ADDOME, FIANCHI, BRACCIO, COSCIA) si legge e si scrive nei due sensi. Se una cella ha un valore diverso dall'app, l'app chiede quale tenere.
-- **Pasti**: diario con calorie, macro, fibre, zuccheri, sale e ora del pasto; obiettivo del giorno e andamento degli ultimi 7 giorni.
-- **Codice a barre**: cerca un prodotto su [Open Food Facts](https://world.openfoodfacts.org) con la fotocamera (se il browser supporta `BarcodeDetector`), scrivendo il codice o per nome; i valori per 100 g diventano quelli della porzione mangiata.
-- **Dieta della nutrizionista, senza IA nell'app**: l'app fornisce un prompt; lo usi con il servizio che preferisci allegando il file della dieta e incolli nell'app la risposta (formato `irontrack-diet-v1`). Vale per diete con pasti precisi, con soli macro (le kcal vengono calcolate: 4·P + 4·C + 9·G) o con entrambi. Resta anche la lettura del testo incollato.
-- **Dati salute** (facoltativo, una fonte per volta): **Google Health** (anche dal sito) oppure **Health Connect** (solo app Android). Importano peso, massa grassa e frequenza cardiaca; le pesate inserite nell'app vengono inviate alla fonte scelta. Con Google Health si registrano anche gli allenamenti e, se attivato, i pasti.
-- **Apple Salute (iPhone)**: due Comandi rapidi («Ferro Salute» e «Salute Ferro») portano pesate, massa grassa, calorie e macro in Salute e le pesate di Salute in Ferro (`src/lib/appleHealthBridge.ts`, guida nella pagina di presentazione).
-- **Frequenza cardiaca** via Bluetooth (Chrome su Android e computer) ed esportazione TCX per Strava/Garmin.
-- **Aspetto**: tre temi (Classico, Grafite, Brace), ognuno scuro, chiaro o come il sistema. Logo e icona seguono il tema scelto.
+### Allenamento in palestra
+- Segni serie, ripetizioni e carichi, con **timer di recupero** automatico, record personali e nota della volta scorsa in vista.
+- Dropset, serie per lato e sostituzione al volo di un esercizio quando la macchina è occupata.
+- Timer per **AMRAP, EMOM, Tabata e For Time**; si registrano anche corsa, nuoto e tenute a tempo.
+- Frequenza cardiaca da fascia Bluetooth (app Android, oppure Chrome su Android e computer).
+- Giorno bonus con gli esercizi saltati durante la settimana.
+
+### Scheda del coach da Google Sheets
+- Importi la scheda dal foglio che il coach usa già: giorni, esercizi, serie e ripetizioni per settimana, carichi, recuperi e note.
+- Carichi e misure tornano nel foglio. **Le serie e le ripetizioni scritte dal coach restano come sono.**
+- Se il coach cambia la scheda, Ferro mostra le differenze prima di aggiornarla.
+- Il coach può mandare un link o un codice QR che apre la scheda già collegata.
+
+### Libreria di esercizi
+- Oltre 800 esercizi con foto e mappa dei muscoli, da [free-exercise-db](https://github.com/yuhonas/free-exercise-db).
+- 85 schede di esecuzione animate in italiano, dalla libreria aperta [ferro-esercizi](https://github.com/JackMagna/ferro-esercizi).
+
+### Dieta, calorie e macro
+- Diario alimentare con calorie, macro e acqua, e **lettore di codici a barre** con i dati di [Open Food Facts](https://world.openfoodfacts.org).
+- La dieta della nutrizionista diventa un elenco di pasti da spuntare. Nell'app non c'è IA: ti dà un prompt da usare con il servizio che preferisci.
+
+### Collegamenti con salute e fitness
+- **Health Connect** (app Android): entrano peso, massa grassa, frequenza cardiaca e allenamenti dell'orologio; escono allenamenti, pesate e pasti.
+- **Apple Salute** (iPhone): peso, massa grassa, calorie e macro con due Comandi rapidi.
+- **Google Health**: attivo per gli account di prova finché Google non completa la verifica.
+- **Strava e Garmin**: esporti ogni seduta in un file TCX.
+- **Strong e Hevy**: importi lo storico degli allenamenti.
+
+### I tuoi dati
+- Senza account resta tutto sul dispositivo, con backup automatico.
+- Con l'accesso Google o email si sincronizza nel tuo spazio privato. Puoi esportare o eliminare tutto quando vuoi.
+
+## Installazione
+
+| Dispositivo | Come si fa |
+|---|---|
+| Android | Scarica l'[APK](https://github.com/JackMagna/ferro/releases/latest/download/ferro-release.apk) e aprilo. L'app avvisa quando esce una versione nuova. |
+| iPhone e iPad | Apri l'[app](https://palestra-kohl.vercel.app/app/) in Safari, poi *Condividi → Aggiungi alla schermata Home*. |
+| Computer | Apri l'[app](https://palestra-kohl.vercel.app/app/) nel browser. |
+
+Health Connect, i widget e la notifica dell'allenamento ci sono solo nell'app Android, che non è ancora su Google Play.
+
+## Domande frequenti
+
+**Ferro è davvero gratis?**
+Sì. Non ci sono abbonamenti, pubblicità o funzioni a pagamento.
+
+**Il coach deve installare qualcosa?**
+No. Condivide il suo Google Sheet con te come *Editor* e continua a lavorarci come prima.
+
+**Posso usarla senza coach o senza Google Sheets?**
+Sì. Crei e modifichi la scheda direttamente nell'app.
+
+**Posso passare a Ferro da Strong o Hevy?**
+Sì. Esporti lo storico da Strong o Hevy e lo importi in *Progressi*. Ferro mostra un'anteprima e salta i doppioni.
+
+**Funziona offline?**
+Sì. Segni le serie anche senza campo; se usi un account, si sincronizzano quando torna la connessione.
 
 ## Sviluppo
 
+Ferro è una PWA in React, TypeScript, Vite, Tailwind CSS e Firebase, impacchettata per Android con Capacitor.
+
 ```bash
-bun install        # oppure npm install
-bun run dev        # http://localhost:3000
+bun install
+bun run dev        # http://localhost:3000/app/
 bun run test       # test (vitest)
 bun run build      # controllo dei tipi + build di produzione
-node scripts/check-contrast.mjs   # contrasto dei colori di tutti i temi (WCAG 4,5:1)
 ```
 
-Il deploy è automatico su Vercel a ogni push su `main`. L'app è in `/app/` (Vite `base`); la cartella `site/` (pagina di presentazione, informativa, `sw.js` che disattiva il vecchio service worker della radice) viene copiata alla radice di `dist/`. Per l'app Android si compila con `APP_BASE=/`.
-
-## Temi, logo e icone
-
-Colori, angoli e font di ogni tema sono variabili CSS in `src/index.css` (`html[data-theme][data-mode]`);
-la scelta è in `src/lib/theme.ts` e uno script in `index.html` la applica prima del primo disegno.
-Le icone dell'app (SVG, PNG e un manifest per tema) sono in `public/icons/` e si rigenerano con:
-
-```bash
-node scripts/make-icons.mjs   # serve sharp (npm i -g sharp)
-```
-
-Un'app già installata tiene l'icona che aveva al momento dell'installazione: è un limite di Android e iOS.
-
-## Aggiornare la libreria esercizi
-
-```bash
-bun run update-exercises
-```
-
-Poi aggiorna `LIBRARY_COMMIT` in `src/lib/exerciseLibrary.ts` con l'ultimo commit di free-exercise-db,
-così le foto corrispondono ai dati.
-
-## Google Health (peso, massa grassa, frequenza cardiaca, allenamenti, pasti)
-
-Le vecchie API Fitbit vengono spente a fine ottobre 2026 (e non si possono più registrare nuove app): il collegamento usa la **Google Health API** (v4),
-con lo stesso login Google dell'app. Non serve registrare nessuna app esterna.
-
-Nel progetto Google Cloud (una volta sola):
-1. abilitare **Google Health API** (`health.googleapis.com`);
-2. in *Google Auth Platform → Accesso ai dati* aggiungere gli ambiti
-   `googlehealth.health_metrics_and_measurements.readonly`, `googlehealth.health_metrics_and_measurements.writeonly`,
-   `googlehealth.activity_and_fitness.writeonly` e `googlehealth.nutrition.writeonly` (pasti);
-3. aggiungere gli account tra gli *utenti di prova* (fino a 100; oltre serve la verifica di Google).
-
-Nell'app: icona account → *Dati salute* → *Google Health* → *Collega Google Health*. L'account Google deve avere un profilo
-Google Health (app Google Health sul telefono, "Accedi con Google", oppure migrazione dell'account Fitbit).
-Il permesso dura circa un'ora: poi compare "Ricollega Google Health". L'invio dei pasti si attiva con «Invia i pasti a Google Health»
-(dopo averlo attivato serve ricollegare per accettare il nuovo permesso). Tutto il codice sta in `src/services/googleHealth.ts`
-e `src/lib/healthNutrition.ts`.
-
-## Google Sheets e scheda del coach
-
-Il foglio deve essere condiviso con il tuo account come **Editor**. Nell'app: *Scheda → Collega la scheda del coach*.
-L'app riconosce righe `GIORNO 1`, colonne `1 SETT.`…`6 SETT.`, intestazioni di sezione (`PROGRESSIONE SERIE X REP RIP. 2'`) e gli esercizi.
-
-## Firebase
-
-La configurazione è in `src/services/firebase.ts`; la chiave API arriva dalla variabile `VITE_FIREBASE_API_KEY`
-(su Vercel, nel secret `FIREBASE_API_KEY` di GitHub Actions e in `.env.local` per lo sviluppo, vedi `.env.example`).
-La chiave finisce comunque nell'app scaricata: la protezione vera sono le restrizioni della chiave in Google Cloud
-(referrer HTTP e API consentite) e le regole di `firestore.rules`.
-Dopo il deploy su Vercel, aggiungi il dominio in *Authentication → Impostazioni → Domini autorizzati*.
-
-Le regole di `firestore.rules` (che includono `users/{uid}/meals`) vanno **ripubblicate a mano** dopo ogni modifica:
-console Firebase → *Firestore → Regole* → incolla il file → *Pubblica*. Nel repository non ci sono `firebase.json`
-e `.firebaserc`, quindi `firebase deploy` non funziona senza prima configurarli.
-
-## App Android
-
-Lo stesso codice del sito, impacchettato con Capacitor (`capacitor.config.json`, `scripts/patch-android.mjs`, codice
-nativo in `native/android`). Non è su Google Play: l'APK si scarica dal sito, che punta sempre all'ultima Release
-(`releases/latest/download/ferro-release.apk`).
-
-- **Nuova versione**: aggiorna `version` in `package.json`, poi `git tag v2.3.0 && git push origin v2.3.0`. Il workflow
-  `.github/workflows/android.yml` crea la Release con l'APK firmato.
-- **Avviso nell'app**: all'apertura l'app Android chiede a GitHub l'ultima Release e, se è più nuova, mostra «Aggiorna»
-  (`src/lib/appUpdate.ts`, `src/components/layout/UpdateBanner.tsx`). Le build di prova (ramo `android-build`) non controllano.
-- **Firma**: senza i segreti `ANDROID_KEYSTORE_*` l'APK è firmato con una chiave di debug e non si installa sopra la
-  versione ufficiale. Chi pubblica una sua versione deve cambiare `appId` e nome.
+Configurazione, formato del foglio Google, Firebase, build Android e struttura del progetto sono nella [guida per lo sviluppo](docs/SVILUPPO.md).
+Hai trovato un errore o hai un'idea? [Apri una segnalazione](https://github.com/JackMagna/ferro/issues).
 
 ## Licenza
 
 [GPL-3.0-or-later](LICENSE): puoi usare, modificare e ridistribuire Ferro; chi distribuisce una versione modificata
 deve pubblicarne il codice con la stessa licenza. Librerie e dati di terzi hanno le loro licenze (`site/licenze.html`).
-
-## Struttura
-
-```
-src/
-  components/   workout, program, nutrition, exercise, progress, layout, onboarding, ui
-  hooks/        useAppData (dati), useHealthSync, useSheetsSync, useLibrary, usePWA, useMediaQuery
-  services/     firebase, googleSheets, googleHealth, healthConnect, openFoodFacts, normalize, localStore
-  lib/          prescription, stats, csv, tcx, coachSheet, sheetWrite, measuresSheet, healthMath,
-                nutrition, healthNutrition, offMap, theme (con test in __tests__)
-  data/         scheda di partenza
-scripts/        update-exercises, patch-android, make-icons, check-contrast
-site/           pagina di presentazione (radice del sito), informativa, immagini e font
-.github/        workflow Android (APK/AAB)
-public/icons/   icone e manifest per tema
-```

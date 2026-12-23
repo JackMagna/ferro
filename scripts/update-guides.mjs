@@ -5,7 +5,7 @@
 // L'app tiene una copia in src/data/guides/it.json, così le schede funzionano anche offline.
 import { writeFile } from 'node:fs/promises';
 
-const GUIDES_COMMIT = '9b14cf9536e6a9b34c47765fb8cf34308fe67645';
+const GUIDES_COMMIT = '89c0229182bb825e5329306c1614676f439f68fa';
 const commit = process.argv[2] ?? GUIDES_COMMIT;
 const SOURCES = [
   `https://cdn.jsdelivr.net/gh/JackMagna/ferro-esercizi@${commit}/dist/guides.it.json`,

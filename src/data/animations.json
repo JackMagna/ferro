@@ -1,7 +1,7 @@
 {
   "format": "ferro-animations-v1",
   "license": "CC BY-SA 4.0",
-  "commit": "9b14cf9536e6a9b34c47765fb8cf34308fe67645",
+  "commit": "89c0229182bb825e5329306c1614676f439f68fa",
   "items": [
     {
       "id": "ab-wheel",
@@ -68,6 +68,24 @@
       ]
     },
     {
+      "id": "battle-rope",
+      "libraryIds": [
+        "Battling_Ropes"
+      ]
+    },
+    {
+      "id": "box-jump",
+      "libraryIds": [
+        "Front_Box_Jump"
+      ]
+    },
+    {
+      "id": "burpee",
+      "libraryIds": [
+        "Burpees"
+      ]
+    },
+    {
       "id": "chest-press-inclinata",
       "libraryIds": [
         "Leverage_Incline_Chest_Press"
@@ -99,6 +117,12 @@
         "Dumbbell_Flyes",
         "Incline_Dumbbell_Flyes",
         "Decline_Dumbbell_Flyes"
+      ]
+    },
+    {
+      "id": "crunch-bicicletta",
+      "libraryIds": [
+        "Air_Bike"
       ]
     },
     {
@@ -149,6 +173,14 @@
       ]
     },
     {
+      "id": "curl-inverso",
+      "libraryIds": [
+        "Reverse_Barbell_Curl",
+        "Standing_Dumbbell_Reverse_Curl",
+        "Reverse_Cable_Curl"
+      ]
+    },
+    {
       "id": "curl-macchina",
       "libraryIds": [
         "Machine_Preacher_Curls",
@@ -176,6 +208,12 @@
       ]
     },
     {
+      "id": "dead-bug",
+      "libraryIds": [
+        "Dead_Bug"
+      ]
+    },
+    {
       "id": "dip-panca",
       "libraryIds": [
         "Bench_Dips"
@@ -200,6 +238,19 @@
       "id": "face-pull",
       "libraryIds": [
         "Face_Pull"
+      ]
+    },
+    {
+      "id": "farmer-walk",
+      "libraryIds": [
+        "Farmers_Walk"
+      ]
+    },
+    {
+      "id": "flessioni-laterali",
+      "libraryIds": [
+        "Dumbbell_Side_Bend",
+        "Barbell_Side_Bend"
       ]
     },
     {
@@ -247,9 +298,21 @@
       ]
     },
     {
+      "id": "jumping-jack",
+      "libraryIds": [
+        "Jumping_Jacks"
+      ]
+    },
+    {
       "id": "kettlebell-swing",
       "libraryIds": [
         "One-Arm_Kettlebell_Swings"
+      ]
+    },
+    {
+      "id": "kickback-glutei-cavo",
+      "libraryIds": [
+        "One-Legged_Cable_Kickback"
       ]
     },
     {
@@ -329,6 +392,19 @@
       ]
     },
     {
+      "id": "nordic-curl",
+      "libraryIds": [
+        "Natural_Glute_Ham_Raise",
+        "Glute_Ham_Raise"
+      ]
+    },
+    {
+      "id": "pallof-press",
+      "libraryIds": [
+        "Pallof_Press"
+      ]
+    },
+    {
       "id": "panca-declinata",
       "libraryIds": [
         "Decline_Barbell_Bench_Press",
@@ -378,6 +454,12 @@
       ]
     },
     {
+      "id": "piegamenti-presa-stretta",
+      "libraryIds": [
+        "Push-Ups_-_Close_Triceps_Position"
+      ]
+    },
+    {
       "id": "piegamenti",
       "libraryIds": [
         "Pushups"
@@ -408,6 +490,12 @@
       ]
     },
     {
+      "id": "pull-through",
+      "libraryIds": [
+        "Pull_Through"
+      ]
+    },
+    {
       "id": "pulldown-braccia-tese",
       "libraryIds": [
         "Straight-Arm_Pulldown"
@@ -434,10 +522,23 @@
       ]
     },
     {
+      "id": "rack-pull",
+      "libraryIds": [
+        "Rack_Pulls"
+      ]
+    },
+    {
       "id": "rematore-bilanciere",
       "libraryIds": [
         "Bent_Over_Barbell_Row",
         "Smith_Machine_Bent_Over_Row"
+      ]
+    },
+    {
+      "id": "rematore-inverso",
+      "libraryIds": [
+        "Inverted_Row",
+        "Inverted_Row_with_Straps"
       ]
     },
     {
@@ -450,6 +551,13 @@
       "id": "rematore-panca-inclinata",
       "libraryIds": [
         "Dumbbell_Incline_Row"
+      ]
+    },
+    {
+      "id": "rematore-t-bar",
+      "libraryIds": [
+        "T-Bar_Row_with_Handle",
+        "Lying_T-Bar_Row"
       ]
     },
     {
@@ -471,6 +579,12 @@
       ]
     },
     {
+      "id": "salto-corda",
+      "libraryIds": [
+        "Rope_Jumping"
+      ]
+    },
+    {
       "id": "scrollate",
       "libraryIds": [
         "Barbell_Shrug",
@@ -482,6 +596,12 @@
       "libraryIds": [
         "Machine_Shoulder_Military_Press",
         "Leverage_Shoulder_Press"
+      ]
+    },
+    {
+      "id": "spinta-slitta",
+      "libraryIds": [
+        "Sled_Push"
       ]
     },
     {
@@ -510,6 +630,12 @@
       ]
     },
     {
+      "id": "squat-sumo-manubrio",
+      "libraryIds": [
+        "Plie_Dumbbell_Squat"
+      ]
+    },
+    {
       "id": "stacco-rumeno",
       "libraryIds": [
         "Romanian_Deadlift",
@@ -523,6 +649,12 @@
       ]
     },
     {
+      "id": "stacco-trap-bar",
+      "libraryIds": [
+        "Trap_Bar_Deadlift"
+      ]
+    },
+    {
       "id": "stacco",
       "libraryIds": [
         "Barbell_Deadlift"
@@ -532,6 +664,18 @@
       "id": "step-up",
       "libraryIds": [
         "Dumbbell_Step_Ups"
+      ]
+    },
+    {
+      "id": "superman",
+      "libraryIds": [
+        "Superman"
+      ]
+    },
+    {
+      "id": "thruster",
+      "libraryIds": [
+        "Kettlebell_Thruster"
       ]
     },
     {
@@ -551,6 +695,24 @@
       "id": "tricipiti-macchina",
       "libraryIds": [
         "Machine_Triceps_Extension"
+      ]
+    },
+    {
+      "id": "v-up",
+      "libraryIds": [
+        "Jackknife_Sit-Up"
+      ]
+    },
+    {
+      "id": "vogatore",
+      "libraryIds": [
+        "Rowing_Stationary"
+      ]
+    },
+    {
+      "id": "woodchopper",
+      "libraryIds": [
+        "Standing_Cable_Wood_Chop"
       ]
     }
   ]

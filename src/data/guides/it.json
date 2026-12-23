@@ -2,7 +2,7 @@
   "format": "ferro-guides-v1",
   "lang": "it",
   "license": "CC BY-SA 4.0",
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "notes": "Testi di ferro-esercizi (https://github.com/JackMagna/ferro-esercizi), licenza CC BY-SA 4.0.",
   "sources": {
     "lf-abd": {
@@ -324,6 +324,150 @@
     "barbend-arnold": {
       "title": "BarBend, How to Do the Arnold Press",
       "url": "https://barbend.com/arnold-press"
+    },
+    "exrx-kickback": {
+      "title": "ExRx.net, Cable Glute Kickback",
+      "url": "https://exrx.net/WeightExercises/GluteusMaximus/CBGluteKickback"
+    },
+    "asca-trapbar": {
+      "title": "ASCA, Trap Bar Deadlift",
+      "url": "https://www.strengthandconditioning.org/exercise-highlight/2418-trap-bar-deadlift"
+    },
+    "hk-nordic": {
+      "title": "Human Kinetics, Nordic hamstring curl (estratto dal manuale NSCA)",
+      "url": "https://us.humankinetics.com/blogs/excerpt/nordic-hamstring-curl"
+    },
+    "wtg-sumo": {
+      "title": "Weight Training Guide, Dumbbell sumo squat",
+      "url": "https://weighttraining.guide/exercises/dumbbell-sumo-squat"
+    },
+    "sweat-plie": {
+      "title": "Sweat, Plie Dumbbell Squat",
+      "url": "https://sweat.com/exercises/plie-dumbbell-squat"
+    },
+    "wtg-pullthrough": {
+      "title": "Weight Training Guide, Cable pull-through",
+      "url": "https://weighttraining.guide/exercises/cable-pull-through"
+    },
+    "exrx-tbar": {
+      "title": "ExRx.net, Lever T-bar Row",
+      "url": "https://exrx.net/WeightExercises/BackGeneral/LVTBarRow"
+    },
+    "wtg-tbar": {
+      "title": "Weight Training Guide, T-bar row",
+      "url": "https://weighttraining.guide/exercises/t-bar-row"
+    },
+    "exrx-invrow": {
+      "title": "ExRx.net, Inverted Row",
+      "url": "https://exrx.net/WeightExercises/BackGeneral/BWSupineRow"
+    },
+    "exrx-suspended-row": {
+      "title": "ExRx.net, Suspended Inverted Row",
+      "url": "https://exrx.net/WeightExercises/BackGeneral/STInvertedRow"
+    },
+    "ace-superman": {
+      "title": "ACE, Supermans",
+      "url": "https://www.acefitness.org/resources/everyone/exercise-library/9/supermans"
+    },
+    "exrx-superman": {
+      "title": "ExRx.net, Superman",
+      "url": "https://exrx.net/WeightExercises/ErectorSpinae/Superman"
+    },
+    "healthline-rackpull": {
+      "title": "Healthline, Rack Pull",
+      "url": "https://www.healthline.com/health/fitness/rack-pull"
+    },
+    "gravitus-revcurl": {
+      "title": "Gravitus, Reverse Curl",
+      "url": "https://gravitus.com/guides/exercises/reverse-barbell-curl"
+    },
+    "exrx-cgpushup": {
+      "title": "ExRx.net, Close Grip Push-up",
+      "url": "https://exrx.net/WeightExercises/Triceps/BWCloseGripPushup"
+    },
+    "nasm-deadbug": {
+      "title": "NASM, Dead Bug",
+      "url": "https://www.nasm.org/resource-center/exercise-library/dead-bug"
+    },
+    "ace-deadbug": {
+      "title": "ACE, Supine Dead Bug",
+      "url": "https://www.acefitness.org/resources/everyone/exercise-library/147/supine-dead-bug"
+    },
+    "ace-bicycle": {
+      "title": "ACE, Supine Bicycle Crunches",
+      "url": "https://www.acefitness.org/resources/everyone/exercise-library/241/supine-bicycle-crunches"
+    },
+    "exrx-sidebend": {
+      "title": "ExRx.net, Dumbbell Side Bend",
+      "url": "https://exrx.net/WeightExercises/Obliques/DBSideBend"
+    },
+    "catalyst-pallof": {
+      "title": "Catalyst Athletics, Pallof Press",
+      "url": "https://www.catalystathletics.com/exercise/526/Pallof-Press"
+    },
+    "gravitus-pallof": {
+      "title": "Gravitus, Pallof Press",
+      "url": "https://gravitus.com/guides/exercises/pallof-press"
+    },
+    "sweat-woodchop": {
+      "title": "Sweat, Cable Woodchop",
+      "url": "https://sweat.com/exercises/cable-woodchop"
+    },
+    "catalyst-vup": {
+      "title": "Catalyst Athletics, V-Up",
+      "url": "https://catalystathletics.com/exercise/313/V-Up"
+    },
+    "clevelandclinic-burpee": {
+      "title": "Cleveland Clinic, How To Do a Burpee",
+      "url": "https://health.clevelandclinic.org/how-to-do-burpee"
+    },
+    "nasm-jacks": {
+      "title": "NASM, Jumping Jacks",
+      "url": "https://www.nasm.org/resource-center/exercise-library/jumping-jacks"
+    },
+    "ace-boxjump": {
+      "title": "ACE, Box Jumps",
+      "url": "http://www.acefitness.org/resources/everyone/exercise-library/115/box-jumps"
+    },
+    "nasm-boxjump": {
+      "title": "NASM, Box Jumps",
+      "url": "https://www.nasm.org/resource-center/exercise-library/box-jumps"
+    },
+    "hk-farmer": {
+      "title": "Human Kinetics, Farmer's Carry",
+      "url": "https://us.humankinetics.com/blogs/excerpt/farmer-s-carry"
+    },
+    "nsca-carry": {
+      "title": "NSCA, Loaded Carries",
+      "url": "https://www.nsca.com/education/articles/nsca-coach/increase-hip-and-trunk-stability-with-loaded-carries"
+    },
+    "exrx-thruster": {
+      "title": "ExRx.net, Dumbbell Thruster",
+      "url": "https://exrx.net/WeightExercises/Power/DBThruster"
+    },
+    "nasm-ropes": {
+      "title": "NASM, Battle Ropes Workouts",
+      "url": "https://blog.nasm.org/battle-ropes-workouts"
+    },
+    "hyrox-rules": {
+      "title": "HYROX, regolamento Singles (Sled Push)",
+      "url": "https://maintain.hyrox.com/rulebooks/HYROX_RulebookSingles_EN.pdf"
+    },
+    "exrx-sled": {
+      "title": "ExRx.net, Sled Push",
+      "url": "https://exrx.net/WeightExercises/Power/WTPushSprint"
+    },
+    "ace-jumprope": {
+      "title": "ACE Fit Facts, Jumping Rope",
+      "url": "https://acewebcontent.azureedge.net/assets/education-resources/lifestyle/fitfacts/pdfs/fitfacts/itemid_36.pdf"
+    },
+    "concept2-row": {
+      "title": "Concept2, tecnica di voga",
+      "url": "https://www.concept2.com/training/rowing-technique"
+    },
+    "britishrowing": {
+      "title": "British Rowing, Indoor Rowing Technique",
+      "url": "https://www.britishrowing.org/knowledge/rower-development/british-rowing-technique/indoor-rowing-technique"
     }
   },
   "safety": {
@@ -760,6 +904,140 @@
       ]
     },
     {
+      "id": "battle-rope",
+      "name": "Corde (battle rope)",
+      "aliases": [
+        "battle rope",
+        "corde",
+        "battling ropes",
+        "onde con le corde"
+      ],
+      "libraryIds": [
+        "Battling_Ropes"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Spalle, braccia, addome, gambe",
+      "setup": [
+        "Corda ancorata a metà a un punto stabile, un capo in ogni mano.",
+        "Indietreggia lasciando la corda un po' lenta; mezzo squat, petto alto, schiena dritta."
+      ],
+      "steps": [
+        "Alza e abbassa le braccia in modo alternato per creare onde.",
+        "Fai arrivare le onde fino all'ancoraggio, aiutandoti con gambe e anche.",
+        "Respira regolare per tutto il tempo, poi fermati e recupera."
+      ],
+      "mistakes": [
+        {
+          "error": "Muovere solo le braccia, da rigidi.",
+          "fix": "Ginocchia morbide e anche che partecipano."
+        },
+        {
+          "error": "Inclinarsi indietro.",
+          "fix": "Busto fermo e leggermente avanti, addome contratto."
+        },
+        {
+          "error": "Spalle che salgono verso le orecchie.",
+          "fix": "Abbassale; se serve, fai onde più piccole."
+        }
+      ],
+      "cue": "Basso, fermo, onde fino in fondo.",
+      "feel": "Spalle e braccia che bruciano, fiato che sale.",
+      "stop": "Fermati se senti dolore alla spalla o ti manca il fiato in modo anomalo.",
+      "sources": [
+        "nasm-ropes"
+      ]
+    },
+    {
+      "id": "box-jump",
+      "name": "Box jump",
+      "aliases": [
+        "box jump",
+        "salto sul box",
+        "salto sulla cassa",
+        "box jumps"
+      ],
+      "libraryIds": [
+        "Front_Box_Jump"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Cosce, glutei, polpacci",
+      "setup": [
+        "Box stabile su un fondo non scivoloso; parti con un'altezza bassa.",
+        "In piedi a un passo dal box, piedi alla larghezza delle anche."
+      ],
+      "steps": [
+        "Porta indietro anche e braccia in un mezzo squat.",
+        "Salta spingendo con le gambe e portando le braccia in avanti.",
+        "Atterra con tutto il piede sul box, morbido, ginocchia piegate.",
+        "Alzati dritto e scendi un piede alla volta."
+      ],
+      "mistakes": [
+        {
+          "error": "Scegliere un box troppo alto.",
+          "fix": "Deve bastare atterrare in mezzo squat, non rannicchiato."
+        },
+        {
+          "error": "Ginocchia che vanno in dentro.",
+          "fix": "Spingile in linea con le punte."
+        },
+        {
+          "error": "Saltare giù all'indietro.",
+          "fix": "Scendi camminando: meno colpi alle caviglie."
+        }
+      ],
+      "cue": "Salta forte, atterra piano.",
+      "feel": "Spinta esplosiva di cosce e glutei.",
+      "stop": "Fermati se senti dolore a ginocchia o tendini, o se sei troppo stanco per saltare sicuro.",
+      "sources": [
+        "ace-boxjump",
+        "nasm-boxjump"
+      ]
+    },
+    {
+      "id": "burpee",
+      "name": "Burpee",
+      "aliases": [
+        "burpee",
+        "burpees",
+        "squat thrust con salto"
+      ],
+      "libraryIds": [
+        "Burpees"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Cosce, glutei, petto, spalle, addome",
+      "setup": [
+        "In piedi, piedi alla larghezza delle spalle.",
+        "Fai spazio intorno a te, su un fondo non scivoloso."
+      ],
+      "steps": [
+        "Accovacciati e appoggia le mani a terra davanti ai piedi.",
+        "Porta i piedi indietro in posizione di plank e fai un piegamento.",
+        "Riporta i piedi vicino alle mani.",
+        "Salta in alto con le braccia sopra la testa e atterra morbido."
+      ],
+      "mistakes": [
+        {
+          "error": "Bacino che crolla nel plank.",
+          "fix": "Addome e glutei stretti; se serve, porta i piedi indietro uno alla volta."
+        },
+        {
+          "error": "Atterrare rigido.",
+          "fix": "Piega le ginocchia e le anche per assorbire."
+        },
+        {
+          "error": "Partire troppo forte.",
+          "fix": "Tieni un ritmo che ti permetta di farli tutti bene."
+        }
+      ],
+      "cue": "Plank solido, atterraggio morbido.",
+      "feel": "Fiato che sale e lavoro su tutto il corpo.",
+      "stop": "Fermati se ti gira la testa, ti manca il fiato in modo anomalo o senti dolore.",
+      "sources": [
+        "clevelandclinic-burpee"
+      ]
+    },
+    {
       "id": "chest-press-inclinata",
       "name": "Chest press inclinata",
       "aliases": [
@@ -998,6 +1276,51 @@
       "stop": "Fermati se senti dolore davanti alla spalla in basso.",
       "sources": [
         "ace-fly"
+      ]
+    },
+    {
+      "id": "crunch-bicicletta",
+      "name": "Crunch a bicicletta",
+      "aliases": [
+        "crunch a bicicletta",
+        "bicicletta addominali",
+        "bicycle crunch",
+        "air bike"
+      ],
+      "libraryIds": [
+        "Air_Bike"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Addome, obliqui",
+      "setup": [
+        "Sdraiato sulla schiena, mani leggere dietro la testa.",
+        "Solleva i piedi, anche e ginocchia a 90 gradi, addome contratto."
+      ],
+      "steps": [
+        "Stacca le spalle da terra.",
+        "Porta un ginocchio al petto mentre distendi l'altra gamba.",
+        "Ruota il busto avvicinando il gomito opposto al ginocchio.",
+        "Cambia lato con un ritmo lento e continuo."
+      ],
+      "mistakes": [
+        {
+          "error": "Tirare il collo con le mani.",
+          "fix": "Le mani sostengono soltanto; guarda in alto."
+        },
+        {
+          "error": "Muovere solo i gomiti.",
+          "fix": "Ruota le spalle, non le braccia."
+        },
+        {
+          "error": "Schiena che si inarca.",
+          "fix": "Tieni la gamba distesa più in alto."
+        }
+      ],
+      "cue": "Spalla verso il ginocchio, piano.",
+      "feel": "Lavoro su tutto l'addome e sui fianchi.",
+      "stop": "Fermati se senti dolore lombare o al collo.",
+      "sources": [
+        "ace-bicycle"
       ]
     },
     {
@@ -1321,6 +1644,52 @@
       ]
     },
     {
+      "id": "curl-inverso",
+      "name": "Curl inverso",
+      "aliases": [
+        "curl inverso",
+        "reverse curl",
+        "curl presa prona",
+        "curl a presa inversa"
+      ],
+      "libraryIds": [
+        "Reverse_Barbell_Curl",
+        "Standing_Dumbbell_Reverse_Curl",
+        "Reverse_Cable_Curl"
+      ],
+      "kind": "pesi liberi",
+      "muscles": "Avambracci, brachiale, bicipiti",
+      "setup": [
+        "In piedi, bilanciere, manubri o sbarra del cavo basso con i palmi rivolti in basso.",
+        "Mani alla larghezza delle spalle, gomiti vicini ai fianchi, polsi dritti."
+      ],
+      "steps": [
+        "Piega i gomiti e porta il peso verso le spalle.",
+        "Fermati quando gli avambracci sono quasi verticali, senza spostare i gomiti.",
+        "Scendi lentamente fino a braccia distese."
+      ],
+      "mistakes": [
+        {
+          "error": "Polsi che si piegano.",
+          "fix": "Tienili in linea con l'avambraccio; se non ci riesci, togli peso."
+        },
+        {
+          "error": "Dondolare il busto.",
+          "fix": "Glutei e addome stretti, muovi solo gli avambracci."
+        },
+        {
+          "error": "Gomiti che vanno avanti.",
+          "fix": "Tienili fermi ai fianchi."
+        }
+      ],
+      "cue": "Polsi dritti, gomiti fermi.",
+      "feel": "Lavoro sopra l'avambraccio e sul davanti del braccio.",
+      "stop": "Fermati se senti dolore a polsi o gomiti.",
+      "sources": [
+        "gravitus-revcurl"
+      ]
+    },
+    {
       "id": "curl-macchina",
       "name": "Curl alla macchina (panca Scott)",
       "aliases": [
@@ -1502,6 +1871,51 @@
       "sources": [
         "ace-biceps-study",
         "ace-curl"
+      ]
+    },
+    {
+      "id": "dead-bug",
+      "name": "Dead bug",
+      "aliases": [
+        "dead bug",
+        "insetto morto",
+        "deadbug"
+      ],
+      "libraryIds": [
+        "Dead_Bug"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Addome, muscoli profondi del tronco",
+      "setup": [
+        "Sdraiato sulla schiena, braccia tese verso il soffitto.",
+        "Anche e ginocchia piegate a 90 gradi, gambe sollevate.",
+        "Contrai l'addome e tieni la zona lombare vicina al pavimento."
+      ],
+      "steps": [
+        "Allunga lentamente un braccio dietro la testa e la gamba opposta in avanti.",
+        "Fermati poco prima di toccare terra.",
+        "Torna al centro e cambia lato, respirando senza fretta."
+      ],
+      "mistakes": [
+        {
+          "error": "La schiena si stacca da terra.",
+          "fix": "Scendi di meno o tieni il ginocchio piegato."
+        },
+        {
+          "error": "Andare veloce.",
+          "fix": "Muoviti piano: conta il controllo."
+        },
+        {
+          "error": "Trattenere il fiato.",
+          "fix": "Butta fuori l'aria mentre allunghi."
+        }
+      ],
+      "cue": "Schiena giù, braccio e gamba opposti.",
+      "feel": "Lavoro sull'addome, schiena ferma.",
+      "stop": "Fermati se senti dolore lombare.",
+      "sources": [
+        "nasm-deadbug",
+        "ace-deadbug"
       ]
     },
     {
@@ -1688,6 +2102,97 @@
       "stop": "Fermati se senti dolore nella spalla.",
       "sources": [
         "lf-fly"
+      ]
+    },
+    {
+      "id": "farmer-walk",
+      "name": "Farmer walk",
+      "aliases": [
+        "farmer walk",
+        "farmer carry",
+        "camminata del contadino",
+        "farmer's walk"
+      ],
+      "libraryIds": [
+        "Farmers_Walk"
+      ],
+      "kind": "pesi liberi",
+      "muscles": "Presa, trapezi, addome, gambe",
+      "setup": [
+        "Due pesi uguali (manubri, kettlebell o maniglie da farmer) ai lati dei piedi.",
+        "Libera il percorso e decidi prima distanza o tempo."
+      ],
+      "steps": [
+        "Piega anche e ginocchia, schiena dritta, e alza i pesi come in uno stacco.",
+        "Stai dritto, spalle indietro, sguardo avanti.",
+        "Cammina a passi corti e controllati.",
+        "Fermati e appoggia i pesi piegando le gambe."
+      ],
+      "mistakes": [
+        {
+          "error": "Spalle chiuse e schiena curva.",
+          "fix": "Petto alto; se non ci riesci, riduci il peso."
+        },
+        {
+          "error": "Dondolare da un lato all'altro.",
+          "fix": "Addome contratto e passi brevi."
+        },
+        {
+          "error": "Raccogliere o posare i pesi piegando la schiena.",
+          "fix": "Usa le gambe, anche quando sei stanco."
+        }
+      ],
+      "cue": "Alto, stretto, passi corti.",
+      "feel": "Lavoro sulla presa, le spalle alte e il tronco.",
+      "stop": "Fermati se senti dolore alla schiena o se la presa sta cedendo.",
+      "sources": [
+        "hk-farmer",
+        "nsca-carry"
+      ]
+    },
+    {
+      "id": "flessioni-laterali",
+      "name": "Flessioni laterali con manubrio",
+      "aliases": [
+        "flessioni laterali",
+        "flessioni laterali con manubrio",
+        "inclinazioni laterali del busto",
+        "side bend"
+      ],
+      "libraryIds": [
+        "Dumbbell_Side_Bend",
+        "Barbell_Side_Bend"
+      ],
+      "kind": "pesi liberi",
+      "muscles": "Obliqui, fianchi",
+      "setup": [
+        "In piedi, piedi alla larghezza delle spalle, un manubrio in una mano lungo la coscia.",
+        "Mano libera sul fianco, busto dritto. Con il bilanciere: appoggiato sulla parte alta della schiena."
+      ],
+      "steps": [
+        "Piega il busto di lato, lentamente, finché senti allungare il fianco.",
+        "Risali contraendo il fianco fino a tornare dritto.",
+        "Finisci le ripetizioni e passa il manubrio nell'altra mano; con il bilanciere alterna i lati."
+      ],
+      "mistakes": [
+        {
+          "error": "Piegarsi in avanti o ruotare.",
+          "fix": "Muoviti solo di lato, come tra due pareti."
+        },
+        {
+          "error": "Spostare il bacino.",
+          "fix": "Anche ferme, piedi ben appoggiati."
+        },
+        {
+          "error": "Carico pesante e scatti.",
+          "fix": "Usa un peso moderato e controlla la discesa."
+        }
+      ],
+      "cue": "Solo di lato, piano.",
+      "feel": "Lavoro sui fianchi.",
+      "stop": "Fermati se senti dolore o fitte alla schiena.",
+      "sources": [
+        "exrx-sidebend"
       ]
     },
     {
@@ -2007,6 +2512,49 @@
       ]
     },
     {
+      "id": "jumping-jack",
+      "name": "Jumping jack",
+      "aliases": [
+        "jumping jack",
+        "jumping jacks",
+        "salti a gambe divaricate"
+      ],
+      "libraryIds": [
+        "Jumping_Jacks"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Gambe, polpacci, spalle",
+      "setup": [
+        "In piedi, piedi uniti, braccia lungo i fianchi.",
+        "Scarpe ben allacciate e spazio libero intorno."
+      ],
+      "steps": [
+        "Salta aprendo le gambe e alza le braccia sopra la testa.",
+        "Salta di nuovo, chiudi le gambe e riporta giù le braccia.",
+        "Continua a ritmo regolare, respirando."
+      ],
+      "mistakes": [
+        {
+          "error": "Atterrare sui talloni a gambe tese.",
+          "fix": "Atterra sull'avampiede con le ginocchia morbide."
+        },
+        {
+          "error": "Ginocchia che cadono in dentro.",
+          "fix": "Tienile in linea con le punte."
+        },
+        {
+          "error": "Braccia a metà.",
+          "fix": "Portale fin sopra la testa, se le spalle lo permettono."
+        }
+      ],
+      "cue": "Leggero e a ritmo.",
+      "feel": "Riscaldamento di tutto il corpo e fiato che sale.",
+      "stop": "Fermati se senti dolore a ginocchia o caviglie, o giramenti di testa.",
+      "sources": [
+        "nasm-jacks"
+      ]
+    },
+    {
       "id": "kettlebell-swing",
       "name": "Kettlebell swing",
       "aliases": [
@@ -2048,6 +2596,52 @@
       "stop": "Fermati se senti dolore lombare.",
       "sources": [
         "ace-swing"
+      ]
+    },
+    {
+      "id": "kickback-glutei-cavo",
+      "name": "Kickback glutei al cavo",
+      "aliases": [
+        "kickback glutei",
+        "slanci glutei al cavo",
+        "cable glute kickback",
+        "kickback al cavo"
+      ],
+      "libraryIds": [
+        "One-Legged_Cable_Kickback"
+      ],
+      "kind": "cavi",
+      "muscles": "Glutei, femorali",
+      "setup": [
+        "Carrucola tutta in basso, cavigliera agganciata al cavo e allacciata a una caviglia.",
+        "Guarda la macchina, tieniti al telaio e fai un passo indietro finché il cavo è in tensione.",
+        "Busto un po' inclinato in avanti, schiena dritta, ginocchio d'appoggio morbido."
+      ],
+      "steps": [
+        "Spingi indietro la gamba con la cavigliera, partendo dall'anca.",
+        "Fermati quando senti il gluteo tutto contratto, senza muovere il bacino, e tieni un istante.",
+        "Riporta la gamba avanti lentamente, senza far sbattere i pesi.",
+        "Finisci le ripetizioni e cambia gamba."
+      ],
+      "mistakes": [
+        {
+          "error": "Inarcare la schiena per alzare di più la gamba.",
+          "fix": "Fermati prima: l'altezza la decide l'anca, non la zona lombare."
+        },
+        {
+          "error": "Ruotare il bacino di lato.",
+          "fix": "Anche rivolte verso la macchina e addome contratto."
+        },
+        {
+          "error": "Dare slanci.",
+          "fix": "Togli peso e rallenta, soprattutto nel ritorno."
+        }
+      ],
+      "cue": "Spingi il tallone indietro, bacino fermo.",
+      "feel": "Lavoro nel gluteo della gamba che si muove.",
+      "stop": "Fermati se senti dolore lombare o all'anca.",
+      "sources": [
+        "exrx-kickback"
       ]
     },
     {
@@ -2611,6 +3205,99 @@
       ]
     },
     {
+      "id": "nordic-curl",
+      "name": "Nordic curl",
+      "aliases": [
+        "nordic curl",
+        "nordic hamstring curl",
+        "curl nordico",
+        "glute ham raise"
+      ],
+      "libraryIds": [
+        "Natural_Glute_Ham_Raise",
+        "Glute_Ham_Raise"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Femorali, glutei, polpacci",
+      "setup": [
+        "In ginocchio su un cuscino, caviglie bloccate da un compagno o da un supporto stabile.",
+        "Busto dritto, glutei contratti: una linea da spalle a ginocchia.",
+        "Se usi la panca glute ham, regola la pedana in modo che le ginocchia stiano appena dietro il cuscino."
+      ],
+      "steps": [
+        "Lasciati scendere in avanti lentamente, frenando con la parte dietro delle cosce.",
+        "Tieni le anche distese finché riesci a controllare.",
+        "Vicino al pavimento, appoggia le mani per fermarti.",
+        "Datti una spinta con le mani e torna su tirando con i femorali."
+      ],
+      "mistakes": [
+        {
+          "error": "Piegarsi alle anche.",
+          "fix": "Stringi i glutei: scende tutto il busto in un blocco solo."
+        },
+        {
+          "error": "Cadere di colpo.",
+          "fix": "Scendi solo finché controlli, poi usa le mani; con i giorni andrai più giù."
+        },
+        {
+          "error": "Iniziare con troppe ripetizioni.",
+          "fix": "Parti con poche ripetizioni: è un esercizio molto impegnativo."
+        }
+      ],
+      "cue": "Cadi piano, anche distese.",
+      "feel": "Lavoro intenso dietro le cosce.",
+      "stop": "Fermati se senti una fitta o un crampo dietro la coscia, o dolore al ginocchio.",
+      "sources": [
+        "hk-nordic"
+      ]
+    },
+    {
+      "id": "pallof-press",
+      "name": "Pallof press",
+      "aliases": [
+        "pallof press",
+        "pallof",
+        "anti rotazione al cavo"
+      ],
+      "libraryIds": [
+        "Pallof_Press"
+      ],
+      "kind": "cavi",
+      "muscles": "Addome, obliqui, glutei",
+      "setup": [
+        "Carrucola all'altezza del petto con una maniglia; mettiti di fianco alla macchina.",
+        "Allontanati finché il cavo tira, piedi alla larghezza delle anche, ginocchia morbide.",
+        "Tieni la maniglia al petto con due mani."
+      ],
+      "steps": [
+        "Contrai addome e glutei.",
+        "Distendi le braccia dritte davanti al petto, senza lasciarti ruotare.",
+        "Tieni uno o due secondi, poi riporta le mani al petto.",
+        "Finisci e ripeti girato dall'altra parte."
+      ],
+      "mistakes": [
+        {
+          "error": "Il busto ruota verso la macchina.",
+          "fix": "Togli peso: anche e spalle guardano sempre avanti."
+        },
+        {
+          "error": "Spalle che salgono.",
+          "fix": "Spalle basse e rilassate."
+        },
+        {
+          "error": "Inclinarsi per contrastare il cavo.",
+          "fix": "Resta dritto sopra i piedi."
+        }
+      ],
+      "cue": "Spingi avanti e non ruotare.",
+      "feel": "Lavoro sull'addome e sui fianchi, senza muoverti.",
+      "stop": "Fermati se senti dolore alla schiena o alla spalla.",
+      "sources": [
+        "catalyst-pallof",
+        "gravitus-pallof"
+      ]
+    },
+    {
       "id": "panca-declinata",
       "name": "Panca declinata",
       "aliases": [
@@ -2982,6 +3669,50 @@
       ]
     },
     {
+      "id": "piegamenti-presa-stretta",
+      "name": "Piegamenti a presa stretta",
+      "aliases": [
+        "piegamenti a presa stretta",
+        "piegamenti stretti",
+        "flessioni strette",
+        "close grip push up"
+      ],
+      "libraryIds": [
+        "Push-Ups_-_Close_Triceps_Position"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Tricipiti, petto, spalle anteriori",
+      "setup": [
+        "Mani a terra sotto il petto, poco più strette delle spalle.",
+        "Gambe distese, corpo dritto dalla testa ai talloni."
+      ],
+      "steps": [
+        "Scendi piegando i gomiti, che restano vicini ai fianchi.",
+        "Arriva col petto vicino alle mani.",
+        "Spingi il pavimento e torna su a braccia distese."
+      ],
+      "mistakes": [
+        {
+          "error": "Gomiti che si aprono in fuori.",
+          "fix": "Fai scorrere le braccia vicino al busto."
+        },
+        {
+          "error": "Bacino che cede o sedere alto.",
+          "fix": "Stringi addome e glutei; se serve, appoggia le ginocchia."
+        },
+        {
+          "error": "Mani attaccate che fanno male ai polsi.",
+          "fix": "Allontanale un po': non serve farle toccare."
+        }
+      ],
+      "cue": "Gomiti stretti, corpo dritto.",
+      "feel": "Lavoro sui tricipiti e sul petto.",
+      "stop": "Fermati se senti dolore a polsi, gomiti o spalle.",
+      "sources": [
+        "exrx-cgpushup"
+      ]
+    },
+    {
       "id": "piegamenti",
       "name": "Piegamenti sulle braccia (flessioni)",
       "aliases": [
@@ -3204,6 +3935,51 @@
       ]
     },
     {
+      "id": "pull-through",
+      "name": "Pull through al cavo",
+      "aliases": [
+        "pull through",
+        "pull through al cavo",
+        "cable pull through",
+        "tirata tra le gambe al cavo"
+      ],
+      "libraryIds": [
+        "Pull_Through"
+      ],
+      "kind": "cavi",
+      "muscles": "Glutei, femorali, schiena bassa",
+      "setup": [
+        "Carrucola in basso con la corda; dai le spalle alla macchina, con il cavo tra le gambe.",
+        "Afferra la corda e fai un paio di passi avanti, finché il cavo è in tensione.",
+        "Piedi poco più larghi delle spalle, ginocchia appena piegate."
+      ],
+      "steps": [
+        "Porta le anche indietro e lascia andare le mani tra le gambe, schiena dritta.",
+        "Scendi finché senti allungare dietro le cosce.",
+        "Spingi le anche in avanti e torna in piedi stringendo i glutei."
+      ],
+      "mistakes": [
+        {
+          "error": "Fare uno squat.",
+          "fix": "Le anche vanno indietro, le ginocchia restano quasi ferme."
+        },
+        {
+          "error": "Tirare la corda con le braccia.",
+          "fix": "Braccia distese: muovono solo le anche."
+        },
+        {
+          "error": "Buttarsi indietro in cima.",
+          "fix": "Fermati dritto in piedi, senza inarcare la schiena."
+        }
+      ],
+      "cue": "Anche indietro, poi avanti con i glutei.",
+      "feel": "Lavoro nei glutei e dietro le cosce.",
+      "stop": "Fermati se senti dolore lombare.",
+      "sources": [
+        "wtg-pullthrough"
+      ]
+    },
+    {
       "id": "pulldown-braccia-tese",
       "name": "Pulldown a braccia tese",
       "aliases": [
@@ -3388,6 +4164,52 @@
       ]
     },
     {
+      "id": "rack-pull",
+      "name": "Rack pull",
+      "aliases": [
+        "rack pull",
+        "stacco dal rack",
+        "stacco parziale",
+        "block pull"
+      ],
+      "libraryIds": [
+        "Rack_Pulls"
+      ],
+      "kind": "pesi liberi",
+      "muscles": "Schiena, glutei, femorali, trapezi, presa",
+      "setup": [
+        "Metti i fermi del rack poco sotto o poco sopra il ginocchio e appoggiaci la barra.",
+        "Piedi sotto le anche, gambe vicine alla barra, presa poco più larga delle spalle.",
+        "Anche indietro, ginocchia leggermente piegate, schiena dritta."
+      ],
+      "steps": [
+        "Contrai addome e dorsali e metti in tensione la barra.",
+        "Porta le anche avanti e alzati, tenendo la barra vicina alle cosce.",
+        "Finisci dritto in piedi.",
+        "Riaccompagna la barra sui fermi senza farla sbattere."
+      ],
+      "mistakes": [
+        {
+          "error": "Schiena che si arrotonda.",
+          "fix": "Metti la schiena in posizione prima di tirare e, se serve, togli peso."
+        },
+        {
+          "error": "Inclinarsi indietro in cima.",
+          "fix": "Fermati in piedi, con i glutei stretti."
+        },
+        {
+          "error": "Caricare troppo perché il movimento è corto.",
+          "fix": "Aumenta il carico poco alla volta."
+        }
+      ],
+      "cue": "Barra vicina, anche avanti.",
+      "feel": "Lavoro su schiena alta, glutei e presa.",
+      "stop": "Fermati se senti dolore lombare.",
+      "sources": [
+        "healthline-rackpull"
+      ]
+    },
+    {
       "id": "rematore-bilanciere",
       "name": "Rematore con bilanciere",
       "aliases": [
@@ -3430,6 +4252,53 @@
       "stop": "Fermati se senti dolore lombare.",
       "sources": [
         "ace-row"
+      ]
+    },
+    {
+      "id": "rematore-inverso",
+      "name": "Rematore inverso (trazioni orizzontali)",
+      "aliases": [
+        "rematore inverso",
+        "trazioni orizzontali",
+        "inverted row",
+        "australian pull up"
+      ],
+      "libraryIds": [
+        "Inverted_Row",
+        "Inverted_Row_with_Straps"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Dorsali, muscoli tra le scapole, bicipiti",
+      "setup": [
+        "Fissa una sbarra (anche al multipower) circa all'altezza della vita, oppure usa le cinghie da sospensione; controlla che tengano.",
+        "Sdraiati sotto, impugna poco più largo delle spalle, braccia distese.",
+        "Talloni a terra, corpo dritto dalle spalle ai piedi."
+      ],
+      "steps": [
+        "Contrai addome e glutei.",
+        "Tira il petto verso la sbarra stringendo le scapole.",
+        "Scendi lentamente fino a braccia distese."
+      ],
+      "mistakes": [
+        {
+          "error": "Bacino che cade.",
+          "fix": "Stringi i glutei; se non ci riesci, piega le ginocchia e appoggia i piedi."
+        },
+        {
+          "error": "Spingere il mento avanti per arrivare alla sbarra.",
+          "fix": "Sale il petto, la testa resta in linea."
+        },
+        {
+          "error": "Fare mezzo movimento.",
+          "fix": "Alza la sbarra per renderlo più facile e usa tutta l'escursione."
+        }
+      ],
+      "cue": "Corpo rigido, petto alla sbarra.",
+      "feel": "Lavoro su schiena e bicipiti.",
+      "stop": "Fermati se senti dolore a spalle o gomiti.",
+      "sources": [
+        "exrx-invrow",
+        "exrx-suspended-row"
       ]
     },
     {
@@ -3520,6 +4389,53 @@
       "sources": [
         "puregym-incrow",
         "catalyst-incrow"
+      ]
+    },
+    {
+      "id": "rematore-t-bar",
+      "name": "Rematore T-bar",
+      "aliases": [
+        "rematore t-bar",
+        "rematore t bar",
+        "t-bar row",
+        "rematore con barra a t"
+      ],
+      "libraryIds": [
+        "T-Bar_Row_with_Handle",
+        "Lying_T-Bar_Row"
+      ],
+      "kind": "pesi liberi",
+      "muscles": "Dorsali, muscoli tra le scapole, bicipiti",
+      "setup": [
+        "A cavallo della barra, piedi larghi, ginocchia piegate, busto inclinato con la schiena dritta.",
+        "Impugna la maniglia a braccia distese.",
+        "Se la macchina ha l'appoggio per il petto, regolalo sulla parte alta del petto e appoggiati."
+      ],
+      "steps": [
+        "Tira i pesi verso l'addome portando indietro i gomiti.",
+        "Stringi le scapole un istante.",
+        "Torna giù lentamente fino a braccia distese."
+      ],
+      "mistakes": [
+        {
+          "error": "Alzare il busto a ogni ripetizione.",
+          "fix": "Togli peso e tieni il busto fermo."
+        },
+        {
+          "error": "Schiena arrotondata.",
+          "fix": "Petto in fuori, addome contratto, sedere indietro."
+        },
+        {
+          "error": "Tirare solo con le braccia.",
+          "fix": "Parti dalle scapole e pensa ai gomiti che vanno indietro."
+        }
+      ],
+      "cue": "Busto fermo, gomiti indietro.",
+      "feel": "Lavoro al centro della schiena e sui dorsali.",
+      "stop": "Fermati se senti dolore lombare o alla spalla.",
+      "sources": [
+        "exrx-tbar",
+        "wtg-tbar"
       ]
     },
     {
@@ -3658,6 +4574,50 @@
       ]
     },
     {
+      "id": "salto-corda",
+      "name": "Salto con la corda",
+      "aliases": [
+        "salto con la corda",
+        "salto della corda",
+        "jump rope",
+        "corda per saltare"
+      ],
+      "libraryIds": [
+        "Rope_Jumping"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Polpacci, gambe, spalle",
+      "setup": [
+        "Regola la corda: con un piede al centro, le maniglie arrivano circa alle ascelle.",
+        "Gomiti vicini ai fianchi, spalle rilassate, corda dietro i talloni."
+      ],
+      "steps": [
+        "Fai girare la corda con i polsi.",
+        "Fai salti bassi sull'avampiede, con le ginocchia morbide.",
+        "Tieni busto dritto, sguardo avanti e un ritmo regolare."
+      ],
+      "mistakes": [
+        {
+          "error": "Saltare troppo in alto.",
+          "fix": "Basta lo spazio per far passare la corda."
+        },
+        {
+          "error": "Girare con tutte le braccia.",
+          "fix": "Gomiti fermi, lavorano i polsi."
+        },
+        {
+          "error": "Atterrare sui talloni.",
+          "fix": "Resta sull'avampiede e attutisci."
+        }
+      ],
+      "cue": "Polsi che girano, salti piccoli.",
+      "feel": "Polpacci che lavorano e fiato che sale.",
+      "stop": "Fermati se senti dolore a tibie, tendine d'Achille o ginocchia.",
+      "sources": [
+        "ace-jumprope"
+      ]
+    },
+    {
       "id": "scrollate",
       "name": "Scrollate",
       "aliases": [
@@ -3749,6 +4709,51 @@
       "sources": [
         "lf-sp",
         "matrix-ultra"
+      ]
+    },
+    {
+      "id": "spinta-slitta",
+      "name": "Spinta della slitta",
+      "aliases": [
+        "spinta della slitta",
+        "slitta",
+        "sled push",
+        "spinta slitta"
+      ],
+      "libraryIds": [
+        "Sled_Push"
+      ],
+      "kind": "pesi liberi",
+      "muscles": "Quadricipiti, glutei, polpacci, addome",
+      "setup": [
+        "Carica la slitta, controlla che la corsia sia libera e usa scarpe con buona presa.",
+        "Mani sui montanti, a braccia distese o piegate, un piede avanti e uno dietro."
+      ],
+      "steps": [
+        "Inclina il corpo contro la slitta, schiena dritta e addome contratto.",
+        "Spingi il pavimento indietro con l'avampiede.",
+        "Fai passi corti e continui fino alla fine del tratto."
+      ],
+      "mistakes": [
+        {
+          "error": "Stare quasi in piedi.",
+          "fix": "Inclinati di più: la spinta va in avanti, non in basso."
+        },
+        {
+          "error": "Schiena curva o fianchi che cedono.",
+          "fix": "Irrigidisci il tronco e tieni la testa in linea."
+        },
+        {
+          "error": "Carico che ti blocca a ogni passo.",
+          "fix": "Togli peso: la slitta deve muoversi con continuità."
+        }
+      ],
+      "cue": "Inclinato, passi corti, non fermarti.",
+      "feel": "Lavoro forte sulle cosce e fiato che sale.",
+      "stop": "Fermati se senti dolore, giramenti di testa o nausea.",
+      "sources": [
+        "hyrox-rules",
+        "exrx-sled"
       ]
     },
     {
@@ -3949,6 +4954,52 @@
       ]
     },
     {
+      "id": "squat-sumo-manubrio",
+      "name": "Squat sumo con manubrio",
+      "aliases": [
+        "squat sumo",
+        "squat sumo con manubrio",
+        "sumo squat",
+        "plie squat"
+      ],
+      "libraryIds": [
+        "Plie_Dumbbell_Squat"
+      ],
+      "kind": "pesi liberi",
+      "muscles": "Cosce (davanti e interno), glutei",
+      "setup": [
+        "Piedi ben più larghi delle spalle, punte rivolte in fuori.",
+        "Tieni un manubrio in verticale per un'estremità, con due mani, a braccia distese tra le gambe."
+      ],
+      "steps": [
+        "Scendi piegando insieme anche e ginocchia, col busto alto.",
+        "Spingi le ginocchia in fuori, nella direzione delle punte.",
+        "Arriva fino a cosce circa parallele al pavimento, se la schiena resta dritta.",
+        "Risali spingendo con tutto il piede e stringi i glutei in alto."
+      ],
+      "mistakes": [
+        {
+          "error": "Ginocchia che cadono in dentro.",
+          "fix": "Spingile verso le punte dei piedi."
+        },
+        {
+          "error": "Busto che si piega in avanti.",
+          "fix": "Petto alto e scendi dritto tra i talloni."
+        },
+        {
+          "error": "Tirare il peso con le braccia.",
+          "fix": "Braccia distese e ferme: lavorano le gambe."
+        }
+      ],
+      "cue": "Ginocchia in fuori, petto alto.",
+      "feel": "Lavoro su interno coscia, glutei e quadricipiti.",
+      "stop": "Fermati se senti dolore a ginocchia, anche o schiena.",
+      "sources": [
+        "wtg-sumo",
+        "sweat-plie"
+      ]
+    },
+    {
       "id": "stacco-rumeno",
       "name": "Stacco rumeno",
       "aliases": [
@@ -4041,6 +5092,53 @@
       "sources": [
         "nsca-sumo",
         "ace-deadlift"
+      ]
+    },
+    {
+      "id": "stacco-trap-bar",
+      "name": "Stacco con trap bar",
+      "aliases": [
+        "stacco con trap bar",
+        "stacco trap bar",
+        "stacco con bilanciere esagonale",
+        "trap bar deadlift",
+        "hex bar deadlift"
+      ],
+      "libraryIds": [
+        "Trap_Bar_Deadlift"
+      ],
+      "kind": "pesi liberi",
+      "muscles": "Quadricipiti, glutei, femorali, schiena, presa",
+      "setup": [
+        "Entra al centro della barra, piedi circa alla larghezza delle anche, maniglie in linea con la metà del piede.",
+        "Piega anche e ginocchia e afferra le maniglie al centro.",
+        "Petto alto, schiena neutra, braccia distese."
+      ],
+      "steps": [
+        "Prendi fiato, contrai l'addome e metti in tensione le braccia senza ancora staccare i dischi.",
+        "Spingi il pavimento con i piedi: anche e spalle salgono insieme.",
+        "Arriva dritto in piedi stringendo i glutei.",
+        "Scendi con controllo portando indietro le anche e poi piegando le ginocchia."
+      ],
+      "mistakes": [
+        {
+          "error": "Il sedere sale prima delle spalle.",
+          "fix": "Spingi con le gambe tenendo il petto alto."
+        },
+        {
+          "error": "Schiena arrotondata alla partenza.",
+          "fix": "Sistema la schiena e contrai l'addome prima di tirare; se serve, alza la barra su dei rialzi."
+        },
+        {
+          "error": "Impugnare fuori centro e far inclinare la barra.",
+          "fix": "Metti le mani al centro delle maniglie prima di ogni serie."
+        }
+      ],
+      "cue": "Spingi via il pavimento, petto alto.",
+      "feel": "Lavoro su cosce e glutei, schiena ferma.",
+      "stop": "Fermati se senti dolore lombare o alle ginocchia.",
+      "sources": [
+        "asca-trapbar"
       ]
     },
     {
@@ -4138,6 +5236,97 @@
       "stop": "Fermati se perdi l'equilibrio o senti dolore al ginocchio.",
       "sources": [
         "ace-stepup"
+      ]
+    },
+    {
+      "id": "superman",
+      "name": "Superman a terra",
+      "aliases": [
+        "superman",
+        "superman a terra",
+        "estensioni lombari a terra",
+        "supermans"
+      ],
+      "libraryIds": [
+        "Superman"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Lombari, glutei, parte posteriore delle spalle",
+      "setup": [
+        "A pancia in giù su un tappetino, gambe distese.",
+        "Braccia distese in avanti, sguardo a terra."
+      ],
+      "steps": [
+        "Contrai addome e glutei.",
+        "Solleva insieme braccia, petto e gambe di pochi centimetri.",
+        "Tieni uno o due secondi respirando.",
+        "Scendi lentamente."
+      ],
+      "mistakes": [
+        {
+          "error": "Alzare la testa guardando avanti.",
+          "fix": "Collo in linea con la schiena, sguardo al pavimento."
+        },
+        {
+          "error": "Salire il più possibile.",
+          "fix": "Bastano pochi centimetri: allungati invece di inarcarti."
+        },
+        {
+          "error": "Dare slanci.",
+          "fix": "Sali e scendi piano."
+        }
+      ],
+      "cue": "Allungati, poco e con controllo.",
+      "feel": "Lavoro leggero su lombari e glutei.",
+      "stop": "Fermati se senti dolore o fastidio che aumenta nella schiena o al collo.",
+      "sources": [
+        "ace-superman",
+        "exrx-superman"
+      ]
+    },
+    {
+      "id": "thruster",
+      "name": "Thruster",
+      "aliases": [
+        "thruster",
+        "thrusters",
+        "squat con spinta sopra la testa",
+        "thruster manubri"
+      ],
+      "libraryIds": [
+        "Kettlebell_Thruster"
+      ],
+      "kind": "pesi liberi",
+      "muscles": "Cosce, glutei, spalle, tricipiti",
+      "setup": [
+        "Porta due manubri o due kettlebell all'altezza delle spalle, gomiti un po' in avanti.",
+        "Piedi poco più larghi delle spalle, punte leggermente in fuori."
+      ],
+      "steps": [
+        "Scendi in squat col busto alto.",
+        "Risali spingendo forte con le gambe.",
+        "Sfrutta la spinta e porta i pesi sopra la testa distendendo le braccia.",
+        "Riporta i pesi alle spalle e scendi subito nello squat successivo."
+      ],
+      "mistakes": [
+        {
+          "error": "Spingere con le braccia prima di finire lo squat.",
+          "fix": "Prima le gambe, poi le braccia."
+        },
+        {
+          "error": "Inarcare la schiena sopra la testa.",
+          "fix": "Addome e glutei stretti, pesi sopra le spalle."
+        },
+        {
+          "error": "Talloni che si staccano.",
+          "fix": "Peso su tutto il piede; scendi solo quanto controlli."
+        }
+      ],
+      "cue": "Squat, spinta, braccia: un movimento solo.",
+      "feel": "Gambe e spalle che lavorano, fiato che sale.",
+      "stop": "Fermati se senti dolore a spalle, schiena o ginocchia, o giramenti di testa.",
+      "sources": [
+        "exrx-thruster"
       ]
     },
     {
@@ -4278,7 +5467,142 @@
         "lf-te",
         "lf-tp"
       ]
+    },
+    {
+      "id": "v-up",
+      "name": "V-up (sit-up a libro)",
+      "aliases": [
+        "v-up",
+        "v up",
+        "sit up a libro",
+        "jackknife sit up"
+      ],
+      "libraryIds": [
+        "Jackknife_Sit-Up"
+      ],
+      "kind": "corpo libero",
+      "muscles": "Addome, flessori dell'anca",
+      "setup": [
+        "Sdraiato sulla schiena, gambe distese.",
+        "Braccia tese oltre la testa, addome contratto."
+      ],
+      "steps": [
+        "Alza insieme busto e gambe, portando le mani verso i piedi.",
+        "Il corpo forma una V, in equilibrio sui glutei.",
+        "Scendi lentamente fino quasi a terra."
+      ],
+      "mistakes": [
+        {
+          "error": "Lanciarsi con le braccia.",
+          "fix": "Sali con l'addome, a ritmo controllato."
+        },
+        {
+          "error": "Schiena che si inarca in discesa.",
+          "fix": "Scendi di meno o piega le ginocchia."
+        },
+        {
+          "error": "Tirare con il collo.",
+          "fix": "Sguardo ai piedi, mento non schiacciato sul petto."
+        }
+      ],
+      "cue": "Mani e piedi si incontrano.",
+      "feel": "Lavoro intenso sull'addome.",
+      "stop": "Fermati se senti dolore lombare.",
+      "sources": [
+        "catalyst-vup"
+      ]
+    },
+    {
+      "id": "vogatore",
+      "name": "Vogatore",
+      "aliases": [
+        "vogatore",
+        "remoergometro",
+        "rowing machine",
+        "rower"
+      ],
+      "libraryIds": [
+        "Rowing_Stationary"
+      ],
+      "kind": "macchina",
+      "muscles": "Gambe, glutei, schiena, braccia",
+      "setup": [
+        "Allaccia i piedi con la cinghia sulla parte più larga del piede.",
+        "Impugna la maniglia; parti con ginocchia piegate, tibie quasi verticali, braccia distese e busto un po' in avanti."
+      ],
+      "steps": [
+        "Spingi con le gambe.",
+        "Quando le gambe sono quasi distese, porta indietro il busto e poi tira la maniglia sotto le costole.",
+        "Ritorna al contrario: prima distendi le braccia, poi inclina il busto, infine piega le ginocchia.",
+        "La spinta è decisa, il ritorno più lento."
+      ],
+      "mistakes": [
+        {
+          "error": "Tirare subito con le braccia.",
+          "fix": "L'ordine è gambe, busto, braccia."
+        },
+        {
+          "error": "Schiena curva.",
+          "fix": "Piegati dalle anche, petto aperto."
+        },
+        {
+          "error": "Ginocchia che si piegano prima che le mani le superino.",
+          "fix": "Al ritorno aspetta che la maniglia abbia passato le ginocchia."
+        }
+      ],
+      "cue": "Gambe, busto, braccia; poi al contrario.",
+      "feel": "Spinta nelle gambe, lavoro sulla schiena e fiato che sale.",
+      "stop": "Fermati se senti dolore lombare, giramenti di testa o fiato corto anomalo.",
+      "sources": [
+        "concept2-row",
+        "britishrowing"
+      ]
+    },
+    {
+      "id": "woodchopper",
+      "name": "Woodchopper al cavo",
+      "aliases": [
+        "woodchopper",
+        "wood chop",
+        "taglialegna al cavo",
+        "cable woodchop"
+      ],
+      "libraryIds": [
+        "Standing_Cable_Wood_Chop"
+      ],
+      "kind": "cavi",
+      "muscles": "Obliqui, addome, spalle",
+      "setup": [
+        "Carrucola in alto con una maniglia; mettiti di fianco, piedi alla larghezza delle spalle.",
+        "Prendi la maniglia con due mani, braccia quasi distese, con il cavo un po' in tensione."
+      ],
+      "steps": [
+        "Porta le mani in diagonale verso il basso, fino al fianco opposto.",
+        "Ruota busto e anche insieme, lasciando girare il piede dietro.",
+        "Risali lentamente lungo la stessa linea.",
+        "Finisci le ripetizioni e cambia lato."
+      ],
+      "mistakes": [
+        {
+          "error": "Tirare solo con le braccia.",
+          "fix": "Il movimento parte dal busto, le braccia accompagnano."
+        },
+        {
+          "error": "Ruotare con il piede piantato.",
+          "fix": "Ruota sull'avampiede: il ginocchio ti ringrazia."
+        },
+        {
+          "error": "Farsi trascinare al ritorno.",
+          "fix": "Frena il cavo e usa un peso che controlli."
+        }
+      ],
+      "cue": "Diagonale dall'alto al fianco, col busto.",
+      "feel": "Lavoro sui fianchi dell'addome.",
+      "stop": "Fermati se senti dolore a schiena, ginocchio o spalla.",
+      "sources": [
+        "sweat-woodchop"
+      ]
     }
   ],
-  "commit": "9b14cf9536e6a9b34c47765fb8cf34308fe67645"
+  "commit": "89c0229182bb825e5329306c1614676f439f68fa"
 }

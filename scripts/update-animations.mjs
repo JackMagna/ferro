@@ -5,7 +5,7 @@
 // funzionano anche offline) e scrive l'elenco in src/data/animations.json.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 
-const ANIMATIONS_COMMIT = '9b14cf9536e6a9b34c47765fb8cf34308fe67645';
+const ANIMATIONS_COMMIT = '89c0229182bb825e5329306c1614676f439f68fa';
 const commit = process.argv[2] ?? ANIMATIONS_COMMIT;
 const FILES = ['webm', 'mp4', 'poster.webp', 'setup.webp'];
 const url = (file) => `https://raw.githubusercontent.com/JackMagna/ferro-esercizi/${commit}/dist/animations/${file}`;

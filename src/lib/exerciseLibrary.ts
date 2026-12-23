@@ -4,7 +4,7 @@
  * (vedi scripts/update-exercises.mjs); le immagini arrivano da jsDelivr, fissate a un commit.
  */
 import { t } from './i18n';
-export const LIBRARY_COMMIT = 'f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5';
+export const LIBRARY_COMMIT = 'a304abf2afcf2d2e89db658431f2a1ae52b5ebf1';
 const IMAGE_BASES = [
   `https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@${LIBRARY_COMMIT}/exercises/`,
   // ripiego se il CDN non risponde

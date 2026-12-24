@@ -25,6 +25,7 @@ Le icone dell'app (SVG, PNG e un manifest per tema) sono in `public/icons/` e si
 
 ```bash
 node scripts/make-icons.mjs   # serve sharp (npm i -g sharp)
+node scripts/indexnow.mjs     # dopo pagine nuove: avvisa Bing e gli altri motori (IndexNow)
 ```
 
 Un'app già installata tiene l'icona che aveva al momento dell'installazione: è un limite di Android e iOS.

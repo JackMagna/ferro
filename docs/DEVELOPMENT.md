@@ -25,6 +25,7 @@ The app icons (SVG, PNG and one manifest per theme) are in `public/icons/` and a
 
 ```bash
 node scripts/make-icons.mjs   # needs sharp (npm i -g sharp)
+node scripts/indexnow.mjs     # after adding pages: tells Bing and other engines (IndexNow)
 ```
 
 An already installed app keeps the icon it had when it was installed: this is an Android and iOS limitation.

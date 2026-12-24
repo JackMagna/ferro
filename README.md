@@ -40,7 +40,7 @@ The app is available in English, Italian, Spanish, French and German.
 
 ### Exercise library
 - 800+ exercises with photos and a muscle map, from [free-exercise-db](https://github.com/yuhonas/free-exercise-db).
-- 85 animated exercise guides (text in Italian) from the open [ferro-esercizi](https://github.com/JackMagna/ferro-esercizi) library.
+- 111 animated exercise guides (text in Italian) from the open [ferro-esercizi](https://github.com/JackMagna/ferro-esercizi) library.
 
 ### Nutrition and calorie tracking
 - Food diary with calories, macros and water, plus a **barcode scanner** backed by [Open Food Facts](https://world.openfoodfacts.org).

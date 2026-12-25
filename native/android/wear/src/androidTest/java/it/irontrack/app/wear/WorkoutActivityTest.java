@@ -8,6 +8,9 @@ import android.app.Instrumentation;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.PixelCopy;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -24,6 +27,8 @@ import org.junit.runner.RunWith;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import it.irontrack.app.workout.WorkoutModel;
 
@@ -96,9 +101,14 @@ public class WorkoutActivityTest {
         }
     }
 
+    /** Copia la finestra di Ferro e non lo schermo: sull'emulatore appena acceso il sistema può ancora coprirla. */
     private void shot(String name) throws Exception {
-        Thread.sleep(700);
-        Bitmap b = in.getUiAutomation().takeScreenshot();
+        Thread.sleep(300);
+        View root = activity.getWindow().getDecorView();
+        Bitmap b = Bitmap.createBitmap(root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888);
+        CountDownLatch copied = new CountDownLatch(1);
+        PixelCopy.request(activity.getWindow(), b, result -> copied.countDown(), new Handler(Looper.getMainLooper()));
+        assertTrue("schermata " + name, copied.await(5, TimeUnit.SECONDS));
         try (FileOutputStream out = new FileOutputStream(new File(c.getExternalFilesDir(null), name + ".png"))) {
             b.compress(Bitmap.CompressFormat.PNG, 100, out);
         }

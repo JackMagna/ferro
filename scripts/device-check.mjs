@@ -158,6 +158,8 @@ for (const d of DEVICES.filter((x) => (!only || only.includes(x.id)) && (!isWebK
   await page.getByRole('navigation', { name: 'Sezioni' }).first().waitFor();
   const program = await page.evaluate(() => JSON.parse(localStorage.getItem('irontrack:local-data') ?? '{}').program);
   await page.evaluate((data) => { localStorage.setItem('irontrack:local-data', JSON.stringify(data)); localStorage.removeItem('irontrack:workout-draft'); }, demoData(program));
+  // ricaricare a metà di un download fa segnalare a WebKit un errore JS che non è dell'app
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
   await page.reload();
   await page.getByRole('navigation', { name: 'Sezioni' }).first().waitFor();
   mkdirSync(`${OUT}/${d.id}`, { recursive: true });

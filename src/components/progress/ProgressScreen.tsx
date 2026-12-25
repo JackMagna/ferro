@@ -10,6 +10,7 @@ import { downloadText } from '../../lib/download';
 import { LineChart } from './LineChart';
 import { PhotoSection } from './PhotoSection';
 import type { PhotoShareApi } from '../../hooks/usePhotoShare';
+import { AdvancedStats } from './AdvancedStats';
 import { MeasurementForm } from './MeasurementForm';
 import { BodyImport } from './BodyImport';
 import { HistoryImport } from './HistoryImport';
@@ -25,6 +26,7 @@ import { EmptyState } from '../ui/EmptyState';
 import { Segmented } from '../ui/Segmented';
 import type { HealthApi } from '../../hooks/useHealthSync';
 import { sessionInHealthConnect, sessionOnGoogleHealth } from '../../lib/healthTargets';
+import { usePlus } from '../../hooks/usePlus';
 import { t } from '../../lib/i18n';
 
 interface Props {
@@ -54,6 +56,7 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
   const [importOpen, setImportOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const consent = useHealthConsent();
+  const plus = usePlus();
   const [openSession, setOpenSession] = useState<string | null>(null);
 
   // l'andamento (massimale stimato) ha senso solo per gli esercizi a carico, non per corsa, nuoto o tenute
@@ -161,6 +164,8 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
                 <LineChart data={trend} unit="kg" label={t('Andamento {nome}', { nome: selected.name })} />
               </section>)}
             </div>
+
+            {plus && <AdvancedStats program={program} sessions={sessions} exercise={selected ? { name: selected.name, trend } : undefined} />}
 
             <section>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

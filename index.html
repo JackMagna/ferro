@@ -20,6 +20,15 @@
           document.documentElement.setAttribute('data-mode', m);
           document.querySelector('meta[name="theme-color"]').setAttribute('content', bar[t][m === 'dark' ? 0 : 1]);
           var v = t === 'grafite' ? 'grafite-' + m : t;
+          // Ferro Plus: colore e cifre scelti
+          if (localStorage.getItem('irontrack:plus') === 'true') {
+            var s = JSON.parse(localStorage.getItem('irontrack:plus-style') || '{}');
+            if (['oceano', 'viola', 'rosa', 'turchese'].indexOf(s.accent) >= 0) {
+              document.documentElement.setAttribute('data-accent', s.accent);
+              v = 'accento-' + s.accent;
+            }
+            if (['led', 'macchina', 'strette', 'tonde'].indexOf(s.digits) >= 0) document.documentElement.setAttribute('data-digits', s.digits);
+          }
           document.querySelector('link[rel="icon"]').setAttribute('href', 'icons/ferro-' + v + '.svg');
           document.querySelector('link[rel="apple-touch-icon"]').setAttribute('href', 'icons/ferro-' + v + '-180.png');
         } catch (e) {}

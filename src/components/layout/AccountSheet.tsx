@@ -9,6 +9,7 @@ import { Sheet } from '../ui/Sheet';
 import { Button } from '../ui/Button';
 import { HealthPanel } from './HealthPanel';
 import { AppearancePanel } from './AppearancePanel';
+import { PlusPanel } from './PlusPanel';
 import { AppleHealthPanel } from './AppleHealthPanel';
 import type { HealthApi } from '../../hooks/useHealthSync';
 import { useHealthConsent } from '../privacy/HealthConsent';
@@ -100,6 +101,8 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
         </section>
 
         <AppearancePanel />
+
+        <PlusPanel />
 
         <GymCardPanel />
 

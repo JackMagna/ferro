@@ -85,6 +85,18 @@ The rules in `firestore.rules` (which include `users/{uid}/meals`) must be **rep
 Firebase console → *Firestore → Rules* → paste the file → *Publish*. `firebase.json` is there for the
 test emulators and there is no `.firebaserc`, so `firebase deploy` needs a project to be chosen first.
 
+## Ferro Plus (trial features)
+
+Accent colors and digit styles, sound packs, rep metronome, Do Not Disturb profiles (Android app only, Android 10+) and
+advanced stats. They show only for accounts turned on by hand: no account is written in the code or in the builds.
+
+- **Turn on an account**: Firebase console → *Firestore* → collection `plus`, document named after the account's UID (shown in
+  *Authentication*), field `active` of type *boolean* = `true`. With `false`, or without the document, Plus is off.
+- **Rules**: each user can read only their own document and no app can write it (`firestore.rules`, to be republished by hand).
+- **Code**: `src/lib/plus.ts`, `src/services/plus.ts`, `src/hooks/usePlus.ts`; panel in `src/components/layout/PlusPanel.tsx`;
+  Do Not Disturb in `src/services/dnd.ts` and `native/android/**/dnd`.
+- It only gates the interface: the code is public, and anyone who modifies the app can turn it on on their own device.
+
 ## Android app
 
 The same code as the website, packaged with Capacitor (`capacitor.config.json`, `scripts/patch-android.mjs`, native

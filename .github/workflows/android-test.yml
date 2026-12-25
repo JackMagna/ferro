@@ -33,7 +33,7 @@ jobs:
       - name: Dipendenze
         run: |
           bun install --frozen-lockfile
-          npm install -g firebase-tools
+          npm install -g firebase-tools@14 # la 16 vuole Java 25, qui e per Android c’è il 21
 
       - name: APK di prova (it.irontrack.app.test, collegato agli emulatori Firebase)
         run: node scripts/android-e2e-build.mjs

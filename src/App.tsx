@@ -34,6 +34,7 @@ import { Logo } from './components/layout/Logo';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { parseAppleImport } from './lib/appleHealthBridge';
 import { useCoachLink } from './hooks/useCoachLink';
+import { usePlusAccess } from './hooks/usePlus';
 import { newId, todayISO } from './lib/ids';
 import type { FoodEntry } from './types';
 import { hasValidConsent } from './lib/consent';
@@ -61,6 +62,8 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [tab]);
+
+  usePlusAccess(user, authReady);
 
   const notify = (message: string, kind: 'success' | 'error' = 'success') => toast(message, kind);
   const consented = hasValidConsent(data.consent);

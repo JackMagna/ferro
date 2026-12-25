@@ -56,6 +56,16 @@ export async function getDoc(path: string): Promise<Record<string, unknown> | nu
   return decodeFields(body.fields ?? {});
 }
 
+/** Scrive un documento come farebbe il proprietario dalla console Firebase (senza regole). */
+export async function setBooleans(path: string, data: Record<string, boolean>) {
+  const res = await fetch(`${DOCS}/${path}`, {
+    method: 'PATCH',
+    headers: { ...OWNER, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: Object.fromEntries(Object.entries(data).map(([k, booleanValue]) => [k, { booleanValue }])) })
+  });
+  if (!res.ok) throw new Error(`Documento ${path} non scritto: ${res.status}`);
+}
+
 /** Documenti di una raccolta (id → dati). */
 export async function listDocs(path: string): Promise<{ id: string; data: Record<string, unknown> }[]> {
   const res = await fetch(`${DOCS}/${path}?pageSize=300`, { headers: OWNER });

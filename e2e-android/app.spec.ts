@@ -1,5 +1,5 @@
 import { test, expect, type AndroidDevice } from '@playwright/test';
-import { MARIO, LUCIA, authUsers, listDocs, resetEmulators, uidOf } from '../e2e/emulator';
+import { MARIO, LUCIA, authUsers, listDocs, resetEmulators, setBooleans, uidOf } from '../e2e/emulator';
 import { PKG, adb, connectDevice, launchFresh, loginAs, notifications } from './device';
 
 let device: AndroidDevice;
@@ -38,6 +38,28 @@ test.describe('App Android', () => {
     await page.getByRole('button', { name: 'Completa serie 1' }).click();
     await expect.poll(() => notifications().length, { message: 'notifica di Ferro nella barra' }).toBeGreaterThan(0);
     expect(notifications().join('\n')).toMatch(/Chest press/i);
+  });
+
+  test('Ferro Plus: il Non disturbare si accende alla prima serie e si spegne con Concludi', async () => {
+    const zen = () => adb('shell', 'settings', 'get', 'global', 'zen_mode').trim();
+    const page = await launchFresh(device);
+    adb('shell', 'cmd', 'notification', 'allow_dnd', PKG);
+    await loginAs(page, MARIO);
+    await setBooleans(`plus/${await uidOf(MARIO)}`, { active: true });
+    await page.getByRole('button', { name: 'Account e impostazioni' }).click();
+    const plus = page.getByRole('region', { name: 'Ferro Plus' });
+    await plus.getByRole('checkbox', { name: 'Non disturbare durante l’allenamento' }).check();
+    await expect(plus.getByText('Permesso concesso')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Chiudi' }).first().click();
+    expect(zen()).toBe('0');
+
+    await page.getByRole('button', { name: 'Completa serie 1' }).click();
+    await expect.poll(zen, { message: 'Non disturbare acceso' }).toBe('1');
+    expect(adb('shell', 'dumpsys', 'notification', '--zen')).toContain('Ferro · ');
+
+    await page.getByRole('button', { name: 'Concludi' }).click();
+    await page.getByRole('button', { name: 'Salva allenamento' }).click();
+    await expect.poll(zen, { message: 'Non disturbare spento' }).toBe('0');
   });
 
   test('i widget sono registrati nel sistema', async () => {

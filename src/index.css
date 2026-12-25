@@ -149,6 +149,64 @@ html[data-theme="brace"][data-mode="light"] {
   --color-body: #cfccc4;
 }
 
+/* ---------- Ferro Plus: colore d'accento e cifre a scelta, sopra ogni tema (src/lib/theme.ts) ---------- */
+html[data-accent="oceano"][data-mode="dark"] {
+  --color-plate: #5ab0ff;
+  --color-plate-ink: #04203a;
+  --color-plate-text: #5ab0ff;
+}
+html[data-accent="oceano"][data-mode="light"] {
+  --color-plate: #5ab0ff;
+  --color-plate-ink: #04203a;
+  --color-plate-text: #0a5592;
+}
+html[data-accent="viola"][data-mode="dark"] {
+  --color-plate: #b795ff;
+  --color-plate-ink: #1d0b45;
+  --color-plate-text: #b795ff;
+}
+html[data-accent="viola"][data-mode="light"] {
+  --color-plate: #b795ff;
+  --color-plate-ink: #1d0b45;
+  --color-plate-text: #5b2fb8;
+}
+html[data-accent="rosa"][data-mode="dark"] {
+  --color-plate: #ff85b1;
+  --color-plate-ink: #3d0619;
+  --color-plate-text: #ff85b1;
+}
+html[data-accent="rosa"][data-mode="light"] {
+  --color-plate: #ff85b1;
+  --color-plate-ink: #3d0619;
+  --color-plate-text: #a31650;
+}
+html[data-accent="turchese"][data-mode="dark"] {
+  --color-plate: #2fd1c5;
+  --color-plate-ink: #04302d;
+  --color-plate-text: #2fd1c5;
+}
+html[data-accent="turchese"][data-mode="light"] {
+  --color-plate: #2fd1c5;
+  --color-plate-ink: #04302d;
+  --color-plate-text: #0b5f59;
+}
+html[data-digits="led"] {
+  --font-num: "Doto", "Space Mono", ui-monospace, monospace;
+  --font-live: var(--font-num);
+}
+html[data-digits="macchina"] {
+  --font-num: "Space Mono", ui-monospace, monospace;
+  --font-live: var(--font-num);
+}
+html[data-digits="strette"] {
+  --font-num: "Barlow Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-live: var(--font-num);
+}
+html[data-digits="tonde"] {
+  --font-num: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-live: var(--font-num);
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -239,6 +297,12 @@ html[data-theme="brace"] [class*="shadow-xl"],
 html[data-theme="brace"] [class*="shadow-2xl"] {
   box-shadow: 0 2px 4px color-mix(in srgb, var(--color-plate) 12%, transparent), 0 18px 40px -16px color-mix(in srgb, var(--color-plate) 35%, transparent);
 }
+
+/* Cifre di Ferro Plus: ogni carattere ha il suo peso (Doto esiste solo a 800) */
+html[data-digits] .num,
+html[data-digits] .num-live { font-weight: 700; letter-spacing: 0; }
+html[data-digits="led"] .num,
+html[data-digits="led"] .num-live { font-weight: 800; letter-spacing: 0.02em; }
 
 :root {
   /* icone (src/components/ui/icons.tsx): tratto e estremità per tema */

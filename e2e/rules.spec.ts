@@ -41,6 +41,21 @@ test.describe('Regole Firestore', () => {
     await assertSucceeds(deleteDoc(doc(mario, 'users/mario')));
   });
 
+  test('Ferro Plus: ognuno legge solo il suo, nessuno lo scrive', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'plus/mario'), { active: true }));
+    const mario = env.authenticatedContext('mario').firestore();
+    const lucia = env.authenticatedContext('lucia').firestore();
+    const anon = env.unauthenticatedContext().firestore();
+    await assertSucceeds(getDoc(doc(mario, 'plus/mario')));
+    await assertSucceeds(getDoc(doc(lucia, 'plus/lucia'))); // non esiste, ma può chiederlo
+    await assertFails(getDoc(doc(lucia, 'plus/mario')));
+    await assertFails(getDoc(doc(anon, 'plus/mario')));
+    await assertFails(getDocs(collection(mario, 'plus')));
+    await assertFails(setDoc(doc(lucia, 'plus/lucia'), { active: true }));
+    await assertFails(setDoc(doc(mario, 'plus/mario'), { active: true }));
+    await assertFails(deleteDoc(doc(mario, 'plus/mario')));
+  });
+
   test('raccolte non previste: tutto vietato', async () => {
     const mario = env.authenticatedContext('mario').firestore();
     await assertFails(setDoc(doc(mario, 'altro/x'), { a: 1 }));

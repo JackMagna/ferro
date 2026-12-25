@@ -1,15 +1,19 @@
 /** Segnali sonori brevi con Web Audio (nessun file da scaricare) e vibrazione, entrambi disattivabili. */
 import { readJSON, writeJSON } from './storage';
+import { isPlus } from './plus';
+import { notesOf, type Note, type SoundPack } from './soundPacks';
 
 export interface FeedbackPrefs {
   sound: boolean;
   vibration: boolean;
   /** iPhone e browser: segnale di fine recupero anche a schermo bloccato (lib/lockAlarm.ts) */
   lockAlarm: boolean;
+  /** raccolta di suoni (Ferro Plus): senza Plus vale sempre quella classica */
+  pack: SoundPack;
 }
 const FEEDBACK_KEY = 'irontrack:feedback';
 const feedbackListeners = new Set<() => void>();
-let prefs: FeedbackPrefs = { sound: true, vibration: true, lockAlarm: false, ...readJSON<Partial<FeedbackPrefs>>(FEEDBACK_KEY, {}) };
+let prefs: FeedbackPrefs = { sound: true, vibration: true, lockAlarm: false, pack: 'classico', ...readJSON<Partial<FeedbackPrefs>>(FEEDBACK_KEY, {}) };
 export const getFeedback = () => prefs;
 export const subscribeFeedback = (cb: () => void) => {
   feedbackListeners.add(cb);
@@ -34,20 +38,37 @@ function context(): AudioContext | null {
   return ctx;
 }
 
-function tone(freq: number, start: number, duration: number, volume = 0.2, type: OscillatorType = 'sine') {
-  if (!prefs.sound) return;
+/** Suona una nota fra `n.at` secondi. Non guarda le preferenze: chi la chiama decide se si può suonare. */
+function play(n: Note) {
   const c = context();
   if (!c) return;
   const osc = c.createOscillator();
   const gain = c.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, c.currentTime + start);
-  gain.gain.setValueAtTime(volume, c.currentTime + start);
-  gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + start + duration);
+  const start = c.currentTime + n.at;
+  osc.type = n.type ?? 'sine';
+  osc.frequency.setValueAtTime(n.freq, start);
+  gain.gain.setValueAtTime(n.volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + n.duration);
   osc.connect(gain).connect(c.destination);
-  osc.start(c.currentTime + start);
-  osc.stop(c.currentTime + start + duration);
+  osc.start(start);
+  osc.stop(start + n.duration);
 }
+
+/** Raccolta in uso: quella scelta con Plus, altrimenti la classica. */
+export const currentPack = (): SoundPack => (isPlus() ? prefs.pack : 'classico');
+const cue = (name: 'tick' | 'setDone' | 'restOver') => {
+  if (prefs.sound) notesOf(currentPack(), name).forEach(play);
+};
+
+/** Battito del metronomo fra `delay` secondi: acuto all'inizio della ripetizione, poi via via più basso. */
+export const metronomeBeat = (kind: 'inizio' | 'fase' | 'conta', delay = 0) =>
+  play({ freq: kind === 'inizio' ? 1320 : kind === 'fase' ? 990 : 660, at: delay, duration: kind === 'conta' ? 0.05 : 0.09, volume: kind === 'conta' ? 0.12 : 0.25, type: 'triangle' });
+
+/** Fa sentire una raccolta, per sceglierla. */
+export const previewPack = (pack: SoundPack) => {
+  notesOf(pack, 'setDone').forEach(play);
+  notesOf(pack, 'restOver').forEach((n) => play({ ...n, at: n.at + 0.5 }));
+};
 
 /** Da chiamare dopo un tocco: sblocca l'audio su iOS */
 export function unlockAudio() {
@@ -55,13 +76,9 @@ export function unlockAudio() {
 }
 
 export const sound = {
-  tick: () => tone(880, 0, 0.1, 0.12),
-  setDone: () => tone(660, 0, 0.15, 0.18),
-  restOver: () => {
-    tone(1046, 0, 0.2, 0.3, 'triangle');
-    tone(1318, 0.18, 0.3, 0.3, 'triangle');
-    tone(1568, 0.36, 0.45, 0.3, 'triangle');
-  }
+  tick: () => cue('tick'),
+  setDone: () => cue('setDone'),
+  restOver: () => cue('restOver')
 };
 
 export function vibrate(pattern: number | number[]) {

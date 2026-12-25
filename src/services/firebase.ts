@@ -36,6 +36,7 @@ import {
 import { Capacitor } from '@capacitor/core';
 import { readJSON, removeKey, writeJSON } from '../lib/storage';
 import { lang, t } from '../lib/i18n';
+import { USAGE_KEYS } from '../lib/usage';
 // prima di getAuth: guarda se c'è un accesso salvato, per la diagnostica e per non mostrare l'accesso troppo presto
 import '../lib/authProbe';
 
@@ -399,11 +400,11 @@ export async function linkGoogle(): Promise<void> {
   await user.reload();
 }
 
-/** Cancella tutto ciò che Ferro tiene su questo dispositivo (chiavi irontrack:*). */
+/** Cancella tutto ciò che Ferro tiene su questo dispositivo (chiavi irontrack:*), tranne lo stato del conteggio anonimo: senza, lo stesso dispositivo verrebbe ricontato come nuovo. */
 export function clearLocalData() {
   try {
     Object.keys(localStorage)
-      .filter((k) => k.startsWith('irontrack:'))
+      .filter((k) => k.startsWith('irontrack:') && !USAGE_KEYS.includes(k))
       .forEach((k) => localStorage.removeItem(k));
   } catch {
     /* archivio locale non disponibile */

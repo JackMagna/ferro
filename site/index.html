@@ -30,6 +30,7 @@
     try { l = localStorage.getItem('ferro:site-lang'); } catch (e) { return; }
     l = (l || navigator.language || 'it').slice(0, 2).toLowerCase();
     if (l === 'it') return;
+    window.ferroAltrove = true; // la visita la conta la pagina di arrivo (conta.js)
     location.replace('/' + (['en', 'es', 'fr', 'de'].indexOf(l) >= 0 ? l : 'en') + '/' + location.hash);
   })();
 </script>
@@ -416,6 +417,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--f
 footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; }
 footer a { color: var(--muted); }
 </style>
+<script src="/conta.js" defer></script>
 </head>
 <body>
 
@@ -842,7 +844,7 @@ footer a { color: var(--muted); }
 
 <script>
   // Chi apre l'app installata dal vecchio indirizzo arriva qui: lo portiamo direttamente all'app.
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) location.replace('/app/');
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) { window.ferroAltrove = true; location.replace('/app/'); }
   // La lingua scelta a mano vale per le visite successive.
   document.querySelectorAll('[data-lang]').forEach(function (a) {
     a.addEventListener('click', function () { try { localStorage.setItem('ferro:site-lang', a.getAttribute('data-lang')); } catch (e) {} });

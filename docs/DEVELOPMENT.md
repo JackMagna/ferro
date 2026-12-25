@@ -17,6 +17,13 @@ node scripts/check-contrast.mjs   # color contrast of all themes (WCAG 4.5:1)
 
 Deployment to Vercel is automatic on every push to `main`. The app lives in `/app/` (Vite `base`); the `site/` folder (landing page and its translations in `site/en`, `site/es`, `site/fr`, `site/de`, privacy policy, `sw.js` that disables the old root service worker) is copied to the root of `dist/`. The Android app is built with `APP_BASE=/`.
 
+## Anonymous statistics
+
+Daily counters only, with no cookies or identifiers. `site/conta.js` (site visits and download clicks) and `src/lib/usage.ts` + `src/services/usage.ts` (app opens)
+post to `api/conta`, which adds them up in Upstash Redis. The numbers are shown at `/statistiche/`, with the owner's login.
+Variables on Vercel: `KV_REST_API_URL`, `KV_REST_API_TOKEN` (Upstash database in Frankfurt) and `STATS_OWNER_UID`
+(the owner's Firebase uid). If what gets counted changes, update `site/privacypolicy.html`.
+
 ## Themes, logo and icons
 
 Colors, corner radii and fonts of each theme are CSS variables in `src/index.css` (`html[data-theme][data-mode]`);

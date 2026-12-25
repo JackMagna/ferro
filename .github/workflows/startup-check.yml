@@ -30,6 +30,7 @@ jobs:
           VITE_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           VITE_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
           VITE_APP_VERSION: v9.9.9
+          VITE_NO_USAGE: '1' # le prove non finiscono nelle statistiche
           APP_BASE: /
       - name: APK firmato
         run: |
@@ -91,6 +92,7 @@ jobs:
           VITE_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           VITE_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
           VITE_APP_VERSION: v2.7.9
+          VITE_NO_USAGE: '1' # le prove non finiscono nelle statistiche
           APP_BASE: /
       - name: APK firmato (versionCode basso, così la release si installa sopra)
         run: |

@@ -29,6 +29,7 @@ article ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: grid;
 article p { margin: 0 0 8px; color: var(--muted); }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--plate); color: #2a2104; font-weight: 600; text-decoration: none; margin-top: 14px; }
 </style>
+<script src="/conta.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -58,7 +59,7 @@ article p { margin: 0 0 8px; color: var(--muted); }
         var date = new Date(r.published_at).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
         var apk = (r.assets || []).filter(function (a) { return /\.apk$/.test(a.name); })[0];
         return '<article><h2>' + esc(r.name || r.tag_name) + '</h2><p class="date">' + date + '</p>' + (body(r.body) || '<p>Miglioramenti e correzioni.</p>') +
-          (i === 0 && apk ? '<a class="btn" href="' + esc(apk.browser_download_url) + '">Scarica l\'app Android</a>' : '') + '</article>';
+          (i === 0 && apk ? '<a class="btn" data-apk href="' + esc(apk.browser_download_url) + '">Scarica l\'app Android</a>' : '') + '</article>';
       }).join('');
       document.getElementById('list').innerHTML = html || '<p class="lead">Nessuna versione pubblicata.</p>';
     })

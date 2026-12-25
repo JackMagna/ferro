@@ -19,4 +19,6 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_DATABASE_ID?: string;
   /** Versione dell'app Android (tag vX.Y.Z della Release), passata dal workflow: serve all'avviso di aggiornamento */
   readonly VITE_APP_VERSION?: string;
+  /** '1' nelle prove su GitHub: non si contano le aperture */
+  readonly VITE_NO_USAGE?: string;
 }

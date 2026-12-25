@@ -86,8 +86,8 @@ export default defineConfig({
         skipWaiting: true,
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
-        // la pagina delle statistiche serve solo al proprietario: fuori dalla cache di chi usa l'app
-        globIgnores: ['**/node_modules/**/*', 'statistiche.html', 'assets/statistiche-*'],
+        // la pagina delle statistiche serve solo al proprietario, le icone colorate solo a chi ha Plus: fuori dalla cache di chi usa l'app
+        globIgnores: ['**/node_modules/**/*', 'statistiche.html', 'assets/statistiche-*', 'icons/*accento-*'],
         navigateFallback: `${base}index.html`,
         navigateFallbackDenylist: [/\/statistiche/],
         runtimeCaching: [

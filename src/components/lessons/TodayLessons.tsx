@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import type { WorkoutSession } from '../../types';
 import { Button } from '../ui/Button';
 import { Calendar, Check } from '../ui/icons';
@@ -7,6 +7,9 @@ import { lessonDone, lessonSession, lessonsOn, upcoming } from '../../lib/lesson
 import { todayISO } from '../../lib/ids';
 import { LessonsSheet } from './LessonsSheet';
 import { locale, t } from '../../lib/i18n';
+import { usePlus } from '../../hooks/usePlus';
+import { getDnd, subscribeDnd } from '../../lib/dnd';
+import { dndAvailable, lessonDndUntil, setLessonDnd, subscribeLessonDnd } from '../../services/dnd';
 
 interface Props {
   sessions: WorkoutSession[];
@@ -19,6 +22,9 @@ const hhmm = (d: Date) => d.toLocaleTimeString(locale, { hour: '2-digit', minute
 export function TodayLessons({ sessions, onLog }: Props) {
   const lessons = useLessons();
   const [open, setOpen] = useState(false);
+  const plus = usePlus();
+  const dnd = useSyncExternalStore(subscribeDnd, getDnd);
+  const quietUntil = useSyncExternalStore(subscribeLessonDnd, lessonDndUntil);
   if (!lessons.length) return null;
 
   const today = lessonsOn(lessons, todayISO());
@@ -31,17 +37,25 @@ export function TodayLessons({ sessions, onLog }: Props) {
         <ul className="space-y-2">
           {today.map((o) => {
             const done = lessonDone(o, sessions);
+            // Non disturbare a mano, da mezz'ora prima: Ferro non sa quando la lezione comincia davvero
+            const canQuiet = plus && dnd.enabled && dndAvailable() && !done && now < o.end && o.start.getTime() - now.getTime() < 30 * 60_000;
+            const quiet = quietUntil === o.end.getTime();
             return (
               <li key={o.lesson.id} className="flex items-center gap-3">
                 <Calendar className="h-5 w-5 shrink-0 text-plate" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{o.lesson.title}</p>
                   <p className="truncate text-sm text-muted">{t('Oggi {start}–{end}', { start: hhmm(o.start), end: hhmm(o.end) })}{o.lesson.place ? ` · ${o.lesson.place}` : ''}</p>
+                  {canQuiet && (
+                    <button type="button" aria-pressed={quiet} onClick={() => setLessonDnd(quiet ? 0 : o.end.getTime())} className="min-h-11 text-left text-sm font-semibold text-plate">
+                      {quiet ? t('Non disturbare acceso: spegni') : t('Non disturbare fino alle {ora}', { ora: hhmm(o.end) })}
+                    </button>
+                  )}
                 </div>
                 {done ? (
                   <span className="inline-flex items-center gap-1 text-sm font-semibold text-go"><Check className="h-4 w-4" />{t('Fatta')}</span>
                 ) : (
-                  <Button size="sm" variant={o.start <= now ? 'success' : 'secondary'} onClick={() => onLog(lessonSession(o, sessions))}>{t('Fatta')}</Button>
+                  <Button size="sm" variant={o.start <= now ? 'success' : 'secondary'} onClick={() => { if (quiet) setLessonDnd(0); onLog(lessonSession(o, sessions)); }}>{t('Fatta')}</Button>
                 )}
               </li>
             );

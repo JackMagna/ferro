@@ -12,7 +12,12 @@ export const VARIANTS = {
   classico: { tile: '#f0c33c', mark: '#2a2104', bg: '#1a1c1f' },
   brace: { tile: '#ff5a1f', mark: '#0e0e10', bg: '#0e0e10' },
   'grafite-dark': { tile: '#ffffff', mark: '#000000', bg: '#000000' },
-  'grafite-light': { tile: '#000000', mark: '#ffffff', bg: '#ffffff' }
+  'grafite-light': { tile: '#000000', mark: '#ffffff', bg: '#ffffff' },
+  // colori di Ferro Plus (src/index.css, data-accent)
+  'accento-oceano': { tile: '#5ab0ff', mark: '#04203a', bg: '#1a1c1f' },
+  'accento-viola': { tile: '#b795ff', mark: '#1d0b45', bg: '#1a1c1f' },
+  'accento-rosa': { tile: '#ff85b1', mark: '#3d0619', bg: '#1a1c1f' },
+  'accento-turchese': { tile: '#2fd1c5', mark: '#04302d', bg: '#1a1c1f' }
 };
 
 // Bilanciere: la sbarra che sporge oltre i due dischi (così non si legge come una «H»), centrati in 512×512 e dentro la zona sicura delle icone "maskable" (80%).

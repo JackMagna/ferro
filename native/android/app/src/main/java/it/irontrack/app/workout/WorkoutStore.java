@@ -6,6 +6,8 @@ import android.content.SharedPreferences;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import it.irontrack.app.dnd.WorkoutDnd;
+
 /**
  * L'allenamento in corso sul telefono. A decidere è la pagina web (setFromWeb); i comandi dalla notifica e
  * dall'orologio (enqueue) si applicano subito al modello salvato e restano in coda finché la pagina non li conferma
@@ -54,6 +56,8 @@ final class WorkoutStore {
             save(c, state, queue);
             WorkoutNotice.render(c, state);
             WatchLink.send(c, state);
+            // «Termina» dall'orologio con la pagina chiusa: a spegnere il Non disturbare non c'è nessun altro
+            if (state.optLong("finishAt") > 0) WorkoutDnd.stop(c);
         }
         notifyPage();
     }

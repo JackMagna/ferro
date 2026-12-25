@@ -130,6 +130,30 @@ if (!m.includes('.workout.RestAlarmReceiver"')) {
   m = m.replace(/<\/application>/, `    <receiver android:name=".workout.RestAlarmReceiver" android:exported="false" />
     </application>`);
 }
+// Non disturbare durante l'allenamento (native/android/.../dnd/): accesso che l'utente concede dalle impostazioni,
+// spegnimento anche al riavvio, e MainActivity come schermata delle modalità di Ferro (Android la richiede per crearle).
+for (const p of ['ACCESS_NOTIFICATION_POLICY', 'RECEIVE_BOOT_COMPLETED']) {
+  if (!m.includes(`android.permission.${p}"`)) m = m.replace(/<application/, `<uses-permission android:name="android.permission.${p}" />\n\n    <application`);
+}
+if (!m.includes('.dnd.DndOffReceiver"')) {
+  m = m.replace(/<\/application>/, `    <receiver android:name=".dnd.DndOffReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>`);
+}
+if (!m.includes('android.app.action.AUTOMATIC_ZEN_RULE')) {
+  m = m.replace(
+    /(android:name="\.MainActivity"[\s\S]*?<\/intent-filter>)/,
+    `$1
+
+            <intent-filter>
+                <action android:name="android.app.action.AUTOMATIC_ZEN_RULE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>`
+  );
+}
 // Aggiornamento dell'APK del sito dall'app (native/android/.../update/): installazione dell'APK scaricato.
 // Il controllo giornaliero è un JobService (update/UpdateCheckJob.java) e usa il permesso delle notifiche già chiesto per l'allenamento.
 if (!m.includes('android.permission.REQUEST_INSTALL_PACKAGES"')) {

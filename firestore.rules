@@ -70,6 +70,12 @@ service cloud.firestore {
       allow delete: if isOwner(userId);
     }
 
+    // Ferro Plus: chi ce l'ha. Ognuno legge solo il suo documento; si crea e si modifica soltanto dalla console Firebase.
+    match /plus/{userId} {
+      allow get: if isOwner(userId);
+      allow list, write: if false;
+    }
+
     // Segnalazioni anonime degli errori (src/services/errorReports.ts): senza uid né dati personali.
     // Solo chi ha un account può scriverle (protegge la quota gratuita); nessuno le legge dall'app, si leggono dalla console.
     // Un documento per errore, versione, piattaforma e mese: lo si crea con count 1 o si aumenta count di 1.

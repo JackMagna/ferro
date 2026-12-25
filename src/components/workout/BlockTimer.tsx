@@ -3,6 +3,7 @@ import type { BlockResult, ProgramBlock } from '../../types';
 import { formatClock, plannedSec, timerPlan, timerState, type TimerPhase } from '../../lib/blockTimer';
 import { sound, unlockAudio, vibrate } from '../../lib/sound';
 import { Button } from '../ui/Button';
+import { useWakeLock } from '../../hooks/useWakeLock';
 import { t } from '../../lib/i18n';
 
 interface Props {
@@ -13,30 +14,6 @@ interface Props {
 }
 
 const LABEL: Record<TimerPhase, string> = { pronti: t('Pronti'), lavoro: t('Via'), recupero: t('Recupero'), fine: t('Fatto') };
-
-/** Schermo acceso mentre il timer gira (dove il browser lo permette). */
-function useWakeLock(active: boolean) {
-  useEffect(() => {
-    if (!active) return;
-    let lock: WakeLockSentinel | null = null;
-    let on = true;
-    const request = async () => {
-      try {
-        if (on && document.visibilityState === 'visible' && 'wakeLock' in navigator) lock = await navigator.wakeLock.request('screen');
-      } catch {
-        /* non concesso: il timer funziona lo stesso */
-      }
-    };
-    void request();
-    const onVisible = () => { if (document.visibilityState === 'visible') void request(); };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      on = false;
-      document.removeEventListener('visibilitychange', onVisible);
-      void lock?.release().catch(() => undefined);
-    };
-  }, [active]);
-}
 
 /**
  * Timer del blocco: 10 secondi di «pronti», poi lavoro e recuperi con i bip.

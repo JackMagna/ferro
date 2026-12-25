@@ -139,6 +139,7 @@ public class SessionService extends Service implements SensorEventListener {
     private void refresh() {
         JSONObject m = WatchStore.state(this);
         if (!WatchStore.active(m)) {
+            running = false;
             stopSelf();
             return;
         }
@@ -181,6 +182,8 @@ public class SessionService extends Service implements SensorEventListener {
             .setContentText(left > 0 ? WorkoutModel.restText(m) : WorkoutModel.text(m))
             .setContentIntent(touch)
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
+            // senza, Android aspetta fino a 10 secondi prima di mostrarla
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(true)
             .setSilent(true);
         // sul quadrante: il conto alla rovescia del recupero, poi la serie da fare

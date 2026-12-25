@@ -8,6 +8,7 @@ export interface WatchBeat { run: string; bpm: number; sum: number; count: numbe
 interface Remote { commands: WorkoutCommand[]; hr?: WatchBeat }
 interface FerroWorkoutPlugin {
   pending(): Promise<Remote>;
+  watchStatus(): Promise<{ installed: boolean }>;
   addListener(event: 'remote', cb: () => void): Promise<PluginListenerHandle>;
   show(state: WorkoutModel): Promise<void>;
   clear(): Promise<void>;
@@ -57,6 +58,11 @@ export async function showWorkoutNotice(state: WorkoutModel): Promise<void> {
 export async function pendingRemote(): Promise<Remote> {
   if (!workoutNoticeAvailable()) return { commands: [] };
   return plugin.pending().catch(() => ({ commands: [] }));
+}
+
+/** Un orologio associato ha l'app di Ferro? (vedi services/watch.ts) */
+export async function watchStatus(): Promise<{ installed: boolean }> {
+  return workoutNoticeAvailable() ? plugin.watchStatus() : { installed: false };
 }
 
 /** Avvisa quando arriva un comando o un battito; restituisce la funzione per smettere. */

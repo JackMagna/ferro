@@ -8,6 +8,8 @@ import { sessionToTCX, tcxFilename } from '../../lib/tcx';
 import { formatDistance, formatDuration, isLoadPlan, planFor } from '../../lib/activity';
 import { downloadText } from '../../lib/download';
 import { LineChart } from './LineChart';
+import { PhotoSection } from './PhotoSection';
+import type { PhotoShareApi } from '../../hooks/usePhotoShare';
 import { MeasurementForm } from './MeasurementForm';
 import { BodyImport } from './BodyImport';
 import { HistoryImport } from './HistoryImport';
@@ -43,9 +45,10 @@ interface Props {
   measuresState: MeasuresState;
   onSyncMeasures: (interactive: boolean) => void;
   onResolveMeasure: (c: MeasureConflict, choice: 'sheet' | 'app') => void;
+  photoShare: PhotoShareApi;
 }
 
-export function ProgressScreen({ program, sessions, measurements, onAddMeasurement, onDeleteMeasurement, onDeleteSession, onImportSessions, onDeleteSessions, onStartWorkout, health, loggedIn, sheetConnected, pendingMeasures, measuresState, onSyncMeasures, onResolveMeasure }: Props) {
+export function ProgressScreen({ program, sessions, measurements, onAddMeasurement, onDeleteMeasurement, onDeleteSession, onImportSessions, onDeleteSessions, onStartWorkout, health, loggedIn, sheetConnected, pendingMeasures, measuresState, onSyncMeasures, onResolveMeasure, photoShare }: Props) {
   const [view, setView] = useState<'training' | 'body'>('training');
   const [formOpen, setFormOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -280,6 +283,8 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
               </section>
             </div>
           )}
+
+          <PhotoSection api={photoShare} ready={loggedIn && sheetConnected} currentWeek={currentWeek} totalWeeks={program.totalWeeks} />
         </div>
       )}
 

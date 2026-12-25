@@ -15,6 +15,8 @@ import { useHealthConsent } from '../privacy/HealthConsent';
 import { consentDate } from '../../lib/consent';
 import { LICENSES_URL, NEWS_URL, PRIVACY_URL } from '../../lib/links';
 import { t } from '../../lib/i18n';
+import { PhotoSharePanel } from './PhotoSharePanel';
+import type { PhotoShareApi } from '../../hooks/usePhotoShare';
 import { GymCardPanel } from './GymCardPanel';
 import { ErrorReportsPanel } from './ErrorReportsPanel';
 import { UsagePanel } from './UsagePanel';
@@ -38,13 +40,14 @@ interface Props {
   /** backup automatico senza account */
   backup: AutoBackupApi;
   health: HealthApi;
+  photoShare: PhotoShareApi;
   /** elimina misure, pasti e dieta; con true non chiede conferma (già chiesta) */
   onDeleteHealthData: (confirmed?: boolean) => void;
   /** riapre la guida al primo accesso */
   onTour: () => void;
 }
 
-export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, onLogout, onDeleteAccount, onImport, backup, health, onDeleteHealthData, onTour }: Props) {
+export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, onLogout, onDeleteAccount, onImport, backup, health, photoShare, onDeleteHealthData, onTour }: Props) {
   const consent = useHealthConsent();
   const revoke = () => {
     if (!window.confirm(t('Revocare il consenso ai dati sulla salute? Ferro scollega Google Health e Health Connect e non salva più misure, pasti e dieta.'))) return;
@@ -57,8 +60,8 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
   const [withEmail, setWithEmail] = useState(false);
 
   const exportBackup = () => {
-    // il consenso non va nel backup: si dà nell'app, non si importa da un file
-    const { ready: _ready, consent: _consent, ...rest } = data;
+    // consenso e foto per il coach non vanno nel backup: si danno nell'app, non si importano da un file
+    const { ready: _ready, consent: _consent, photos: _photos, ...rest } = data;
     void downloadText(`irontrack-backup-${todayISO()}.json`, JSON.stringify({ app: 'irontrack', version: 2, ...rest }, null, 2), 'application/json');
   };
 
@@ -111,6 +114,8 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
             <Button variant="danger" onClick={revoke}>{t('Revoca il consenso')}</Button>
           </section>
         )}
+
+        <PhotoSharePanel api={photoShare} />
 
         <BackupPanel backup={backup} onExport={exportBackup} onImport={onImport} />
 

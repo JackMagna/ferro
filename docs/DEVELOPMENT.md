@@ -69,6 +69,10 @@ and `src/lib/healthNutrition.ts`.
 The sheet must be shared with your account as **Editor**. In the app: *Program → Connect the coach's program*.
 The app recognizes `GIORNO 1` rows, `1 SETT.`…`6 SETT.` columns, section headers (`PROGRESSIONE SERIE X REP RIP. 2'`) and the exercises.
 
+Progress photos (*Progress → Measurements → Photos for your coach*): images go to the athlete's Google Drive (`src/services/googleDrive.ts`, the `drive.file`
+scope is enough), in a folder shared read-only with the coach; Ferro adds a «Foto app» tab with the links to the sheet.
+`users/{uid}.photos` only holds dates, notes and file ids. The **Google Drive API must be enabled** in the Google Cloud project.
+
 ## Firebase
 
 The configuration is in `src/services/firebase.ts`; the API key comes from the `VITE_FIREBASE_API_KEY` variable

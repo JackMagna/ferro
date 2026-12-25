@@ -46,6 +46,7 @@ const fr: Record<string, string> = {
   'La mia tessera': 'Ma carte de salle',
   'La tua scheda in palestra: serie, carichi, recuperi e progressi. Funziona anche senza rete.': 'Votre programme à la salle : séries, charges, récupérations et progrès. Fonctionne aussi hors ligne.',
   'Licenze e crediti': 'Licences et crédits',
+  'Ferro è sviluppata da {nome}, programmatore.': 'Ferro est développée par {nome}, programmeur.',
   'Licenze': 'Licences',
   'Lingua': 'Langue',
   'Modalità': 'Mode',

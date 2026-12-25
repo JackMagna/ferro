@@ -6,6 +6,7 @@ import { authErrorMessage, deleteAccount, logout, signInWithGoogle, watchAuth } 
 import { useAppData } from './hooks/useAppData';
 import { useSheetsSync } from './hooks/useSheetsSync';
 import { useHealthSync } from './hooks/useHealthSync';
+import { usePhotoShare } from './hooks/usePhotoShare';
 import { useCoachSheetWatch } from './hooks/useCoachSheetWatch';
 import { useWidgetSync } from './hooks/useWidgetSync';
 import { useCommunityLinks } from './hooks/useCommunityLinks';
@@ -73,6 +74,7 @@ export default function App() {
   const notify = (message: string, kind: 'success' | 'error' = 'success') => toast(message, kind);
   const consented = hasValidConsent(data.consent);
   const sync = useSheetsSync({ user, spreadsheetId: data.spreadsheetId, program: data.program, sessions: data.sessions, measurements: data.measurements, actions, notify, healthConsent: consented });
+  const photoShare = usePhotoShare({ user, spreadsheetId: data.spreadsheetId, photos: data.photos, measurements: data.measurements, healthConsent: consented, onSave: actions.savePhotos, notify });
   const coachWatch = useCoachSheetWatch({ user, spreadsheetId: data.spreadsheetId, program: data.program, onSaveProgram: actions.saveProgram });
   const health = useHealthSync({ sessions: data.sessions, measurements: data.measurements, meals: data.meals, actions, hasSheet: !!data.spreadsheetId, notify, consented });
   useWidgetSync({ ready: data.ready, program: data.program, sessions: data.sessions, meals: data.meals, dietPlan: data.dietPlan, consented, onLaunchTab: setTab });
@@ -169,6 +171,10 @@ export default function App() {
   const removeAccount = async (password?: string) => {
     if (!window.confirm(t("Eliminare l'account e tutti i dati?") + '\n\n' + t('Scheda, allenamenti, misure, pasti e dieta vengono cancellati per sempre, dal cloud e da questo dispositivo. Non si può annullare.'))) return;
     if (!window.confirm(t('Ultima conferma: eliminare definitivamente il tuo account Ferro?'))) return;
+    // le foto stanno nel Drive dell'atleta: senza account Ferro non saprebbe più ritrovarle
+    if (data.photos.folderId && window.confirm(t('Eliminare dal tuo Google Drive anche le foto mandate al coach?\n\nOK: sì, eliminale · Annulla: no, restano nel tuo Drive e il coach può ancora aprirle'))) {
+      if (!(await photoShare.removeAll())) return;
+    }
     try {
       await deleteAccount(password);
       // ricarica per svuotare lo stato in memoria
@@ -364,6 +370,7 @@ export default function App() {
           measuresState={sync.measures}
           onSyncMeasures={sync.syncMeasures}
           onResolveMeasure={sync.resolveConflict}
+          photoShare={photoShare}
         />
         </ErrorBoundary>
       )}
@@ -380,6 +387,7 @@ export default function App() {
         onImport={importBackup}
         backup={backup}
         health={health}
+        photoShare={photoShare}
         onDeleteHealthData={deleteHealthData}
         onTour={() => { setAccountOpen(false); setTab('workout'); setTimeout(tour.start, 300); }}
       />

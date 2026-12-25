@@ -69,6 +69,10 @@ e `src/lib/healthNutrition.ts`.
 Il foglio deve essere condiviso con il tuo account come **Editor**. Nell'app: *Scheda → Collega la scheda del coach*.
 L'app riconosce righe `GIORNO 1`, colonne `1 SETT.`…`6 SETT.`, intestazioni di sezione (`PROGRESSIONE SERIE X REP RIP. 2'`) e gli esercizi.
 
+Foto dei progressi (*Progressi → Misure → Foto per il coach*): le immagini vanno nel Google Drive dell'atleta (`src/services/googleDrive.ts`, basta l'ambito
+`drive.file`), in una cartella condivisa in sola lettura con il coach; nel foglio Ferro aggiunge la scheda «Foto app» con i collegamenti.
+In `users/{uid}.photos` restano solo date, note e id dei file. Serve l'**API di Google Drive attiva** nel progetto Google Cloud.
+
 ## Firebase
 
 La configurazione è in `src/services/firebase.ts`; la chiave API arriva dalla variabile `VITE_FIREBASE_API_KEY`

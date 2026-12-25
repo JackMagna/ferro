@@ -24,7 +24,7 @@ export function PlusPanel() {
     <section className="space-y-5 border-t border-line pt-5" aria-label="Ferro Plus">
       <div>
         <h3 className="font-display text-lg font-semibold">Ferro Plus</h3>
-        <p className="text-sm text-muted">{t('Funzioni in prova, visibili solo al tuo account. Il metronomo è in Allenamento, le statistiche avanzate in Progressi.')}</p>
+        <p className="text-sm text-muted">{t('Funzioni in prova, visibili solo al tuo account. Il metronomo è in Allenamento, statistiche avanzate e obiettivi in Progressi.')}</p>
       </div>
       <StyleSettings />
       <SoundSettings />

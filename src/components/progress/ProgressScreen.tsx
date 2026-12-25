@@ -8,6 +8,7 @@ import { sessionToTCX, tcxFilename } from '../../lib/tcx';
 import { formatDistance, formatDuration, isLoadPlan, planFor } from '../../lib/activity';
 import { downloadText } from '../../lib/download';
 import { LineChart } from './LineChart';
+import { GoalsView } from '../goals/GoalsView';
 import { AdvancedStats } from './AdvancedStats';
 import { MeasurementForm } from './MeasurementForm';
 import { BodyImport } from './BodyImport';
@@ -40,6 +41,8 @@ interface Props {
   onStartWorkout: () => void;
   health: HealthApi;
   loggedIn: boolean;
+  /** apre subito gli obiettivi (dal badge appena preso) */
+  startOnGoals?: boolean;
   sheetConnected: boolean;
   pendingMeasures: number;
   measuresState: MeasuresState;
@@ -47,8 +50,8 @@ interface Props {
   onResolveMeasure: (c: MeasureConflict, choice: 'sheet' | 'app') => void;
 }
 
-export function ProgressScreen({ program, sessions, measurements, onAddMeasurement, onDeleteMeasurement, onDeleteSession, onImportSessions, onDeleteSessions, onStartWorkout, health, loggedIn, sheetConnected, pendingMeasures, measuresState, onSyncMeasures, onResolveMeasure }: Props) {
-  const [view, setView] = useState<'training' | 'body'>('training');
+export function ProgressScreen({ program, sessions, measurements, onAddMeasurement, onDeleteMeasurement, onDeleteSession, onImportSessions, onDeleteSessions, onStartWorkout, health, loggedIn, sheetConnected, pendingMeasures, measuresState, onSyncMeasures, onResolveMeasure, startOnGoals }: Props) {
+  const [view, setView] = useState<'training' | 'goals' | 'body'>(startOnGoals ? 'goals' : 'training');
   const [formOpen, setFormOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -95,8 +98,10 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="font-display text-3xl font-bold">{t('Progressi')}</h1>
-        <Segmented label={t('Sezione')} value={view} onChange={setView} options={[{ value: 'training', label: t('Allenamenti') }, { value: 'body', label: t('Misure') }]} />
+        <Segmented label={t('Sezione')} value={view} onChange={setView} options={[{ value: 'training', label: t('Allenamenti') }, ...(plus ? [{ value: 'goals' as const, label: t('Obiettivi') }] : []), { value: 'body', label: t('Misure') }]} />
       </header>
+
+      {view === 'goals' && plus && <GoalsView program={program} sessions={sessions} />}
 
       {view === 'training' && (
         sessions.length === 0 ? (

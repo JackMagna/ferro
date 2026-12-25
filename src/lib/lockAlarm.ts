@@ -9,7 +9,8 @@
  */
 
 import { Capacitor } from '@capacitor/core';
-import { getFeedback } from './sound';
+import { currentPack, getFeedback } from './sound';
+import { notesOf, type SoundPack } from './soundPacks';
 import { t } from './i18n';
 
 const RATE = 8000;
@@ -21,7 +22,7 @@ export function lockAlarmEnabled(): boolean {
 }
 
 /** Campioni PCM 8 bit (128 = silenzio): `seconds` di attesa, poi il segnale. Serve anche ai test. */
-export function alarmSamples(seconds: number): Uint8Array {
+export function alarmSamples(seconds: number, pack: SoundPack = 'classico'): Uint8Array {
   const wait = Math.max(0, seconds);
   const tail = 1.2;
   const out = new Uint8Array(Math.round((wait + tail) * RATE)).fill(128);
@@ -34,10 +35,9 @@ export function alarmSamples(seconds: number): Uint8Array {
       out[from + i] = 128 + Math.round(127 * volume * env * Math.sin((2 * Math.PI * freq * i) / RATE));
     }
   };
-  for (let s = 3; s >= 1; s--) if (wait - s >= 0) tone(880, wait - s, 0.1, 0.5);
-  tone(1046, wait, 0.2, 0.9);
-  tone(1318, wait + 0.18, 0.3, 0.9);
-  tone(1568, wait + 0.36, 0.45, 0.9);
+  for (let s = 3; s >= 1; s--) if (wait - s >= 0) for (const n of notesOf(pack, 'tick')) tone(n.freq, wait - s + n.at, n.duration, 0.5);
+  // più forte che nella pagina: qui il telefono è in tasca o sulla panca
+  for (const n of notesOf(pack, 'restOver')) tone(n.freq, wait + n.at, n.duration, 0.9);
   return out;
 }
 
@@ -78,7 +78,7 @@ export function armLockAlarm(endAt: number) {
   disarmLockAlarm();
   const seconds = (endAt - Date.now()) / 1000;
   if (seconds <= 0) return;
-  url = URL.createObjectURL(wavBlob(alarmSamples(seconds)));
+  url = URL.createObjectURL(wavBlob(alarmSamples(seconds, currentPack())));
   audio ??= new Audio();
   audio.src = url;
   armedUntil = endAt;

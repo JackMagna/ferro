@@ -1,4 +1,5 @@
 import { readJSON, writeJSON } from './storage';
+import { isPlus, subscribePlus } from './plus';
 
 /**
  * Aspetto dell'app: tre temi, ognuno scuro o chiaro.
@@ -29,8 +30,42 @@ export const BAR_COLOR: Record<ThemeName, Record<'dark' | 'light', string>> = {
   brace: { dark: '#0e0e10', light: '#f1f0ec' }
 };
 
-/** Variante dell'icona dell'app per tema e modalità (file in public/icons/, creati da scripts/make-icons.mjs). */
-export const iconVariant = (theme: ThemeName, mode: 'dark' | 'light') => (theme === 'grafite' ? `grafite-${mode}` : theme);
+/**
+ * Stile di Ferro Plus: colore d'accento e cifre, sopra qualunque tema (data-accent e data-digits su <html>,
+ * valori in index.css). Vuoto = quelli del tema.
+ */
+export type AccentName = 'tema' | 'oceano' | 'viola' | 'rosa' | 'turchese';
+export type DigitsName = 'tema' | 'led' | 'macchina' | 'strette' | 'tonde';
+export interface StylePrefs { accent: AccentName; digits: DigitsName }
+
+export const STYLE_KEY = 'irontrack:plus-style';
+export const ACCENTS: { id: AccentName; label: string }[] = [
+  { id: 'tema', label: 'Del tema' },
+  { id: 'oceano', label: 'Oceano' },
+  { id: 'viola', label: 'Viola' },
+  { id: 'rosa', label: 'Rosa' },
+  { id: 'turchese', label: 'Turchese' }
+];
+export const DIGITS: { id: DigitsName; label: string }[] = [
+  { id: 'tema', label: 'Del tema' },
+  { id: 'led', label: 'Display' },
+  { id: 'macchina', label: 'Macchina da scrivere' },
+  { id: 'strette', label: 'Strette' },
+  { id: 'tonde', label: 'Tonde' }
+];
+export const DEFAULT_STYLE: StylePrefs = { accent: 'tema', digits: 'tema' };
+
+export function normalizeStyle(raw: unknown): StylePrefs {
+  const p = (raw && typeof raw === 'object' ? raw : {}) as Partial<StylePrefs>;
+  return {
+    accent: ACCENTS.some((a) => a.id === p.accent) ? p.accent! : 'tema',
+    digits: DIGITS.some((d) => d.id === p.digits) ? p.digits! : 'tema'
+  };
+}
+
+/** Variante dell'icona dell'app per tema, modalità e colore Plus (file in public/icons/, creati da scripts/make-icons.mjs). */
+export const iconVariant = (theme: ThemeName, mode: 'dark' | 'light', accent: AccentName = 'tema') =>
+  accent !== 'tema' ? `accento-${accent}` : theme === 'grafite' ? `grafite-${mode}` : theme;
 
 function setLink(rel: string, href: string) {
   const el = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
@@ -58,6 +93,8 @@ const listeners = new Set<() => void>();
 let current: ThemePrefs = normalizeTheme(readJSON<unknown>(THEME_KEY, null));
 
 export const getTheme = () => current;
+let style: StylePrefs = normalizeStyle(readJSON<unknown>(STYLE_KEY, null));
+export const getStyle = () => style;
 export const subscribeTheme = (cb: () => void) => {
   listeners.add(cb);
   return () => { listeners.delete(cb); };
@@ -70,10 +107,16 @@ export function applyTheme(prefs: ThemePrefs = current) {
   const root = document.documentElement;
   root.dataset.theme = prefs.theme;
   root.dataset.mode = mode;
+  // la scelta resta salvata, ma vale solo finché Plus è acceso
+  const { accent, digits } = isPlus() ? style : DEFAULT_STYLE;
+  if (accent === 'tema') delete root.dataset.accent;
+  else root.dataset.accent = accent;
+  if (digits === 'tema') delete root.dataset.digits;
+  else root.dataset.digits = digits;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLOR[prefs.theme][mode]);
   // icona della scheda del browser, di "Aggiungi a Home" e dell'installazione: seguono il tema
   // (un'app già installata tiene l'icona che aveva al momento dell'installazione: dipende dal sistema)
-  const v = iconVariant(prefs.theme, mode);
+  const v = iconVariant(prefs.theme, mode, accent);
   const icons = `${import.meta.env.BASE_URL}icons/`;
   setLink('icon', `${icons}ferro-${v}.svg`);
   setLink('apple-touch-icon', `${icons}ferro-${v}-180.png`);
@@ -87,9 +130,17 @@ export function setTheme(patch: Partial<ThemePrefs>) {
   listeners.forEach((l) => l());
 }
 
+export function setStyle(patch: Partial<StylePrefs>) {
+  style = normalizeStyle({ ...style, ...patch });
+  writeJSON(STYLE_KEY, style);
+  applyTheme(current);
+  listeners.forEach((l) => l());
+}
+
 /** Da chiamare una volta all'avvio: applica il tema e segue i cambi del telefono quando la modalità è "Sistema". */
 export function initTheme() {
   applyTheme(current);
+  subscribePlus(() => applyTheme(current));
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
     if (current.mode === 'system') applyTheme(current);
   });

@@ -2,7 +2,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DICTIONARIES, detectLang } from '../i18n';
-import { MODES, THEMES } from '../theme';
+import { ACCENTS, DIGITS, MODES, THEMES } from '../theme';
+import { DND_PEOPLE, DND_PROFILES } from '../dnd';
+import { SOUND_PACKS } from '../soundPacks';
 
 /** Tutti i testi passati a t('…') o t("…") nel codice dell'app. */
 function sourceKeys(dir = 'src'): string[] {
@@ -19,7 +21,7 @@ function sourceKeys(dir = 'src'): string[] {
 const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 
 describe('traduzioni', () => {
-  const keys = [...new Set([...sourceKeys(), ...THEMES.flatMap((th) => [th.label, th.hint]), ...MODES.map((m) => m.label)])];
+  const keys = [...new Set([...sourceKeys(), ...THEMES.flatMap((th) => [th.label, th.hint]), ...[MODES, ACCENTS, DIGITS, SOUND_PACKS, DND_PROFILES, DND_PEOPLE].flatMap((list) => list.map((o) => o.label))])];
 
   it.each(Object.keys(DICTIONARIES))('%s: ogni testo dell’app è tradotto, con le stesse variabili', (code) => {
     const dict = DICTIONARIES[code as keyof typeof DICTIONARIES];

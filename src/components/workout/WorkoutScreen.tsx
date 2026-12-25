@@ -31,6 +31,10 @@ import { Sheet } from '../ui/Sheet';
 import { EmptyState } from '../ui/EmptyState';
 import { useToast } from '../ui/Toast';
 import { t } from '../../lib/i18n';
+import { usePlus } from '../../hooks/usePlus';
+import { profileForDay } from '../../lib/dnd';
+import { setWorkoutDnd } from '../../services/dnd';
+import { Metronome } from './Metronome';
 
 interface Props {
   program: WorkoutProgram;
@@ -43,6 +47,7 @@ interface Props {
 
 export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLinkExercise }: Props) {
   const toast = useToast();
+  const plus = usePlus();
   const { byId, list: library } = useLibrary();
   // doppio schermo (Surface Duo aperto su due schermi): a destra i comandi come su telefono, a sinistra foto e muscoli
   const dual = useMediaQuery('(horizontal-viewport-segments: 2)');
@@ -145,6 +150,13 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
       alert: feedback.sound || feedback.vibration
     }));
   }, [draft, day, totals, rest, restEnd, feedback]);
+
+  // Non disturbare (Ferro Plus, app Android): dalla prima serie a Concludi
+  const startedAt = draft?.startedAt ?? null;
+  const dndProfile = day ? profileForDay(day) : 'pesi';
+  useEffect(() => {
+    setWorkoutDnd(startedAt ? { profile: dndProfile, startedAt } : null);
+  }, [startedAt, dndProfile]);
 
   if (!program.days.length || !day) {
     return (
@@ -336,13 +348,16 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
   const libraryEx = shown.libraryId ? byId.get(shown.libraryId) : undefined;
   const lastTime = lastSetsFor(sessions, shown.id, shown.name);
   const noteSlot = (
-    <ExerciseNote
-      key={`${exercise.id}|${shown.id}`}
-      exerciseName={shown.name}
-      lastNote={lastNoteFor(sessions, shown.id, shown.name)}
-      value={draft.notes?.[exercise.id] ?? ''}
-      onChange={setNote}
-    />
+    <>
+      <ExerciseNote
+        key={`${exercise.id}|${shown.id}`}
+        exerciseName={shown.name}
+        lastNote={lastNoteFor(sessions, shown.id, shown.name)}
+        value={draft.notes?.[exercise.id] ?? ''}
+        onChange={setNote}
+      />
+      {plus && plan.kind === 'carico' && <Metronome key={`metronomo|${shown.name}`} exerciseName={shown.name} setKey={`${setIndex}|${sets[setIndex]?.completed}`} />}
+    </>
   );
   const canSwap = !exercise.blockId && day.id !== BONUS_DAY_ID && !sets.some((s) => s.completed);
 

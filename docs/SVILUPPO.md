@@ -81,6 +81,18 @@ Le regole di `firestore.rules` (che includono `users/{uid}/meals`) vanno **ripub
 console Firebase → *Firestore → Regole* → incolla il file → *Pubblica*. `firebase.json` serve agli
 emulatori dei test e `.firebaserc` non c'è, quindi `firebase deploy` richiede prima di scegliere un progetto.
 
+## Ferro Plus (funzioni in prova)
+
+Colori e stili di cifre, raccolte di suoni, metronomo delle ripetizioni, Non disturbare a profili (solo app Android, da
+Android 10) e statistiche avanzate. Si vedono solo con un account acceso a mano: nel codice e nelle build non c'è nessun account.
+
+- **Accendere un account**: console Firebase → *Firestore* → raccolta `plus`, documento con l'UID dell'account (si legge in
+  *Authentication*), campo `active` di tipo *boolean* = `true`. Con `false`, o senza documento, Plus è spento.
+- **Regole**: ognuno legge solo il proprio documento e nessuna app può scriverlo (`firestore.rules`, da ripubblicare a mano).
+- **Codice**: `src/lib/plus.ts`, `src/services/plus.ts`, `src/hooks/usePlus.ts`; pannello in `src/components/layout/PlusPanel.tsx`;
+  Non disturbare in `src/services/dnd.ts` e `native/android/**/dnd`.
+- È un blocco dell'interfaccia: il codice è pubblico e chi modifica l'app può accenderlo sul proprio dispositivo.
+
 ## App Android
 
 Lo stesso codice del sito, impacchettato con Capacitor (`capacitor.config.json`, `scripts/patch-android.mjs`, codice

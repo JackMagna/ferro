@@ -33,8 +33,9 @@ import { useToast } from './components/ui/Toast';
 import { Logo } from './components/layout/Logo';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { parseAppleImport } from './lib/appleHealthBridge';
+import { BadgeCelebration } from './components/goals/BadgeCelebration';
 import { useCoachLink } from './hooks/useCoachLink';
-import { usePlusAccess } from './hooks/usePlus';
+import { usePlus, usePlusAccess } from './hooks/usePlus';
 import { newId, todayISO } from './lib/ids';
 import type { FoodEntry } from './types';
 import { hasValidConsent } from './lib/consent';
@@ -64,6 +65,11 @@ export default function App() {
   }, [tab]);
 
   usePlusAccess(user, authReady);
+  const plus = usePlus();
+  const [goalsOpen, setGoalsOpen] = useState(false);
+  useEffect(() => {
+    if (tab !== 'progress') setGoalsOpen(false);
+  }, [tab]);
 
   const notify = (message: string, kind: 'success' | 'error' = 'success') => toast(message, kind);
   const consented = hasValidConsent(data.consent);
@@ -327,6 +333,7 @@ export default function App() {
       {tab === 'progress' && (
         <ErrorBoundary inline resetKey={tab}>
         <ProgressScreen
+          key={goalsOpen ? 'obiettivi' : 'progressi'}
           program={data.program}
           sessions={data.sessions}
           measurements={data.measurements}
@@ -354,6 +361,7 @@ export default function App() {
               toast(t('Eliminazione non riuscita'), 'error');
             }
           }}
+          startOnGoals={goalsOpen}
           onStartWorkout={() => setTab('workout')}
           health={health}
           loggedIn={!!user}
@@ -366,6 +374,7 @@ export default function App() {
         />
         </ErrorBoundary>
       )}
+      {plus && data.ready && <BadgeCelebration program={data.program} sessions={data.sessions} onOpenGoals={() => { setGoalsOpen(true); setTab('progress'); }} />}
       <AccountSheet
         open={accountOpen}
         onClose={() => setAccountOpen(false)}

@@ -14,7 +14,7 @@ import { AppleHealthPanel } from './AppleHealthPanel';
 import type { HealthApi } from '../../hooks/useHealthSync';
 import { useHealthConsent } from '../privacy/HealthConsent';
 import { consentDate } from '../../lib/consent';
-import { LICENSES_URL, NEWS_URL, PRIVACY_URL } from '../../lib/links';
+import { CREATOR_NAME, LICENSES_URL, NEWS_URL, PRIVACY_URL } from '../../lib/links';
 import { t } from '../../lib/i18n';
 import { PhotoSharePanel } from './PhotoSharePanel';
 import type { PhotoShareApi } from '../../hooks/usePhotoShare';
@@ -128,6 +128,7 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
 
         <div className="space-y-2 border-t border-line pt-4 text-sm text-faint">
           <p>{t("Versione dell'app:")} {typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : t('sviluppo')}</p>
+          <p>{t('Ferro è sviluppata da {nome}, programmatore.', { nome: CREATOR_NAME })}</p>
           <p className="flex flex-wrap gap-x-4 gap-y-1">
             <a href={PRIVACY_URL} target="_blank" rel="noopener" className="underline">{t('Informativa sulla privacy')}</a>
             <a href={LICENSES_URL} target="_blank" rel="noopener" className="underline">{t('Licenze e crediti')}</a>

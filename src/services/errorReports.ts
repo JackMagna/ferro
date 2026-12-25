@@ -39,7 +39,8 @@ export function appRelease(): string {
   return build ? `${pkg} ${build}` : pkg;
 }
 
-function platform() {
+/** Piattaforma di questo dispositivo (usata anche da services/usage.ts). */
+export function platform() {
   let native = false;
   let standalone = false;
   try {

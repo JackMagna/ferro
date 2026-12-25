@@ -54,7 +54,7 @@ The app is available in English, Italian, Spanish, French and German.
 - **Strong and Hevy**: import your workout history.
 
 ### Your data
-- Without an account, everything stays on your device, with automatic backups.
+- Without an account, your training data stays on your device, with automatic backups. Ferro only counts app opens, anonymously, and you can turn it off.
 - With Google or email sign-in, it syncs to your private space. You can export or delete it at any time.
 
 ## Install

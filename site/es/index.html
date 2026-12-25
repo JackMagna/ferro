@@ -397,6 +397,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--f
 footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; }
 footer a { color: var(--muted); }
 </style>
+<script src="/conta.js" defer></script>
 </head>
 <body>
 
@@ -822,7 +823,7 @@ footer a { color: var(--muted); }
 
 <script>
   // Quien abre la app instalada desde la dirección antigua llega aquí: lo llevamos directamente a la app.
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) location.replace('/app/');
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) { window.ferroAltrove = true; location.replace('/app/'); }
   // El idioma elegido a mano se mantiene en las próximas visitas.
   document.querySelectorAll('[data-lang]').forEach(function (a) {
     a.addEventListener('click', function () { try { localStorage.setItem('ferro:site-lang', a.getAttribute('data-lang')); } catch (e) {} });

@@ -54,7 +54,7 @@ L'app è in italiano, inglese, spagnolo, francese e tedesco.
 - **Strong e Hevy**: importi lo storico degli allenamenti.
 
 ### I tuoi dati
-- Senza account resta tutto sul dispositivo, con backup automatico.
+- Senza account i dati di allenamento restano sul dispositivo, con backup automatico. Ferro conta solo le aperture, in forma anonima e disattivabile.
 - Con l'accesso Google o email si sincronizza nel tuo spazio privato. Puoi esportare o eliminare tutto quando vuoi.
 
 ## Installazione

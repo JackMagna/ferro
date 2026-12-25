@@ -33,6 +33,17 @@ const requireFirebaseKey = (): Plugin => ({
   }
 });
 
+/** La pagina privata delle statistiche non è l'app: niente service worker né manifest, che vite-plugin-pwa aggiunge a ogni html. */
+const statsWithoutPwa = (): Plugin => ({
+  name: 'ferro-stats-without-pwa',
+  enforce: 'post',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html, ctx) =>
+      ctx.filename.endsWith('statistiche.html') ? html.replace(/<link rel="manifest"[^>]*>|<script id="vite-plugin-pwa:[^>]*><\/script>/g, '') : html
+  }
+});
+
 const version = `${(process.env.VERCEL_GIT_COMMIT_SHA ?? 'locale').slice(0, 7)} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
 
 /** Versione del pacchetto (package.json): accompagna le segnalazioni di errore dal sito. */
@@ -75,7 +86,10 @@ export default defineConfig({
         skipWaiting: true,
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+        // la pagina delle statistiche serve solo al proprietario: fuori dalla cache di chi usa l'app
+        globIgnores: ['**/node_modules/**/*', 'statistiche.html', 'assets/statistiche-*'],
         navigateFallback: `${base}index.html`,
+        navigateFallbackDenylist: [/\/statistiche/],
         runtimeCaching: [
           {
             // mini video degli esercizi: in cache alla prima visione, con le richieste a pezzi che chiede Safari
@@ -115,12 +129,15 @@ export default defineConfig({
           }
         ]
       }
-    })
+    }),
+    statsWithoutPwa()
   ],
   build: {
     outDir: atRoot ? 'dist' : 'dist/app',
     emptyOutDir: true,
     rollupOptions: {
+      // nell'app Android la pagina delle statistiche non c'è
+      input: atRoot ? { index: 'index.html' } : { index: 'index.html', statistiche: 'statistiche.html' },
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) return 'firebase';

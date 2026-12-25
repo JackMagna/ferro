@@ -17,6 +17,7 @@ import { readJSON, removeKey, writeJSON } from './lib/storage';
 import { AppShell, type Tab } from './components/layout/AppShell';
 import { AccountSheet } from './components/layout/AccountSheet';
 import { UpdateBanner } from './components/layout/UpdateBanner';
+import { UsageNotice } from './components/layout/UsageNotice';
 import { BackupBanner } from './components/layout/BackupBanner';
 import { useAutoBackup } from './hooks/useAutoBackup';
 import { Welcome } from './components/onboarding/Welcome';
@@ -235,6 +236,7 @@ export default function App() {
     <HealthConsentContext.Provider value={consentGate.api}>
     <AppShell tab={tab} onTab={setTab} accountLabel={accountLabel} onAccount={() => setAccountOpen(true)}>
       <UpdateBanner />
+      <UsageNotice />
       <BackupBanner backup={backup} />
       {(tab === 'workout' || tab === 'program') && <CoachUpdateBanner watch={coachWatch} trainer={data.program.trainer} />}
       {/* L'allenamento resta montato: timer e sensore cardio non si interrompono cambiando sezione */}

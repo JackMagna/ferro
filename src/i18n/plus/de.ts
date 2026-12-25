@@ -31,7 +31,7 @@ const x: Record<string, string> = {
   "Le sveglie e l’avviso di fine recupero passano sempre. Per far passare una singola app usa le modalità «Ferro» nelle impostazioni del telefono.": "Wecker und das Signal am Pausenende kommen immer durch. Um eine einzelne App zuzulassen, nutze die Modi „Ferro“ in den Telefoneinstellungen.",
   "Legno": "Holz",
   "Libreria esercizi non disponibile: riprova con la rete.": "Übungsbibliothek nicht verfügbar: Versuch es online noch einmal.",
-  "Macchina da scrivere": "Schreibmaschine",
+  "Macchina da scrivere": "Maschine",
   "Messaggi da": "Nachrichten von",
   "Metronomo {ritmo}": "Metronom {ritmo}",
   "Metronomo": "Metronom",

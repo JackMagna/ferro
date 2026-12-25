@@ -71,7 +71,9 @@ export function AdvancedStats({ program, sessions, exercise }: Props) {
                         <th scope="row" className="w-[34%] py-1.5 pr-2 text-left font-medium">{muscleLabel(m.muscle)}</th>
                         <td className="py-1.5">
                           <span className="flex items-center gap-2">
-                            <span className="h-2 min-w-1 rounded-full bg-plate" style={{ width: `${(m.sets / top) * 55}%` }} aria-hidden="true" />
+                            <span className="w-[38%] shrink-0" aria-hidden="true">
+                              <span className="block h-2 min-w-2 rounded-full bg-plate" style={{ width: `${(m.sets / top) * 100}%` }} />
+                            </span>
                             <span className="font-semibold tabular-nums">{formatKg(m.sets)}</span>
                             {change !== null && <span className="text-sm tabular-nums text-muted">{signed(change)}</span>}
                           </span>
@@ -133,7 +135,7 @@ export function AdvancedStats({ program, sessions, exercise }: Props) {
                     </div>
                   </dl>
                   <p className="mb-1 mt-4 text-sm text-muted">{t('Carico indicativo di oggi per numero di ripetizioni')}</p>
-                  <dl className="grid grid-cols-3 gap-2 text-[15px] tabular-nums">
+                  <dl className="grid grid-cols-3 gap-x-5 text-[15px] tabular-nums">
                     {REPS.map((r) => (
                       <div key={r} className="flex justify-between gap-2 border-t border-line/60 py-1.5">
                         <dt className="text-muted">× {r}</dt>

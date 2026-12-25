@@ -249,7 +249,10 @@ public class WorkoutActivity extends Activity {
         boolean open = set != null && !set.optBoolean("c");
         boolean load = "load".equals(kind), hold = "hold".equals(kind);
         double w = set == null ? 0 : set.optDouble("w", 0);
-        text(R.id.set_name, ex.optString("name"));
+        TextView name = findViewById(R.id.set_name);
+        // un nome lungo scorre una volta; riscriverlo uguale farebbe ripartire lo scorrimento
+        if (!ex.optString("name").contentEquals(name.getText())) name.setText(ex.optString("name"));
+        name.setSelected(true);
         text(R.id.set_number, set == null ? "" : capital(set.optString("l")));
         visible(R.id.set_weight, open && (load || (hold && w > 0)));
         text(R.id.set_weight, WorkoutModel.number(w) + " kg");

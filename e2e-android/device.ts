@@ -48,7 +48,7 @@ export const notifications = () => adb('shell', 'dumpsys', 'notification', '--no
 /** Tocca un pulsante della notifica di Ferro, come farebbe chi si allena: apre la tendina e, se serve, allarga la notifica. */
 export async function tapNotice(device: AndroidDevice, label: string) {
   await device.shell('cmd statusbar expand-notifications');
-  const button = { pkg: 'com.android.systemui', text: label };
+  const button = { text: label };
   try {
     await device.wait(button, { timeout: 4000 });
   } catch {

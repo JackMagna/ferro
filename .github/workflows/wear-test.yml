@@ -1,0 +1,65 @@
+# Prove dell'app per l'orologio (native/android/wear) sui server di GitHub: i casi condivisi con la pagina web
+# e la schermata su un emulatore Wear OS rotondo. Le schermate sono negli artifact «prove-orologio».
+# Nessun account, nessun segreto.
+name: Test orologio
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'native/android/**'
+      - 'scripts/patch-android.mjs'
+      - '.github/workflows/wear-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  wear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Progetto Android
+        run: |
+          bun install --frozen-lockfile
+          mkdir -p dist && echo '<!doctype html>' > dist/index.html
+          npx cap add android
+          node scripts/patch-android.mjs
+          npx cap sync android
+
+      - name: Compila (telefono e orologio) e prova la logica condivisa
+        working-directory: android
+        run: ./gradlew --no-daemon :app:compileDebugJavaWithJavac :app:processDebugManifest :wear:testDebugUnitTest :wear:assembleDebug :wear:assembleDebugAndroidTest
+
+      - name: Accelerazione per l'emulatore (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Schermata sull'emulatore Wear OS
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: android-wear
+          arch: x86_64
+          profile: wearos_small_round
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash scripts/wear-test.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prove-orologio
+          path: |
+            wear-test/
+            android/wear/build/reports/
+            android/wear/build/outputs/apk/debug/*.apk

@@ -9,6 +9,8 @@ interface Props {
   /** cambia a ogni serie completata: riavvia il timer */
   startKey: number;
   seconds: number;
+  /** ora di fine (ms) decisa da chi avvia il recupero: la stessa di notifica e orologio */
+  until: number;
   onClose: () => void;
   /** ora di fine (ms), anche dopo +30s / −15s: serve alla notifica dell'allenamento */
   onEnd?: (endAt: number) => void;
@@ -20,9 +22,9 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '
  * Timer di recupero basato sull'orario di fine, così resta preciso anche se
  * il telefono mette in pausa la pagina mentre è bloccato.
  */
-export function RestTimer({ startKey, seconds, onClose, onEnd }: Props) {
-  const [startAt, setStartAt] = useState(() => Date.now());
-  const [endAt, setEndAt] = useState(() => Date.now() + seconds * 1000);
+export function RestTimer({ startKey, seconds, until, onClose, onEnd }: Props) {
+  const [startAt, setStartAt] = useState(until - seconds * 1000);
+  const [endAt, setEndAt] = useState(until);
   const [now, setNow] = useState(Date.now());
   const done = useRef(false);
   const lastTick = useRef<number | null>(null);
@@ -38,12 +40,11 @@ export function RestTimer({ startKey, seconds, onClose, onEnd }: Props) {
   }, [endAt]);
 
   useEffect(() => {
-    const t = Date.now();
-    setStartAt(t);
-    setEndAt(t + seconds * 1000);
-    setNow(t);
+    setStartAt(until - seconds * 1000);
+    setEndAt(until);
+    setNow(Date.now());
     done.current = false;
-  }, [startKey, seconds]);
+  }, [startKey, seconds, until]);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 250);

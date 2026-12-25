@@ -44,3 +44,24 @@ export async function loginAs(page: Page, user: TestUser) {
 
 /** Notifiche attive dell'app (testo grezzo di dumpsys). */
 export const notifications = () => adb('shell', 'dumpsys', 'notification', '--noredact').split('NotificationRecord').filter((r) => r.includes(`pkg=${PKG}`));
+
+/** Tocca un pulsante della notifica di Ferro, come farebbe chi si allena: apre la tendina e, se serve, allarga la notifica. */
+export async function tapNotice(device: AndroidDevice, label: string) {
+  await device.shell('cmd statusbar expand-notifications');
+  const button = { pkg: 'com.android.systemui', text: label };
+  try {
+    await device.wait(button, { timeout: 4000 });
+  } catch {
+    await device.tap({ res: 'android:id/expand_button' }, { timeout: 5000 });
+  }
+  await device.tap(button, { timeout: 5000 });
+  await device.shell('cmd statusbar collapse');
+}
+
+/** Riapre l'app tenendo i dati. */
+export async function relaunch(device: AndroidDevice): Promise<Page> {
+  await device.shell(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
+  const page = await (await device.webView({ pkg: PKG })).page();
+  await page.waitForLoadState('domcontentloaded');
+  return page;
+}

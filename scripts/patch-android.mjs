@@ -144,7 +144,25 @@ if (!m.includes('.update.UpdateCheckJob"')) {
   m = m.replace(/<\/application>/, `    <service android:name=".update.UpdateCheckJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
     </application>`);
 }
+// Pulsanti della notifica dell'allenamento e app per l'orologio (native/android/wear): Google Play Services
+// avvia WatchListener quando l'orologio manda un comando o il battito, anche con Ferro chiuso.
+if (!m.includes('.workout.WorkoutActionReceiver"')) {
+  m = m.replace(/<\/application>/, `    <receiver android:name=".workout.WorkoutActionReceiver" android:exported="false" />
+        <service android:name=".workout.WatchListener" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/ferro" />
+            </intent-filter>
+        </service>
+    </application>`);
+}
 writeFileSync(manifestPath, m);
+
+// L'app per l'orologio è un modulo dello stesso progetto; WorkoutModel.java (shared) si compila in tutte e due.
+const settingsPath = 'android/settings.gradle';
+const settings = readFileSync(settingsPath, 'utf8');
+if (!settings.includes("':wear'")) writeFileSync(settingsPath, `include ':wear'\n${settings}`);
 
 // Health Connect richiede Android 8 (API 26) o più recente
 const varsPath = 'android/variables.gradle';
@@ -182,6 +200,14 @@ if (!g.includes('androidx.health.connect:connect-client')) {
     implementation 'androidx.health.connect:connect-client:1.1.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'`
   );
+}
+if (!g.includes('play-services-wearable')) {
+  g = g.replace(/dependencies\s*\{/, `dependencies {
+    implementation 'com.google.android.gms:play-services-wearable:19.0.0'`);
+  g = g.replace(/buildTypes\s*\{/, `sourceSets {
+        main.java.srcDirs += '../shared/src/main/java'
+    }
+    buildTypes {`);
 }
 writeFileSync(gradlePath, g);
 console.log('Progetto Android preparato.');

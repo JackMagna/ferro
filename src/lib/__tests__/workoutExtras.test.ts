@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decimalText, parseTyped, stepButtons } from '../weightStep';
 import { applyCommunityLinks, communityChoice, linkByName, linkKey, tallyVotes } from '../exerciseLinks';
-import { workoutNoticeState } from '../workoutNotice';
 import { formatLoad } from '../ids';
 import { normalizeProgram } from '../../services/normalize';
 import type { ProgramExercise, WorkoutProgram } from '../../types';
@@ -62,22 +61,5 @@ describe('collegamenti condivisi', () => {
     const p = linkByName(program([ex('1', 'Panca piana'), ex('2', 'panca  piana'), ex('3', 'Squat', { libraryId: 'S' })]), 'Panca piana', undefined);
     expect(p.days[0].exercises.map((e) => [e.libraryId, e.linkedBy])).toEqual([[undefined, 'utente'], [undefined, 'utente'], ['S', undefined]]);
     expect(normalizeProgram(p)?.days[0].exercises[0].linkedBy).toBe('utente');
-  });
-});
-
-describe('notifica dell\'allenamento', () => {
-  const sets = [{ weightKg: 80, reps: 8, completed: true }, { weightKg: 82.5, reps: 8, completed: false }];
-  it('mostra esercizio, serie, carico e recupero', () => {
-    const s = workoutNoticeState({ dayTitle: 'Giorno A', exercise: ex('1', 'Panca piana'), sets, setIndex: 1, prescription: '3X8', done: 1, total: 10, restEndAt: Date.now() + 60_000, alert: true });
-    expect(s.title).toBe('Panca piana · serie 2 di 2');
-    expect(s.text).toBe('82,5 kg × 8 · 3X8');
-    expect(s.restText).toBe('Recupero · poi 82,5 kg × 8');
-    expect(s.sub).toBe('Giorno A · 1 di 10 serie');
-    expect(s.endAt).toBeGreaterThan(Date.now());
-    expect(s.endText).toBe('Panca piana, serie 2: 82,5 kg × 8');
-  });
-  it('senza recupero in corso non programma l\'avviso', () => {
-    const s = workoutNoticeState({ dayTitle: 'A', exercise: ex('1', 'Squat'), sets, setIndex: 1, done: 1, total: 2, restEndAt: Date.now() - 1000, alert: true });
-    expect(s.endAt).toBe(0);
   });
 });

@@ -1,0 +1,49 @@
+// App di Ferro per l'orologio (Wear OS 3 e successivi: Pixel Watch, Galaxy Watch 4 e successivi…).
+// Stesso pacchetto e stessa firma dell'app sul telefono: è la condizione perché il Data Layer le faccia parlare.
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "it.irontrack.app.wear"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "it.irontrack.app"
+        minSdkVersion 30
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // sempre diverso da quello del telefono: su Google Play i due file stanno nella stessa scheda
+        versionCode 1001000 + (System.getenv("VERSION_CODE") ?: "0").toInteger()
+        versionName System.getenv("VERSION_NAME") ?: "0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+    signingConfigs {
+        release {
+            if (System.getenv("ANDROID_KEYSTORE_FILE")) {
+                storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv("ANDROID_KEYSTORE_FILE")) signingConfig signingConfigs.release
+        }
+    }
+    sourceSets {
+        main.java.srcDirs += '../shared/src/main/java'
+        test.java.srcDirs += '../shared/src/test/java'
+        test.resources.srcDirs += '../shared/src/test/resources'
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core:$androidxCoreVersion"
+    implementation 'androidx.wear:wear-ongoing:1.1.1'
+    implementation 'androidx.wear:wear-phone-interactions:1.1.1'
+    implementation 'com.google.android.gms:play-services-wearable:19.0.0'
+    testImplementation "junit:junit:$junitVersion"
+    testImplementation 'org.json:json:20240303'
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+}

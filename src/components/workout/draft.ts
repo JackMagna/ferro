@@ -24,6 +24,12 @@ export interface WorkoutDraft {
   notes?: Record<string, string>;
   /** esercizi sostituiti al volo: id dell'esercizio della scheda → esercizio fatto al suo posto */
   swaps?: Record<string, ExerciseSwap>;
+  /** identifica questo allenamento per la notifica e l'orologio: i comandi di un altro allenamento si ignorano */
+  run?: string;
+  /** id dei comandi (notifica, orologio) già applicati: così nessuno vale due volte, anche se l'app si chiude a metà */
+  cmds?: string[];
+  /** «Termina» toccato sull'orologio: ora (ms) in cui l'allenamento è finito */
+  finishAt?: number;
 }
 
 /** Esercizio fatto al posto di quello della scheda (macchina occupata, dolore…) */
@@ -48,6 +54,9 @@ export function isValidDraft(d: unknown): d is WorkoutDraft {
   return Object.values(x.sets).every(
     (list) => Array.isArray(list) && list.every((s) => s && isNum(s.weightKg) && isNum(s.reps) && typeof s.completed === 'boolean')
   ) && (x.blockResults === undefined || (typeof x.blockResults === 'object' && x.blockResults !== null))
+    && (x.run === undefined || typeof x.run === 'string')
+    && (x.finishAt === undefined || isNum(x.finishAt))
+    && (x.cmds === undefined || (Array.isArray(x.cmds) && x.cmds.every((c) => typeof c === 'string')))
     && (x.notes === undefined || (typeof x.notes === 'object' && x.notes !== null && Object.values(x.notes).every((n) => typeof n === 'string')))
     && (x.swaps === undefined || (typeof x.swaps === 'object' && x.swaps !== null
       && Object.values(x.swaps).every((w) => !!w && typeof w.id === 'string' && typeof w.name === 'string')))
@@ -112,6 +121,45 @@ export function buildDraft(day: ProgramDay, week: number, sessions: WorkoutSessi
     sets[ex.id] = isUnilateral(lastAll) ? splitSides(planned) : planned;
   }
   return { dayId: day.id, week, startedAt: null, sets, exIndex: 0, setIndex: 0, hr: { sum: 0, count: 0, max: 0 } };
+}
+
+/** L'esercizio come si fa oggi: quello della scheda o il suo sostituto (senza le note del coach, che erano per l'altro). */
+export function withSwap(ex: ProgramExercise, swaps: Record<string, ExerciseSwap> | undefined): ProgramExercise {
+  const w = swaps?.[ex.id];
+  if (!w) return ex;
+  return { ...ex, id: w.id, name: w.name, libraryId: w.libraryId, linkedBy: undefined, note: undefined, warmupNote: undefined };
+}
+
+export function firstOpen(list: SetLog[]): number {
+  const i = list.findIndex((s) => !s.completed);
+  return i === -1 ? 0 : i;
+}
+
+/** Cambia una serie. Un nuovo carico vale anche per le serie successive non ancora fatte. */
+export function patchSet(d: WorkoutDraft, exerciseId: string, i: number, patch: Partial<SetLog>): WorkoutDraft {
+  const list = [...(d.sets[exerciseId] ?? [])];
+  list[i] = { ...list[i], ...patch };
+  if (patch.weightKg !== undefined) {
+    for (let j = i + 1; j < list.length; j++) if (!list[j].completed) list[j] = { ...list[j], weightKg: patch.weightKg };
+  }
+  return { ...d, sets: { ...d.sets, [exerciseId]: list } };
+}
+
+/** Segna una serie come fatta e passa alla prossima (o al prossimo esercizio). Su una serie già fatta non sposta niente. */
+export function completeSet(d: WorkoutDraft, day: ProgramDay, exIndex: number, setIndex: number, at: number): WorkoutDraft {
+  const id = day.exercises[exIndex].id;
+  const list = [...(d.sets[id] ?? [])];
+  const wasDone = list[setIndex].completed;
+  list[setIndex] = { ...list[setIndex], completed: true };
+  const nextOpen = list.findIndex((s, i) => i > setIndex && !s.completed);
+  const nextEx = list.every((s) => s.completed) && exIndex < day.exercises.length - 1 ? exIndex + 1 : exIndex;
+  return {
+    ...d,
+    startedAt: d.startedAt ?? at,
+    sets: { ...d.sets, [id]: list },
+    exIndex: wasDone ? d.exIndex : nextEx,
+    setIndex: wasDone ? d.setIndex : nextEx !== exIndex ? firstOpen(d.sets[day.exercises[nextEx].id] ?? []) : nextOpen === -1 ? setIndex : nextOpen
+  };
 }
 
 /** Carichi scritti a mano nel foglio: quelli della settimana, altrimenti dell'ultima settimana prima. */

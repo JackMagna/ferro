@@ -102,7 +102,7 @@ jobs:
         if: env.HAS_KEYSTORE == 'true'
         run: |
           node scripts/patch-android.mjs --play
-          cd android && ./gradlew --no-daemon bundleRelease
+          cd android && ./gradlew --no-daemon :app:bundleRelease
         env:
           ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -120,11 +120,16 @@ jobs:
           find android/app/build/outputs -name '*.apk' -exec cp {} out/ \;
           find android/app/build/outputs -name '*.aab' -exec cp {} out/ \; || true
           cd out && for f in *.apk; do mv "$f" "ferro-${f#app-}"; done; ls -la
+          # app per l'orologio: negli Artifacts e nelle prove, non ancora nelle Release (vanno solo i file di out/)
+          mkdir -p ../out-wear
+          find ../android/wear/build/outputs -name 'wear-release.apk' -o -name 'wear-debug.apk' | while read -r f; do cp "$f" "../out-wear/ferro-$(basename "$f")"; done; ls -la ../out-wear
 
       - uses: actions/upload-artifact@v4
         with:
           name: ferro-android
-          path: out/
+          path: |
+            out/
+            out-wear/
 
       - name: Release
         if: env.TAG != ''
@@ -147,4 +152,6 @@ jobs:
           target_commitish: ${{ github.sha }}
           prerelease: true
           body: Versione di prova per Android, non firmata con la chiave definitiva se mancano i segreti. Installala solo se sai da dove arriva.
-          files: out/*.apk
+          files: |
+            out/*.apk
+            out-wear/*.apk

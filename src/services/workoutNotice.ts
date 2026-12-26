@@ -1,10 +1,16 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
-import type { WorkoutNoticeState } from '../lib/workoutNotice';
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+import type { WorkoutCommand, WorkoutModel } from '../lib/workoutModel';
 
 /** Plugin nativo scritto in native/android (FerroWorkoutPlugin.java), presente solo nell'app Android. */
 interface NoticeStatus { granted: boolean; exact: boolean }
+/** Battito letto dall'orologio: totali di tutto l'allenamento, così un messaggio perso non conta. */
+export interface WatchBeat { run: string; bpm: number; sum: number; count: number; max: number }
+interface Remote { commands: WorkoutCommand[]; hr?: WatchBeat }
 interface FerroWorkoutPlugin {
-  show(state: WorkoutNoticeState): Promise<void>;
+  pending(): Promise<Remote>;
+  watchStatus(): Promise<{ installed: boolean }>;
+  addListener(event: 'remote', cb: () => void): Promise<PluginListenerHandle>;
+  show(state: WorkoutModel): Promise<void>;
   clear(): Promise<void>;
   status(): Promise<NoticeStatus>;
   requestNotifications(): Promise<NoticeStatus>;
@@ -29,20 +35,46 @@ export function askWorkoutNotice() {
   if (workoutNoticeAvailable()) asking ??= plugin.requestNotifications().catch(() => undefined);
 }
 
-/** Mostra o aggiorna la notifica dell'allenamento. */
-export async function showWorkoutNotice(state: WorkoutNoticeState): Promise<void> {
+let last = '';
+
+/** Mostra o aggiorna la notifica dell'allenamento e l'orologio. Un modello uguale all'ultimo (es. cambia solo il battito) non si rimanda. */
+export async function showWorkoutNotice(state: WorkoutModel): Promise<void> {
   if (!workoutNoticeAvailable()) return;
+  const json = JSON.stringify(state);
+  if (json === last) return;
+  last = json;
   try {
-    askWorkoutNotice();
+    // il permesso si chiede solo ad allenamento iniziato, non aprendo l'app
+    if (state.started) askWorkoutNotice();
     await asking;
     await plugin.show(state);
   } catch (err) {
+    last = '';
     console.warn('Notifica allenamento non aggiornata', err);
   }
 }
 
+/** Comandi dalla notifica e dall'orologio non ancora confermati, e l'ultimo battito dell'orologio. */
+export async function pendingRemote(): Promise<Remote> {
+  if (!workoutNoticeAvailable()) return { commands: [] };
+  return plugin.pending().catch(() => ({ commands: [] }));
+}
+
+/** Un orologio associato ha l'app di Ferro? (vedi services/watch.ts) */
+export async function watchStatus(): Promise<{ installed: boolean }> {
+  return workoutNoticeAvailable() ? plugin.watchStatus() : { installed: false };
+}
+
+/** Avvisa quando arriva un comando o un battito; restituisce la funzione per smettere. */
+export function onWorkoutRemote(cb: () => void): () => void {
+  if (!workoutNoticeAvailable()) return () => undefined;
+  const handle = plugin.addListener('remote', cb);
+  return () => { void handle.then((h) => h.remove()).catch(() => undefined); };
+}
+
 export async function clearWorkoutNotice(): Promise<void> {
   if (!workoutNoticeAvailable()) return;
+  last = '';
   await plugin.clear().catch(() => undefined);
 }
 

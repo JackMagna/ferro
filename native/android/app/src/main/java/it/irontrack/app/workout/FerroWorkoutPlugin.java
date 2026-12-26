@@ -20,7 +20,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
-/** Ponte tra l'app web e la notifica dell'allenamento in corso (vedi WorkoutNotice) e gli allenamenti in Health Connect (HealthWorkout). */
+import org.json.JSONObject;
+
+/** Ponte tra l'app web e l'allenamento in corso (WorkoutStore: notifica e orologio) e gli allenamenti in Health Connect (HealthWorkout). */
 @CapacitorPlugin(
     name = "FerroWorkout",
     permissions = { @Permission(strings = { Manifest.permission.POST_NOTIFICATIONS }, alias = "notifications") }
@@ -30,6 +32,13 @@ public class FerroWorkoutPlugin extends Plugin {
     @Override
     public void load() {
         WorkoutNotice.appVisible = true;
+        WorkoutStore.listener = () -> notifyListeners("remote", new JSObject());
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        WorkoutStore.listener = null;
+        super.handleOnDestroy();
     }
 
     @Override
@@ -46,14 +55,34 @@ public class FerroWorkoutPlugin extends Plugin {
 
     @PluginMethod
     public void show(PluginCall call) {
-        WorkoutNotice.show(getContext(), call.getData());
+        WorkoutStore.setFromWeb(getContext(), call.getData());
         call.resolve();
     }
 
     @PluginMethod
     public void clear(PluginCall call) {
-        WorkoutNotice.clear(getContext());
+        WorkoutStore.clear(getContext());
         call.resolve();
+    }
+
+    /** Comandi dalla notifica e dall'orologio che la pagina non ha ancora confermato, e l'ultimo battito dell'orologio. */
+    @PluginMethod
+    public void pending(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("commands", WorkoutStore.queue(getContext()));
+        JSONObject hr = WorkoutStore.hr(getContext());
+        if (hr != null) r.put("hr", hr);
+        call.resolve(r);
+    }
+
+    /** { installed }: un orologio associato ha l'app di Ferro. */
+    @PluginMethod
+    public void watchStatus(PluginCall call) {
+        WatchLink.installed(getContext(), (installed) -> {
+            JSObject r = new JSObject();
+            r.put("installed", installed);
+            call.resolve(r);
+        });
     }
 
     @PluginMethod

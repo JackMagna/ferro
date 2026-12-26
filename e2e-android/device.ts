@@ -28,11 +28,7 @@ export async function launchFresh(device: AndroidDevice): Promise<Page> {
   // pm clear toglie anche i permessi: notifiche (Android 13+) e fotocamera si concedono in anticipo,
   // così il test non si ferma sulla richiesta del sistema
   for (const p of ['POST_NOTIFICATIONS', 'CAMERA']) await device.shell(`pm grant ${PKG} android.permission.${p}`).catch(() => undefined);
-  await device.shell(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
-  const webview = await device.webView({ pkg: PKG });
-  const page = await webview.page();
-  await page.waitForLoadState('domcontentloaded');
-  return page;
+  return relaunch(device);
 }
 
 /** Accesso Google nell'app: nella build di prova è un token finto per l'emulatore, l'utente lo sceglie il test. */
@@ -48,20 +44,32 @@ export const notifications = () => adb('shell', 'dumpsys', 'notification', '--no
 /** Tocca un pulsante della notifica di Ferro, come farebbe chi si allena: apre la tendina e, se serve, allarga la notifica. */
 export async function tapNotice(device: AndroidDevice, label: string) {
   await device.shell('cmd statusbar expand-notifications');
-  const button = { text: label };
+  await new Promise((r) => setTimeout(r, 1500));
   try {
-    await device.wait(button, { timeout: 4000 });
+    await device.tap({ text: label }, { timeout: 4000 });
   } catch {
-    await device.tap({ res: 'android:id/expand_button' }, { timeout: 5000 });
+    await device.tap({ res: 'android:id/expand_button' }, { timeout: 5000 }).catch(() => undefined);
+    await device.tap({ text: label }, { timeout: 5000 }).catch(async (e) => {
+      // TEMPORANEO: la tendina com'è, nel log
+      const png = (await device.screenshot()).toString('base64');
+      for (let n = 0; n * 50000 < png.length; n++) console.log(`TENDINA ${n} ${png.slice(n * 50000, (n + 1) * 50000)}`);
+      throw e;
+    });
   }
-  await device.tap(button, { timeout: 5000 });
   await device.shell('cmd statusbar collapse');
 }
 
-/** Riapre l'app tenendo i dati. */
+/** Apre l'app tenendo i dati. A volte Playwright non vede la WebView di un avvio: si riprova una volta da capo. */
 export async function relaunch(device: AndroidDevice): Promise<Page> {
-  await device.shell(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
-  const page = await (await device.webView({ pkg: PKG })).page();
+  const open = async (timeout: number) => {
+    await device.shell(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
+    return device.webView({ pkg: PKG }, { timeout });
+  };
+  const webview = await open(15_000).catch(async () => {
+    await device.shell(`am force-stop ${PKG}`);
+    return open(30_000);
+  });
+  const page = await webview.page();
   await page.waitForLoadState('domcontentloaded');
   return page;
 }

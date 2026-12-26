@@ -48,8 +48,9 @@ export async function tapNotice(device: AndroidDevice, label: string) {
   try {
     await device.tap({ text: label }, { timeout: 4000 });
   } catch {
+    // (il testo va descritto per intero: Android confronta tutta la riga, non un pezzo)
     // notifica chiusa: la freccia è sulla riga del titolo, a destra (le altre notifiche hanno la loro)
-    const { bounds } = await device.info({ res: 'android:id/title', text: /serie \d+ di|fatto/ });
+    const { bounds } = await device.info({ res: 'android:id/title', text: /.*(serie \d+ di|fatto).*/ });
     const width = Number(String(await device.shell('wm size')).match(/(\d+)x\d+\s*$/)?.[1] ?? 1080);
     await device.input.tap({ x: Math.round(width * 0.893), y: Math.round(bounds.y + bounds.height / 2) });
     await device.tap({ text: label }, { timeout: 5000 });
@@ -59,6 +60,8 @@ export async function tapNotice(device: AndroidDevice, label: string) {
 
 /** Apre l'app tenendo i dati. A volte Playwright non vede la WebView di un avvio: si riprova una volta da capo. */
 export async function relaunch(device: AndroidDevice): Promise<Page> {
+  // la WebView dell'avvio precedente resta in elenco per un attimo: agganciarla darebbe una pagina già chiusa
+  await expect.poll(() => device.webViews().filter((w) => w.pkg() === PKG).length, { timeout: 15_000 }).toBe(0);
   const open = async (timeout: number) => {
     await device.shell(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
     return device.webView({ pkg: PKG }, { timeout });

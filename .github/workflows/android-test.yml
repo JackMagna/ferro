@@ -59,8 +59,8 @@ jobs:
           disk-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
-          # in fondo gli arresti anomali, che i test da soli non spiegano
-          script: npx playwright test -c playwright.android.config.ts; esito=$?; adb logcat -b crash -d | tail -60; exit $esito
+          # in fondo arresti anomali e chiusure dell'app, che i test da soli non spiegano
+          script: npx playwright test -c playwright.android.config.ts; esito=$?; adb logcat -b crash -d | tail -60; adb logcat -b events -d | grep -E 'am_(kill|proc_died|proc_start|crash|anr|low_memory)' | grep -E 'it.irontrack|webview|low_memory' | tail -80; exit $esito
 
       - name: Rapporto
         if: always()

@@ -41,21 +41,32 @@ export async function loginAs(page: Page, user: TestUser) {
 /** Notifiche attive dell'app (testo grezzo di dumpsys). */
 export const notifications = () => adb('shell', 'dumpsys', 'notification', '--noredact').split('NotificationRecord').filter((r) => r.includes(`pkg=${PKG}`));
 
-/** Tocca un pulsante della notifica di Ferro, come farebbe chi si allena: apre la tendina e, se serve, allarga la notifica. */
+/**
+ * Tocca un pulsante della notifica di Ferro, come farebbe chi si allena: apre la tendina e, se la notifica è chiusa,
+ * la allarga con la freccia. Sull'emulatore la tendina a volte non si apre al primo colpo: si riprova.
+ */
 export async function tapNotice(device: AndroidDevice, label: string) {
-  await device.shell('cmd statusbar expand-notifications');
-  await new Promise((r) => setTimeout(r, 1500));
-  try {
-    await device.tap({ text: label }, { timeout: 4000 });
-  } catch {
-    // (il testo va descritto per intero: Android confronta tutta la riga, non un pezzo)
-    // notifica chiusa: la freccia è sulla riga del titolo, a destra (le altre notifiche hanno la loro)
-    const { bounds } = await device.info({ res: 'android:id/title', text: /.*(serie \d+ di|fatto).*/ });
-    const width = Number(String(await device.shell('wm size')).match(/(\d+)x\d+\s*$/)?.[1] ?? 1080);
-    await device.input.tap({ x: Math.round(width * 0.893), y: Math.round(bounds.y + bounds.height / 2) });
-    await device.tap({ text: label }, { timeout: 5000 });
+  for (let attempt = 1; ; attempt++) {
+    await device.shell('cmd statusbar expand-notifications');
+    await new Promise((r) => setTimeout(r, 1500));
+    const tapped = await device.tap({ text: label }, { timeout: 3000 }).then(() => true, () => false);
+    if (tapped) break;
+    try {
+      // La freccia è sulla riga del titolo, a destra; anche le altre notifiche ne hanno una, quindi si parte dal titolo.
+      // Il testo va descritto per intero: Android confronta tutta la riga, non un pezzo.
+      const { bounds } = await device.info({ res: 'android:id/title', text: /.*(serie \d+ di|fatto).*/ });
+      const width = Number(String(await device.shell('wm size')).match(/(\d+)x\d+\s*$/)?.[1] ?? 1080);
+      await device.input.tap({ x: Math.round(width * 0.893), y: Math.round(bounds.y + bounds.height / 2) });
+      await device.tap({ text: label }, { timeout: 5000 });
+      break;
+    } catch (e) {
+      if (attempt === 3) throw e;
+      await device.shell('cmd statusbar collapse');
+      await new Promise((r) => setTimeout(r, 1000));
+    }
   }
   await device.shell('cmd statusbar collapse');
+  await new Promise((r) => setTimeout(r, 800));
 }
 
 /** Apre l'app tenendo i dati. A volte Playwright non vede la WebView di un avvio: si riprova una volta da capo. */

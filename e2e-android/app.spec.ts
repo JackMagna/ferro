@@ -63,7 +63,8 @@ test.describe('App Android', () => {
     await expect.poll(() => notifications().join('\n')).toMatch(/Serie fatta/);
     await device.shell('input keyevent KEYCODE_HOME');
     await new Promise((r) => setTimeout(r, 2000));
-    await device.shell(`am kill ${PKG}`);
+    // `am kill` risparmia le app usate da poco: si chiude il processo da dentro (la build di prova lo permette)
+    await device.shell(`run-as ${PKG} sh -c 'kill -9 $(pidof ${PKG})'`);
     await expect.poll(async () => String(await device.shell(`pidof ${PKG} || true`)).trim(), { message: 'app chiusa' }).toBe('');
     await tapNotice(device, 'Serie fatta');
     await expect.poll(() => done3Notice(), { message: 'notifica aggiornata senza l\'app' }).toBe(true);

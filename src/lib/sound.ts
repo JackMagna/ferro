@@ -1,7 +1,7 @@
 /** Segnali sonori brevi con Web Audio (nessun file da scaricare) e vibrazione, entrambi disattivabili. */
 import { readJSON, writeJSON } from './storage';
 import { isPlus } from './plus';
-import { notesOf, type Note, type SoundPack } from './soundPacks';
+import { notesOf, type Cue, type Note, type SoundPack } from './soundPacks';
 
 export interface FeedbackPrefs {
   sound: boolean;
@@ -56,7 +56,7 @@ function play(n: Note) {
 
 /** Raccolta in uso: quella scelta con Plus, altrimenti la classica. */
 export const currentPack = (): SoundPack => (isPlus() ? prefs.pack : 'classico');
-const cue = (name: 'tick' | 'setDone' | 'restOver') => {
+const cue = (name: Cue) => {
   if (prefs.sound) notesOf(currentPack(), name).forEach(play);
 };
 
@@ -78,7 +78,8 @@ export function unlockAudio() {
 export const sound = {
   tick: () => cue('tick'),
   setDone: () => cue('setDone'),
-  restOver: () => cue('restOver')
+  restOver: () => cue('restOver'),
+  badge: () => cue('badge')
 };
 
 export function vibrate(pattern: number | number[]) {

@@ -16,3 +16,5 @@ export const PRIVACY_URL = page('/privacypolicy.html');
 export const LICENSES_URL = page('/licenze.html');
 export const NEWS_URL = page('/novita.html');
 export const GOOGLE_USER_DATA_POLICY = 'https://developers.google.com/terms/api-services-user-data-policy';
+/** Chi ha fatto Ferro, mostrato in «Account e dati» (lo stesso nome è in site/licenze.html). */
+export const CREATOR_NAME = 'Giacomo Magnani';

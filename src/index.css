@@ -332,6 +332,17 @@ html[data-mode="light"] .text-plate {
   color: var(--color-plate-text);
 }
 
+/* Badge appena preso: la casella entra con una molla, un anello si allarga dietro, poi arriva il testo */
+@keyframes badge-pop { from { transform: scale(0.4); opacity: 0; } }
+@keyframes badge-ring { from { transform: scale(0.9); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes badge-text { from { transform: translateY(12px); opacity: 0; } }
+.badge-pop { animation: badge-pop 620ms linear(0, 0.31 9%, 0.78 21%, 1.05 33%, 1.11 42%, 1.08 53%, 1.01 69%, 0.99 80%, 1) both; }
+.badge-ring {
+  position: absolute; inset: 0; border: 3px solid var(--color-plate); border-radius: 28%;
+  animation: badge-ring 700ms cubic-bezier(0.2, 0, 0, 1) 180ms both;
+}
+.badge-text { animation: badge-text 320ms cubic-bezier(0.05, 0.7, 0.1, 1) 260ms both; }
+
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }

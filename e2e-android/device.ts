@@ -48,13 +48,11 @@ export async function tapNotice(device: AndroidDevice, label: string) {
   try {
     await device.tap({ text: label }, { timeout: 4000 });
   } catch {
-    await device.tap({ res: 'android:id/expand_button' }, { timeout: 5000 }).catch(() => undefined);
-    await device.tap({ text: label }, { timeout: 5000 }).catch(async (e) => {
-      // TEMPORANEO: la tendina com'è, nel log
-      const png = (await device.screenshot()).toString('base64');
-      for (let n = 0; n * 50000 < png.length; n++) console.log(`TENDINA ${n} ${png.slice(n * 50000, (n + 1) * 50000)}`);
-      throw e;
-    });
+    // notifica chiusa: la freccia è sulla riga del titolo, a destra (le altre notifiche hanno la loro)
+    const { bounds } = await device.info({ res: 'android:id/title', text: /serie \d+ di|fatto/ });
+    const width = Number(String(await device.shell('wm size')).match(/(\d+)x\d+\s*$/)?.[1] ?? 1080);
+    await device.input.tap({ x: Math.round(width * 0.893), y: Math.round(bounds.y + bounds.height / 2) });
+    await device.tap({ text: label }, { timeout: 5000 });
   }
   await device.shell('cmd statusbar collapse');
 }

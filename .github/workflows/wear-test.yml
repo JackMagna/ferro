@@ -25,6 +25,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # senza copia locale Maven Central può rispondere 429 (troppe richieste) ai server di GitHub
+          cache: gradle
+          cache-dependency-path: |
+            native/android/wear/build.gradle
+            scripts/patch-android.mjs
+            bun.lock
 
       - name: Progetto Android
         run: |

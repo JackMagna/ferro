@@ -1,9 +1,18 @@
 export interface HrPoint { time: string; value: number }
 
-export function summarizeHeartRate(points: HrPoint[]): { avg: number; max: number } | null {
-  const v = points.map((p) => p.value).filter((n) => Number.isFinite(n) && n > 30 && n < 230);
-  if (v.length < 3) return null;
-  return { avg: Math.round(v.reduce((a, b) => a + b, 0) / v.length), max: Math.max(...v) };
+/** last: istante dell'ultimo battito letto, per capire se l'orologio ha già sincronizzato tutto l'allenamento. */
+export interface HeartRateSummary { avg: number; max: number; last?: number }
+
+export function summarizeHeartRate(points: HrPoint[]): HeartRateSummary | null {
+  const good = points.filter((p) => Number.isFinite(p.value) && p.value > 30 && p.value < 230);
+  if (good.length < 3) return null;
+  // reduce e non Math.max(...v): un allenamento lungo ha migliaia di battiti
+  const last = good.map((p) => Date.parse(p.time)).filter(Number.isFinite).reduce((a, b) => Math.max(a, b), 0);
+  return {
+    avg: Math.round(good.reduce((a, p) => a + p.value, 0) / good.length),
+    max: good.reduce((a, p) => Math.max(a, p.value), 0),
+    ...(last ? { last } : {})
+  };
 }
 
 /** Calorie dell'allenamento: formula di Keytel con la frequenza media, altrimenti 3,5 MET (pesi, intensità media). */

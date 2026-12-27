@@ -33,9 +33,12 @@ export function setGoogleHealthConnected(v: boolean) {
   notifyHealth();
 }
 
-/** autoMeals: invia i pasti a Google Health. È spento di default perché richiede un permesso in più. */
-export interface HealthPrefs { autoLog: boolean; autoMeals: boolean }
-export const getHealthPrefs = (): HealthPrefs => ({ autoLog: true, autoMeals: false, ...readJSON<Partial<HealthPrefs>>(PREFS_KEY, {}) });
+/**
+ * autoMeals: invia i pasti a Google Health. È spento di default perché richiede un permesso in più.
+ * autoHr: legge da solo il battito degli allenamenti appena l'orologio sincronizza.
+ */
+export interface HealthPrefs { autoLog: boolean; autoMeals: boolean; autoHr: boolean }
+export const getHealthPrefs = (): HealthPrefs => ({ autoLog: true, autoMeals: false, autoHr: true, ...readJSON<Partial<HealthPrefs>>(PREFS_KEY, {}) });
 export function setHealthPrefs(p: Partial<HealthPrefs>) {
   writeJSON(PREFS_KEY, { ...getHealthPrefs(), ...p });
   notifyHealth();

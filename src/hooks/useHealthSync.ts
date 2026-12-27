@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { FoodEntry, Measurement, WorkoutSession } from '../types';
 import type { AppDataActions } from './useAppData';
-import type { BodyEntry } from '../lib/healthMath';
+import type { BodyEntry, HeartRateSummary } from '../lib/healthMath';
+import { heartRateIsComplete, heartRateRetryDelay, sessionsWithoutHeartRate } from '../lib/autoHeartRate';
 import { newId } from '../lib/ids';
 import { watchSessions } from '../lib/watchImport';
 import { bodyAlreadyThere, measurementsForHealthConnect, sessionInHealthConnect, sessionOnGoogleHealth, sessionsForHealthConnect } from '../lib/healthTargets';
@@ -29,7 +30,7 @@ interface Args {
   notify: (message: string, kind?: 'success' | 'error') => void;
 }
 
-type HR = { avg: number; max: number } | null;
+type HR = HeartRateSummary | null;
 /** `undefined` = serve ricollegare Google (il permesso dura circa un'ora); non è un errore. */
 interface Ops {
   heartRate(s: WorkoutSession, interactive: boolean): Promise<HR | undefined>;
@@ -58,6 +59,7 @@ export function useHealthSync(args: Args) {
   const hcConnected = useSyncExternalStore(subscribeHealth, hc.isHealthConnectConnected);
   const autoLog = useSyncExternalStore(subscribeHealth, () => getHealthPrefs().autoLog);
   const autoMeals = useSyncExternalStore(subscribeHealth, () => getHealthPrefs().autoMeals);
+  const autoHr = useSyncExternalStore(subscribeHealth, () => getHealthPrefs().autoHr);
   const connected = source === 'googlehealth' ? ghConnected : source === 'healthconnect' ? hcConnected : false;
 
   const latest = useRef(args);
@@ -115,7 +117,8 @@ export function useHealthSync(args: Args) {
       let current = s;
       if (!s.avgBpm) {
         const hr = await GOOGLE.heartRate(s, interactive).catch(() => null); // la frequenza è un di più
-        if (hr) { patch.avgBpm = hr.avg; patch.maxBpm = hr.max; current = { ...s, ...patch }; }
+        // se l'orologio ha sincronizzato solo una parte, il battito arriva dopo (autoHeartRate)
+        if (hr && heartRateIsComplete(s, hr, Date.now())) { patch.avgBpm = hr.avg; patch.maxBpm = hr.max; current = { ...s, ...patch }; }
       }
       const id = await withGoogleToken((tk) => gh.logWorkout(tk, current, lastWeight()), interactive, 'health');
       if (id === undefined) { setNeedsAuth(true); return false; }
@@ -340,6 +343,47 @@ export function useHealthSync(args: Args) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source]);
 
+  /* ---- battito importato da solo: all'apertura, al ritorno nell'app e ogni tanto finché è aperta ---- */
+  const hrTried = useRef(new Map<string, number>());
+  const hrRunning = useRef(false);
+  useEffect(() => {
+    if (!ops || !connected || !autoHr || !args.consented) return;
+    let stopped = false;
+    // back = si torna nell'app, magari dopo aver sincronizzato l'orologio: si riprova subito
+    const pass = async (back: boolean) => {
+      if (stopped || hrRunning.current || document.visibilityState !== 'visible') return;
+      hrRunning.current = true;
+      const found: HeartRateSummary[] = [];
+      try {
+        for (const s of sessionsWithoutHeartRate(latest.current.sessions, Date.now())) {
+          const now = Date.now();
+          if (now - (hrTried.current.get(s.id) ?? 0) < (back ? 20_000 : heartRateRetryDelay(s, now))) continue;
+          hrTried.current.set(s.id, now);
+          const hr = await ops.heartRate(s, false).catch(() => null); // è un di più: nessun avviso di errore
+          if (stopped || hr === undefined) break; // undefined = il permesso Google è scaduto
+          if (!hr || !heartRateIsComplete(s, hr, now)) continue;
+          // nel frattempo può essere stato cancellato o avere già il battito
+          if (!latest.current.sessions.some((x) => x.id === s.id && !x.avgBpm)) continue;
+          latest.current.actions.updateSession(s.id, { avgBpm: hr.avg, maxBpm: hr.max });
+          found.push(hr);
+        }
+      } finally {
+        hrRunning.current = false;
+      }
+      if (found.length === 1) latest.current.notify(t('Frequenza importata: {avg} bpm medi, {max} massimi', { avg: found[0].avg, max: found[0].max }));
+      else if (found.length) latest.current.notify(t('Frequenza importata in {n} allenamenti', { n: found.length }));
+    };
+    const onVisible = () => void pass(true);
+    void pass(false);
+    const timer = setInterval(() => void pass(false), 60_000);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [ops, connected, autoHr, args.consented, args.sessions.length, tick]);
+
   const importBody = useCallback(async () => {
     if (!ops || source === 'none') return;
     setBusy(true);
@@ -421,11 +465,13 @@ export function useHealthSync(args: Args) {
     setSource: setHealthSource,
     connected,
     autoLog,
+    autoHr,
     autoMeals,
     busy,
     needsAuth,
     connect,
     disconnect,
+    setAutoHr: (v: boolean) => setHealthPrefs({ autoHr: v }),
     setAutoLog: (v: boolean) => {
       failed.current.clear();
       setHealthPrefs({ autoLog: v });

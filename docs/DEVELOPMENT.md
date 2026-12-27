@@ -64,6 +64,10 @@ The permission lasts about an hour: then "Reconnect Google Health" appears. Send
 (after enabling it you need to reconnect to accept the new permission). All the code is in `src/services/googleHealth.ts`
 and `src/lib/healthNutrition.ts`.
 
+Automatic heart rate (`src/lib/autoHeartRate.ts`, loop in `useHealthSync`): with Google Health or Health Connect connected, Ferro looks up
+the heart rate of the last 7 days' workouts on opening, on returning to the app and every 5 minutes while open. Average and maximum are saved
+only once the samples reach the end of the workout (after 12 hours a partial set is accepted). It can be turned off in *Health data*.
+
 ## Google Sheets and the coach's program
 
 The sheet must be shared with your account as **Editor**. In the app: *Program → Connect the coach's program*.

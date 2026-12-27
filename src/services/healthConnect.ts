@@ -3,7 +3,7 @@ import { workoutKind, workoutNotes, type WorkoutKind } from '../lib/workoutKind'
 import type { HealthSample } from '@capgo/capacitor-health';
 import type { WatchWorkout } from '../lib/watchImport';
 import type { FoodEntry, WorkoutSession } from '../types';
-import { isoDay, mergeBody, summarizeHeartRate, type BodyEntry } from '../lib/healthMath';
+import { isoDay, mergeBody, summarizeHeartRate, type BodyEntry, type HeartRateSummary } from '../lib/healthMath';
 import { mealInterval } from '../lib/nutrition';
 import { readJSON, writeJSON } from '../lib/storage';
 import { notifyHealth } from './health';
@@ -74,7 +74,7 @@ export function samplesToBody(weights: Sample[], fats: Sample[]): BodyEntry[] {
   );
 }
 
-export function samplesToHeartRate(samples: Sample[]): { avg: number; max: number } | null {
+export function samplesToHeartRate(samples: Sample[]): HeartRateSummary | null {
   return summarizeHeartRate(samples.map((s) => ({ time: s.startDate, value: s.value })));
 }
 
@@ -91,9 +91,10 @@ export async function readBody(days = 30): Promise<BodyEntry[]> {
   return samplesToBody(w.samples, f.samples);
 }
 
-export async function readHeartRate(session: WorkoutSession): Promise<{ avg: number; max: number } | null> {
+export async function readHeartRate(session: WorkoutSession): Promise<HeartRateSummary | null> {
   const { Health } = await plugin();
-  const { samples } = await Health.readSamples({ dataType: 'heartRate', ...range(session.startedAt, session.endedAt), limit: 2000 });
+  // limit 0 = tutti: con un battito al secondo un limite taglierebbe via l'inizio dell'allenamento
+  const { samples } = await Health.readSamples({ dataType: 'heartRate', ...range(session.startedAt, session.endedAt), limit: 0 });
   return samplesToHeartRate(samples);
 }
 

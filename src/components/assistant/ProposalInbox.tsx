@@ -23,12 +23,13 @@ interface Props {
   onDiscard: (id: string) => void;
 }
 
-/** Quello che Claude ha preparato: avviso in alto e pannello dove si guarda, si conferma o si scarta. */
+/** Quello che gli assistenti collegati hanno preparato: avviso in alto e pannello dove si guarda, si conferma o si scarta. */
 export function ProposalInbox({ proposals, meals, coachProgram, sheetConnected, onAccept, onAcceptMeal, onDiscard }: Props) {
   const [open, setOpen] = useState(false);
   const [mealId, setMealId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const n = proposals.length;
+  const authors = new Set(proposals.map((p) => p.by));
   const meal = proposals.find((p) => p.id === mealId && p.kind === 'meal');
 
   const run = async (fn: () => Promise<boolean>) => {
@@ -54,7 +55,7 @@ export function ProposalInbox({ proposals, meals, coachProgram, sheetConnected, 
         <div role="status" className="mb-5 flex items-center gap-3 rounded-2xl border border-plate/50 bg-plate/10 p-3">
           <ClipboardList className="h-6 w-6 shrink-0 text-plate" />
           <p className="min-w-0 flex-1 text-[15px]">
-            <span className="block font-semibold">{n === 1 ? t('Claude ha preparato una cosa') : t('Claude ha preparato {n} cose', { n })}</span>
+            <span className="block font-semibold">{authors.size > 1 ? t('{n} cose preparate dai tuoi assistenti', { n }) : n === 1 ? t('{nome} ha preparato una cosa', { nome: proposals[0].by }) : t('{nome} ha preparato {n} cose', { nome: proposals[0].by, n })}</span>
             <span className="block text-sm text-muted">{t('Controlla prima di salvare')}</span>
           </p>
           <Button size="sm" variant="primary" onClick={() => setOpen(true)}>{t('Vedi')}</Button>
@@ -62,12 +63,13 @@ export function ProposalInbox({ proposals, meals, coachProgram, sheetConnected, 
       )}
       <Sheet open={open && n > 0} onClose={() => setOpen(false)} title={t('Da confermare')}>
         <div className="space-y-4">
-          <p className="text-[15px] text-muted">{t('Queste cose le ha preparate Claude e possono contenere errori. Si salva solo quello che confermi.')}</p>
+          <p className="text-[15px] text-muted">{t('Queste cose le ha preparate un assistente e possono contenere errori. Si salva solo quello che confermi.')}</p>
           <ul className="space-y-3">
             {proposals.map((p) => (
               <li key={p.id} aria-label={titleOf(p)} className="space-y-3 rounded-2xl border border-line p-3 text-[15px]">
                 <div>
                   <p className="break-words font-semibold">{titleOf(p)}</p>
+                  {authors.size > 1 && <p className="break-words text-sm text-muted">{t('Preparato da {nome}', { nome: p.by })}</p>}
                   {p.kind !== 'program' && <p className="text-sm text-muted">{formatDate(p.data.date ?? todayISO(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>}
                 </div>
                 <Details p={p} />

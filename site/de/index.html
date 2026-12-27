@@ -77,6 +77,9 @@
    },
    "featureList": [
     "Trainingsplan aus dem Google Sheet des Coaches, Gewichte werden ins Sheet zurückgeschrieben",
+    "Sätze pro Seite, Dropsätze und Übungstausch",
+    "Sätze aus der Benachrichtigung in der Android-App",
+    "Fortschrittsfotos für den Coach",
     "Sätze, Gewichte, Pausentimer und Rekorde",
     "Timer für AMRAP, EMOM, Tabata und For Time",
     "Über 800 Übungen mit Fotos und Muskeln",
@@ -467,6 +470,7 @@ footer a { color: var(--muted); }
         <ul class="guide">
           <li><b>Anmeldung mit Google</b>: Name und E-Mail legen dein Konto an und speichern Plan, Trainings und Maße in deinem privaten Bereich.</li>
           <li><b>Google Sheets</b>: Ferro liest den Plan aus der Tabelle deines Coaches, die du verbindest, und schreibt deine Satzgewichte und Maße hinein. Andere Tabellen oder Dateien öffnet sie nicht.</li>
+          <li><b>Google Drive</b> (optional): Fortschrittsfotos, die du deinem Coach schickst, liegen in einem Ordner deines Drive. Ferro greift nur auf die Dateien zu, die es selbst anlegt.</li>
           <li><b>Google Health</b> (optional): importiert Gewicht, Körperfett und Herzfrequenz und speichert deine Trainings.</li>
         </ul>
         <p class="note">Ferro verkauft deine Daten nicht, nutzt sie nicht für Werbung und gibt sie nicht an Dritte weiter. Du kannst Google trennen und dein Konto jederzeit in der App löschen. Details in der <a href="/privacypolicy.html">Datenschutzerklärung (auf Italienisch)</a>.</p>
@@ -482,11 +486,11 @@ footer a { color: var(--muted); }
         <p class="lead">Ferro hat unten fünf Bereiche und ein Feld für Konto und Daten. Das findest du in jedem davon.</p>
       </div>
       <div class="tiles">
-        <article class="card"><span class="tag">Training</span><h3>Im Studio</h3><p>Der richtige Tag deines Plans, Übung für Übung: Sätze, vorgeschlagenes Gewicht, automatische Pause, Rekorde, Fotos und Muskeln jeder Übung. Timer für AMRAP und EMOM, Pulsgurt, heutige Kurse und ein Bonustag für das, was du ausgelassen hast.</p></article>
+        <article class="card"><span class="tag">Training</span><h3>Im Studio</h3><p>Der richtige Tag deines Plans, Übung für Übung: Sätze, vorgeschlagenes Gewicht, automatische Pause, Rekorde, Fotos und Muskeln jeder Übung. Timer für AMRAP und EMOM, Pulsgurt, heutige Kurse und ein Bonustag für das, was du ausgelassen hast. Sätze pro Seite, Dropsätze, Übungstausch im laufenden Training und die Notiz vom letzten Mal. In der Android-App hakst du den Satz auch in der Benachrichtigung ab.</p></article>
         <article class="card"><span class="tag">Plan</span><h3>Das Programm</h3><p>Der Plan, importiert aus dem Google Sheet deines Coaches, mit Hinweis bei Änderungen, oder von dir selbst erstellt. Tage, Sätze pro Woche, Pausen, Notizen, feste Kurse.</p></article>
-        <article class="card"><span class="tag">Mahlzeiten</span><h3>Was du isst</h3><p>Tagebuch mit Kalorien und Makros, Barcode, 150 gängige Lebensmittel schon fertig, Wasser, gespeicherte Mahlzeiten, der Ernährungsplan deiner Ernährungsberaterin und die Wochenübersicht zum Schicken.</p></article>
-        <article class="card"><span class="tag">Übungen</span><h3>Die Bibliothek</h3><p>Über 800 Übungen mit Fotos, Muskeln und Anleitungen. Ist das Foto einer Übung falsch, korrigierst du es mit einem Tippen, und die Korrektur hilft auch allen anderen.</p></article>
-        <article class="card"><span class="tag">Fortschritt</span><h3>Wie es läuft</h3><p>Verlauf der Einheiten, Entwicklung der Gewichte, Körpergewicht und Maße, Berichte der Körperanalyse. Du exportierst die Einheiten für Strava und Garmin.</p></article>
+        <article class="card"><span class="tag">Mahlzeiten</span><h3>Was du isst</h3><p>Tagebuch mit Kalorien und Makros, Barcode, 150 gängige Lebensmittel schon fertig, Wasser, gespeicherte Mahlzeiten, der Ernährungsplan deiner Ernährungsberaterin und die Wochenübersicht zum Schicken. Der Barcode-Scanner funktioniert auch auf dem iPhone, und du wählst die Gramm je Produkt.</p></article>
+        <article class="card"><span class="tag">Übungen</span><h3>Die Bibliothek</h3><p>Über 800 Übungen mit Fotos, Muskeln und Anleitungen. Ist das Foto einer Übung falsch, korrigierst du es mit einem Tippen, und die Korrektur hilft auch allen anderen. 111 Übungen haben außerdem eine Animation und eine Anleitung (auf Italienisch).</p></article>
+        <article class="card"><span class="tag">Fortschritt</span><h3>Wie es läuft</h3><p>Verlauf der Einheiten, Entwicklung der Gewichte, Körpergewicht und Maße, Berichte der Körperanalyse. Du exportierst die Einheiten für Strava und Garmin. Fotos für den Coach und Verlauf aus Strong oder Hevy importiert.</p></article>
         <article class="card"><span class="tag">Konto und Daten</span><h3>Alles im Griff</h3><p>Anmeldung mit Google oder ohne Konto, Google Health, Health Connect, Apple Health, Design und Farben, Backup in eine Datei und Löschen des Kontos, wann du willst.</p></article>
       </div>
     </div>
@@ -564,6 +568,7 @@ footer a { color: var(--muted); }
             </div>
           </div>
           <p class="note">Health Connect gibt es in der <a href="#installa">Android-App</a>: Ab Android 14 ist es schon auf dem Handy, auf älteren Versionen installierst du es kostenlos aus Google Play. Ferro fragt jede Berechtigung erst, wenn du die Funktion antippst, die sie braucht, und du kannst sie jederzeit in den Einstellungen von Health Connect entziehen.</p>
+          <p class="note">Mit verbundenem Health Connect kommen Durchschnitts- und Maximalpuls des Trainings von selbst, sobald die Uhr synchronisiert hat.</p>
           <p class="note"><b>Google Health</b> verbindet über die Website und das iPhone dasselbe Google-Konto. Google öffnet es erst nach einer Sicherheitsprüfung für alle: Vorerst ist es für eine Gruppe von Testkonten aktiv. Auf Android nutzt du Health Connect, das diese Grenze nicht hat.</p>
         </div>
         <div class="stage" style="width:min(100%,300px)">
@@ -662,6 +667,9 @@ footer a { color: var(--muted); }
           <div><dt>Maße und Berichte</dt><dd>Gewicht, Taille, Arme, Körperfett: von Hand, von der verbundenen Waage oder aus dem Bericht der Körperanalyse, mit demselben System wie beim Ernährungsplan.</dd></div>
           <div><dt>Rekorde und Verlauf</dt><dd>Jede neue Bestleistung wird gemeldet, während du noch unter der Hantel stehst. Der Verlauf lässt sich auch für Strava und Garmin exportieren.</dd></div>
           <div><dt>Android-Widgets</dt><dd>In der Android-App: der heutige Plan, die Mahlzeiten und ein Spruch zur Motivation, direkt auf dem Startbildschirm.</dd></div>
+          <div><dt>Sätze aus der Benachrichtigung</dt><dd>In der Android-App stehen „Satz fertig“, „+30 s“ und „Überspringen“ in der Trainingsbenachrichtigung, auch bei geschlossener App. Eigene Vibrationen für Sätze, Rekorde und Pausenende.</dd></div>
+          <div><dt>Fotos für den Coach</dt><dd>Wenn du willst, schickst du deinem Coach Fortschrittsfotos aus deinem Google Drive und entziehst den Zugriff jederzeit.</dd></div>
+          <div><dt>Du kommst von Strong oder Hevy?</dt><dd>Importiere deinen Trainingsverlauf, mit Vorschau und ohne Doppelte.</dd></div>
         </dl>
       </div>
     </div>
@@ -704,6 +712,7 @@ footer a { color: var(--muted); }
             <li>Keine Umstellung: Es geht mit dem Sheet los, das du schon nutzt</li>
             <li>Gewichte und Maße in deinen Spalten</li>
             <li>Kostenlos für dich und deine Athleten</li>
+            <li>Ein <a href="/coach/">Link oder QR-Code</a>, der den Plan bereits verbunden öffnet (Seite auf Italienisch)</li>
           </ul>
           <a class="btn btn--primary" data-contact="coach" href="#">Schreib uns</a>
           <p class="pending" data-contact-pending hidden>Der Kontakt für Coaches kommt bald.</p>

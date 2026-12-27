@@ -28,14 +28,17 @@ The app is available in English, Italian, Spanish, French and German.
 ### Workout tracker
 - Log sets, reps and weight, with an automatic **rest timer**, personal records and last session's notes in view.
 - Drop sets, left and right sides, and on-the-fly exercise swaps when a machine is taken.
+- In the Android app, **Set done**, **+30 s** and **Skip** are in the workout notification, with a distinct vibration for each event.
 - Timers for **AMRAP, EMOM, Tabata and For Time**; running, swimming and timed holds are tracked too.
-- Heart rate from a Bluetooth strap (Android app, or Chrome on Android and desktop).
+- Heart rate from a Bluetooth strap (Android app, or Chrome on Android and desktop), or imported automatically after the workout through Health Connect.
 - A bonus day that collects the exercises you skipped during the week.
 
 ### Training programs from Google Sheets
 - Import the program from the sheet your coach already uses: days, exercises, weekly sets and reps, loads, rest and notes.
 - Your weights and body measurements go back into the sheet. **The sets and reps your coach wrote stay as they are.**
 - When the coach changes the program, Ferro shows what changed before updating.
+- Send your coach **progress photos** from your own Google Drive, and remove their access at any time.
+- English sheets are understood too, such as a `Day` column or `Set 1, Set 2, Set 3` columns.
 - Coaches can send a link or a QR code that opens the program already connected.
 
 ### Exercise library
@@ -43,7 +46,7 @@ The app is available in English, Italian, Spanish, French and German.
 - 111 animated exercise guides (text in Italian) from the open [ferro-esercizi](https://github.com/JackMagna/ferro-esercizi) library.
 
 ### Nutrition and calorie tracking
-- Food diary with calories, macros and water, plus a **barcode scanner** backed by [Open Food Facts](https://world.openfoodfacts.org).
+- Food diary with calories, macros and water, plus a **barcode scanner** backed by [Open Food Facts](https://world.openfoodfacts.org), on iPhone too, with the grams of each product.
 - Your nutritionist's diet plan, turned into meals to tick off. There is no AI inside the app: it gives you a prompt to use with the service you prefer.
 
 ### Health and fitness integrations

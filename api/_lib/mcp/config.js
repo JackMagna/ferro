@@ -1,4 +1,4 @@
-// Indirizzi e impostazioni del collegamento con Claude (MCP). Nessun segreto qui: la chiave arriva da FERRO_MCP_KEY.
+// Indirizzi e impostazioni del collegamento con gli assistenti (MCP). Nessun segreto qui: la chiave arriva da FERRO_MCP_KEY.
 
 export const LETTURA = 'ferro.lettura';
 export const PROPOSTE = 'ferro.proposte';

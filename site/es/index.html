@@ -77,6 +77,9 @@
    },
    "featureList": [
     "Rutina importada del Google Sheet del entrenador, con los pesos escritos de vuelta en la hoja",
+    "Series por lado, dropsets y cambio de ejercicios",
+    "Series desde la notificación en la app de Android",
+    "Fotos de progreso para el entrenador",
     "Series, pesos, temporizador de descanso y récords",
     "Temporizadores para AMRAP, EMOM, Tabata y For Time",
     "Más de 800 ejercicios con fotos y músculos",
@@ -467,6 +470,7 @@ footer a { color: var(--muted); }
         <ul class="guide">
           <li><b>Inicio de sesión con Google</b>: tu nombre y correo crean tu cuenta y guardan rutina, entrenos y medidas en tu espacio privado.</li>
           <li><b>Google Sheets</b>: Ferro lee la rutina de la hoja del entrenador que conectas y escribe en ella las cargas de las series y las medidas. No abre otras hojas ni archivos.</li>
+          <li><b>Google Drive</b> (opcional): las fotos de progreso que decides enviar a tu entrenador se guardan en una carpeta de tu Drive. Ferro solo accede a los archivos que crea.</li>
           <li><b>Google Health</b> (opcional): importa peso, grasa corporal y frecuencia cardiaca, y registra los entrenos.</li>
         </ul>
         <p class="note">Ferro no vende tus datos, no los usa para publicidad ni los cede a terceros. Puedes desconectar Google y eliminar la cuenta desde la app cuando quieras. Detalles en la <a href="/privacypolicy.html">política de privacidad (en italiano)</a>.</p>
@@ -482,11 +486,11 @@ footer a { color: var(--muted); }
         <p class="lead">Ferro tiene cinco secciones abajo y un panel para la cuenta y los datos. Esto es lo que encuentras en cada una.</p>
       </div>
       <div class="tiles">
-        <article class="card"><span class="tag">Entrenamiento</span><h3>En el gimnasio</h3><p>El día correcto de la rutina, ejercicio por ejercicio: series, peso sugerido, descanso automático, récords, fotos y músculos de cada ejercicio. Temporizador para AMRAP y EMOM, banda de pulso, clases de hoy y día extra para lo que te saltaste.</p></article>
+        <article class="card"><span class="tag">Entrenamiento</span><h3>En el gimnasio</h3><p>El día correcto de la rutina, ejercicio por ejercicio: series, peso sugerido, descanso automático, récords, fotos y músculos de cada ejercicio. Temporizador para AMRAP y EMOM, banda de pulso, clases de hoy y día extra para lo que te saltaste. Series por lado, dropsets, cambio de ejercicio sobre la marcha y la nota de la última vez. En la app de Android también registras la serie desde la notificación.</p></article>
         <article class="card"><span class="tag">Rutina</span><h3>El programa</h3><p>La rutina importada del Google Sheet de tu entrenador, con aviso cuando cambia, o creada por ti. Días, series por semana, descansos, notas, clases y cursos fijos.</p></article>
-        <article class="card"><span class="tag">Comidas</span><h3>Lo que comes</h3><p>Diario con calorías y macros, código de barras, 150 alimentos comunes ya listos, agua, comidas guardadas, la dieta de tu nutricionista y el resumen de la semana para enviárselo.</p></article>
-        <article class="card"><span class="tag">Ejercicios</span><h3>La biblioteca</h3><p>Más de 800 ejercicios con fotos, músculos e instrucciones. Si la foto de un ejercicio está mal, la corriges con un toque, y la corrección ayuda también a los demás.</p></article>
-        <article class="card"><span class="tag">Progreso</span><h3>Cómo vas</h3><p>Historial de sesiones, evolución de los pesos, peso corporal y medidas, informes de bioimpedancia. Exportas las sesiones para Strava y Garmin.</p></article>
+        <article class="card"><span class="tag">Comidas</span><h3>Lo que comes</h3><p>Diario con calorías y macros, código de barras, 150 alimentos comunes ya listos, agua, comidas guardadas, la dieta de tu nutricionista y el resumen de la semana para enviárselo. El código de barras funciona también en iPhone y eliges los gramos de cada producto.</p></article>
+        <article class="card"><span class="tag">Ejercicios</span><h3>La biblioteca</h3><p>Más de 800 ejercicios con fotos, músculos e instrucciones. Si la foto de un ejercicio está mal, la corriges con un toque, y la corrección ayuda también a los demás. 111 ejercicios tienen además animación y explicación (en italiano).</p></article>
+        <article class="card"><span class="tag">Progreso</span><h3>Cómo vas</h3><p>Historial de sesiones, evolución de los pesos, peso corporal y medidas, informes de bioimpedancia. Exportas las sesiones para Strava y Garmin. Fotos para enviar a tu entrenador e historial importado de Strong o Hevy.</p></article>
         <article class="card"><span class="tag">Cuenta y datos</span><h3>Todo bajo control</h3><p>Acceso con Google o sin cuenta, Google Health, Health Connect, Apple Salud, tema y colores, copia de seguridad en un archivo y eliminación de la cuenta cuando quieras.</p></article>
       </div>
     </div>
@@ -564,6 +568,7 @@ footer a { color: var(--muted); }
             </div>
           </div>
           <p class="note">Health Connect está en la <a href="#installa">app de Android</a>: en Android 14 y posteriores ya viene en el teléfono; en versiones anteriores se instala gratis desde Google Play. Ferro pide cada permiso solo cuando tocas la función que lo usa, y puedes quitarlos cuando quieras desde los ajustes de Health Connect.</p>
+          <p class="note">Con Health Connect conectado, el pulso medio y máximo del entrenamiento llegan solos cuando el reloj ha sincronizado.</p>
           <p class="note"><b>Google Health</b>, desde la web y desde iPhone, conecta la misma cuenta de Google. Google solo lo abre a todos tras una revisión de seguridad: de momento está activo para un grupo de cuentas de prueba. En Android usa Health Connect, que no tiene este límite.</p>
         </div>
         <div class="stage" style="width:min(100%,300px)">
@@ -662,6 +667,9 @@ footer a { color: var(--muted); }
           <div><dt>Medidas e informes</dt><dd>Peso, cintura, brazos, masa grasa: a mano, desde la báscula conectada o desde el informe de bioimpedancia, con el mismo sistema que la dieta.</dd></div>
           <div><dt>Récords e historial</dt><dd>Cada nuevo máximo se señala mientras sigues bajo la barra. El historial también se exporta para Strava y Garmin.</dd></div>
           <div><dt>Widgets de Android</dt><dd>En la app de Android: la rutina de hoy, las comidas y una frase para motivarte, directamente en la pantalla de inicio.</dd></div>
+          <div><dt>Series desde la notificación</dt><dd>En la app de Android, «Serie hecha», «+30 s» y «Saltar» están en la notificación del entrenamiento, incluso con la app cerrada. Vibraciones distintas para series, récords y fin del descanso.</dd></div>
+          <div><dt>Fotos para tu entrenador</dt><dd>Si quieres, envías a tu entrenador las fotos de progreso desde tu Google Drive, y le quitas el acceso cuando quieras.</dd></div>
+          <div><dt>¿Vienes de Strong o Hevy?</dt><dd>Importas el historial de entrenamientos, con vista previa y sin duplicados.</dd></div>
         </dl>
       </div>
     </div>
@@ -704,6 +712,7 @@ footer a { color: var(--muted); }
             <li>Sin migración: se parte de la hoja que ya usas</li>
             <li>Pesos y medidas escritos en tus columnas</li>
             <li>Gratis para ti y para tus atletas</li>
+            <li>Un <a href="/coach/">enlace o un código QR</a> que abre la rutina ya conectada (página en italiano)</li>
           </ul>
           <a class="btn btn--primary" data-contact="coach" href="#">Escríbenos</a>
           <p class="pending" data-contact-pending hidden>El contacto para entrenadores llegará pronto.</p>

@@ -1,4 +1,4 @@
-// https://ferroworkout.com/mcp: il collegamento tra Claude e Ferro (Model Context Protocol, senza sessioni).
+// https://ferroworkout.com/mcp: il collegamento tra Ferro e Claude, ChatGPT o Gemini (Model Context Protocol, senza sessioni).
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { AMBITI, configurato, json, sito } from './_lib/mcp/config.js';
 import { chiChiama } from './_lib/mcp/oauth.js';

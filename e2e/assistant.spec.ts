@@ -28,30 +28,30 @@ test.afterAll(() => {
   globalThis.fetch = realFetch;
 });
 
-/** Apre la pagina di consenso come farebbe Claude. */
-async function openConsent(page: Page) {
+/** Apre la pagina di consenso come farebbe l'assistente. */
+async function openConsent(page: Page, app = { name: 'Claude', id: CLIENT, callback: CALLBACK }) {
   await page.route('**/api/oauth/**', async (route) => {
     const r = route.request();
     const res = await oauth.fetch(new Request(r.url(), { method: r.method(), headers: await r.allHeaders(), body: r.postData() ?? undefined }));
     await route.fulfill({ status: res.status, contentType: 'application/json', body: await res.text() });
   });
-  await page.route(`${CALLBACK}**`, (route) => route.fulfill({ body: 'Tornato in Claude' }));
+  await page.route(`${app.callback}**`, (route) => route.fulfill({ body: 'Tornato' }));
   const verifier = randomBytes(40).toString('base64url');
   const q = new URLSearchParams({
-    client_id: CLIENT, redirect_uri: CALLBACK, response_type: 'code', state: 'stato', resource: `${SITE}/mcp`,
+    client_id: app.id, redirect_uri: app.callback, response_type: 'code', state: 'stato', resource: `${SITE}/mcp`,
     code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256'
   });
   await page.goto(`collega.html?${q}`);
-  await expect(page.getByRole('heading', { name: 'Collegare Claude a Ferro?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Collegare ${app.name} a Ferro?` })).toBeVisible();
   return verifier;
 }
 
 /** Tocca «Collega» e scambia il codice con il gettone. */
-async function connect(page: Page, verifier: string): Promise<string> {
+async function connect(page: Page, verifier: string, app = { id: CLIENT, callback: CALLBACK }): Promise<string> {
   await page.getByRole('button', { name: 'Collega', exact: true }).click();
-  await page.waitForURL(`${CALLBACK}**`);
+  await page.waitForURL(`${app.callback}**`);
   const code = new URL(page.url()).searchParams.get('code')!;
-  const res = await oauth.fetch(new Request(`${SITE}/api/oauth/token`, { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', client_id: CLIENT, redirect_uri: CALLBACK, code, code_verifier: verifier }) }));
+  const res = await oauth.fetch(new Request(`${SITE}/api/oauth/token`, { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', client_id: app.id, redirect_uri: app.callback, code, code_verifier: verifier }) }));
   expect(res.status).toBe(200);
   return ((await res.json()) as { access_token: string }).access_token;
 }
@@ -158,6 +158,23 @@ test('senza accesso chiede di entrare; senza consenso sanitario quei dati restan
   await page.getByRole('checkbox', { name: /Preparare cose da confermare/ }).uncheck();
   const token = await connect(page, verifier);
   expect((await use(token, 'get_overview')).access).toEqual({ workouts_and_program: true, health_and_food: false, proposals: false });
+  expect(pageErrors).toEqual([]);
+});
+
+test('Gemini: il consenso dice che i dati vanno a Google, l’avviso dice chi ha preparato', async ({ page, pageErrors }) => {
+  await page.goto('./');
+  await loginWithGoogle(page, MARIO);
+  const callback = 'https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-123-localhost';
+  const verifier = await openConsent(page, { name: 'Gemini', id: 'gemini', callback });
+  await expect(page.getByText(/Quello che Gemini legge passa a Google/)).toBeVisible();
+  const token = await connect(page, verifier, { id: 'gemini', callback });
+  await use(token, 'propose_workout', { date: today(), title: 'Corsa', exercises: [{ name: 'Corsa', sets: [{ duration_sec: 1800, distance_m: 5000 }] }] });
+  await page.goto('./');
+  await expect(page.getByText('Gemini ha preparato una cosa')).toBeVisible();
+  const account = await openAccount(page);
+  await account.getByText('Come si collega').click();
+  await account.getByText('Poi accedi a Ferro').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'e2e-results/assistenti-collega.png' });
   expect(pageErrors).toEqual([]);
 });
 

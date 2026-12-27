@@ -101,18 +101,23 @@ In `users/{uid}.photos` restano solo date, note e id dei file. Serve l'**API di 
   Ferro mostra sempre il pasto da confermare. Le istruzioni per l'assistente sono in `MEAL_LINK_PROMPT`: se cambia il formato, cambiano insieme.
   Il link apre l'app Android solo dalle versioni con il percorso `/pasto` nel manifest (`scripts/patch-android.mjs`).
 
-## Collegamento con Claude (MCP)
+## Collegamento con Claude, ChatGPT e Gemini (MCP)
 
-La persona aggiunge `https://ferroworkout.com/mcp` come connettore personalizzato in Claude, entra in Ferro e sceglie i permessi. Codice in `api/_lib/mcp/`.
+La persona aggiunge `https://ferroworkout.com/mcp` come connettore personalizzato nell'assistente, entra in Ferro e sceglie i permessi. Codice in `api/_lib/mcp/`.
 
 - **Attivazione**: su Vercel serve `FERRO_MCP_KEY` (32 byte, comando in `.env.example`), più `VITE_FIREBASE_API_KEY` che c'è già. Senza chiave il server risponde 503.
   Cambiare la chiave scollega tutti.
-- **Accesso** (`oauth.js`, pagina `/collega/` in `src/collega/`): OAuth 2.1 con PKCE. Sono ammesse solo le applicazioni ufficiali di Claude (`claude.ai/oauth/…`).
+- **Accesso** (`oauth.js`, pagina `/collega/` in `src/collega/`): OAuth 2.1 con PKCE. Sono ammesse solo le applicazioni ufficiali: nessun altro può usare la pagina di consenso di Ferro.
+  Claude e ChatGPT si presentano con la loro scheda pubblica (`claude.ai/oauth/…`, `chatgpt.com/oauth/…`). Gemini pretende la registrazione (`/api/oauth/registra`):
+  non salva niente e riconosce Google dall'indirizzo di ritorno `…/user_bound_custom-mcp-<account>-ferroworkout_com`, da aggiornare se cambia il dominio.
+  Il gettone di rinnovo cambia a ogni uso, tranne per Gemini: Google chiede di non cambiarlo.
   I gettoni sono cifrati e contengono l'accesso Firebase della persona: nessuna chiave di amministrazione, valgono sempre le regole di `firestore.rules`.
 - **Permessi** in `users/{uid}.assistants.{id}`, riletti a ogni richiesta: togliere il campo scollega subito. I dati sulla salute vogliono sia il consenso di Ferro sia quello del collegamento.
 - **Strumenti** (`strumenti.js`): quelli `get_*` e `search_*` leggono; quelli `propose_*` scrivono solo in `users/{uid}.proposals`.
   L'app rilegge tutto da capo (`src/lib/assistant.ts`) e salva dopo la conferma (`src/components/assistant/`). Uno strumento nuovo che scrive segue la stessa strada.
-- **Scheda del coach**: Claude non la modifica e non scrive nel foglio. Una scheda sua prende il posto di quella attuale, che resta in `previousProgram` e si riprende da Scheda.
+- **Scheda del coach**: l'assistente non la modifica e non scrive nel foglio. Una scheda sua prende il posto di quella attuale, che resta in `previousProgram` e si riprende da Scheda.
+- **Chi può usarlo** (dicembre 2026): Claude con i connettori personalizzati; ChatGPT, per OpenAI, con i piani Business, Enterprise ed Edu; Gemini, per Google,
+  dai 18 anni, negli Stati Uniti e in inglese. Alcuni account fuori da questi limiti hanno già la voce.
 - **Prove**: `src/lib/__tests__/mcp.test.ts` e `e2e/assistant.spec.ts` (con gli emulatori: `FERRO_MCP_EMULATOR=1`, ignorato su Vercel).
 
 ## Firebase

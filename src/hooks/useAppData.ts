@@ -24,10 +24,10 @@ export interface AppData {
   consent: HealthConsent | null;
   /** foto per il coach (solo con account): non vanno nel backup */
   photos: PhotoShare;
-  /** collegamento con Claude (solo con account), scritto dal server del sito: non va nel backup */
+  /** collegamento con gli assistenti (solo con account), scritto dal server del sito: non va nel backup */
   assistants: AssistantGrant[];
   proposals: Proposal[];
-  /** la scheda sostituita da una preparata da Claude, per riprenderla */
+  /** la scheda sostituita da una preparata da un assistente, per riprenderla */
   previousProgram: WorkoutProgram | null;
 }
 
@@ -58,7 +58,7 @@ export interface AppDataActions {
   /** null = cancella tutto, consenso compreso */
   savePhotos(p: PhotoShare | null): void;
   importAll(data: Omit<AppData, 'ready' | CloudOnly>): Promise<void>;
-  /** toglie proposte di Claude, confermate o scartate */
+  /** toglie proposte degli assistenti, confermate o scartate */
   removeProposals(ids: string[]): void;
   revokeAssistant(id: string): void;
   /** sostituisce la scheda tenendo da parte quella attuale */
@@ -324,7 +324,7 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
         void setDoc(doc(db, 'users', uid), { consent: { health: c ?? deleteField() } }, { merge: true }).catch(fail(t('Salvataggio del consenso non riuscito')));
       } else if (c) writeLocalConsent(c);
       else clearLocalConsent();
-      // senza consenso anche Claude smette di leggere i dati sulla salute, e un consenso nuovo non glieli ridà da solo
+      // senza consenso anche gli assistenti smettono di leggere i dati sulla salute, e un consenso nuovo non glieli ridà da solo
       const readers = c ? [] : data.assistants.filter((a) => a.health);
       if (uid && readers.length) {
         void setDoc(doc(db, 'users', uid), { assistants: Object.fromEntries(readers.map((a) => [a.id, { health: false }])) }, { merge: true }).catch(fail(t('Aggiornamento non riuscito')));

@@ -77,6 +77,9 @@
    },
    "featureList": [
     "Program imported from your coach's Google Sheet, with loads written back into the sheet",
+    "Left and right sides, drop sets and exercise swaps",
+    "Sets from the notification in the Android app",
+    "Progress photos for your coach",
     "Sets, loads, rest timer and personal records",
     "Timers for AMRAP, EMOM, Tabata and For Time",
     "More than 800 exercises with photos and muscles",
@@ -467,6 +470,7 @@ footer a { color: var(--muted); }
         <ul class="guide">
           <li><b>Sign in with Google</b>: your name and email create your account and keep your program, workouts and measurements in your private space.</li>
           <li><b>Google Sheets</b>: Ferro reads the program from the coach's sheet you connect and writes your set loads and measurements back into it. It opens no other sheets or files.</li>
+          <li><b>Google Drive</b> (optional): the progress photos you choose to send your coach are kept in a folder of your Drive. Ferro only accesses the files it creates.</li>
           <li><b>Google Health</b> (optional): imports weight, body fat and heart rate, and records your workouts.</li>
         </ul>
         <p class="note">Ferro does not sell your data, does not use it for advertising and does not share it with third parties. You can disconnect Google and delete your account from the app at any time. Details in the <a href="/privacypolicy.html">privacy policy (in Italian)</a>.</p>
@@ -482,11 +486,11 @@ footer a { color: var(--muted); }
         <p class="lead">Ferro has five sections at the bottom and a panel for account and data. Here's what you'll find in each one.</p>
       </div>
       <div class="tiles">
-        <article class="card"><span class="tag">Workout</span><h3>At the gym</h3><p>The right day of your program, exercise by exercise: sets, suggested load, automatic rest, records, photos and muscles for each exercise. Timer for AMRAP and EMOM, heart rate strap, today's classes and a bonus day for what you skipped.</p></article>
+        <article class="card"><span class="tag">Workout</span><h3>At the gym</h3><p>The right day of your program, exercise by exercise: sets, suggested load, automatic rest, records, photos and muscles for each exercise. Timer for AMRAP and EMOM, heart rate strap, today's classes and a bonus day for what you skipped. Left and right sides, drop sets, on-the-fly exercise swaps and last session's note. In the Android app you can also log a set from the notification.</p></article>
         <article class="card"><span class="tag">Program</span><h3>The plan</h3><p>The program imported from your coach's Google Sheet, with an alert when it changes, or one you build yourself. Days, sets per week, rest times, notes, regular classes and courses.</p></article>
-        <article class="card"><span class="tag">Meals</span><h3>What you eat</h3><p>Food diary with calories and macros, barcode scanner, 150 common foods ready to use, water, saved meals, your nutritionist's diet plan and a weekly summary to send her.</p></article>
-        <article class="card"><span class="tag">Exercises</span><h3>The library</h3><p>More than 800 exercises with photos, muscles and instructions. If an exercise has the wrong photo, you fix it with one tap, and the fix helps everyone else too.</p></article>
-        <article class="card"><span class="tag">Progress</span><h3>How you're doing</h3><p>Session history, load trends, weight and body measurements, body composition reports. Export your sessions for Strava and Garmin.</p></article>
+        <article class="card"><span class="tag">Meals</span><h3>What you eat</h3><p>Food diary with calories and macros, barcode scanner, 150 common foods ready to use, water, saved meals, your nutritionist's diet plan and a weekly summary to send her. The barcode scanner works on iPhone too, and you choose the grams of each product.</p></article>
+        <article class="card"><span class="tag">Exercises</span><h3>The library</h3><p>More than 800 exercises with photos, muscles and instructions. If an exercise has the wrong photo, you fix it with one tap, and the fix helps everyone else too. 111 exercises also have an animation and a guide (in Italian).</p></article>
+        <article class="card"><span class="tag">Progress</span><h3>How you're doing</h3><p>Session history, load trends, weight and body measurements, body composition reports. Export your sessions for Strava and Garmin. Photos to send your coach, and history imported from Strong or Hevy.</p></article>
         <article class="card"><span class="tag">Account and data</span><h3>Everything under control</h3><p>Sign in with Google or without an account, Google Health, Health Connect, Apple Health, theme and colors, backup to a file and account deletion whenever you want.</p></article>
       </div>
     </div>
@@ -564,6 +568,7 @@ footer a { color: var(--muted); }
             </div>
           </div>
           <p class="note">Health Connect is in the <a href="#installa">Android app</a>: on Android 14 and later it's already on your phone, on earlier versions you install it for free from Google Play. Ferro asks for each permission only when you tap the feature that uses it, and you can revoke them anytime in the Health Connect settings.</p>
+          <p class="note">With Health Connect connected, the average and maximum heart rate of a workout arrive by themselves once your watch has synced.</p>
           <p class="note"><b>Google Health</b>, from the website and from iPhone, connects the same Google account. Google opens it to everyone only after a security review: for now it's active for a group of test accounts. On Android, use Health Connect, which has no such limit.</p>
         </div>
         <div class="stage" style="width:min(100%,300px)">
@@ -662,6 +667,9 @@ footer a { color: var(--muted); }
           <div><dt>Measurements and reports</dt><dd>Weight, waist, arms, body fat: by hand, from a connected scale or from a body composition report, the same way as the diet plan.</dd></div>
           <div><dt>Records and history</dt><dd>Every new personal best is flagged while you're still under the bar. Your history also exports to Strava and Garmin.</dd></div>
           <div><dt>Android widgets</dt><dd>In the Android app: today's workout, your meals and a quote to motivate you, right on your Home screen.</dd></div>
+          <div><dt>Sets from the notification</dt><dd>In the Android app, “Set done”, “+30 s” and “Skip” are in the workout notification, even with the app closed. Different vibrations for sets, records and the end of rest.</dd></div>
+          <div><dt>Photos for your coach</dt><dd>If you want, send your coach progress photos from your own Google Drive, and remove their access whenever you like.</dd></div>
+          <div><dt>Coming from Strong or Hevy?</dt><dd>Import your workout history, with a preview and no duplicates.</dd></div>
         </dl>
       </div>
     </div>
@@ -704,6 +712,7 @@ footer a { color: var(--muted); }
             <li>No migration: start from the sheet you already use</li>
             <li>Loads and measurements written in your columns</li>
             <li>Free for you and your athletes</li>
+            <li>A <a href="/coach/">link or QR code</a> that opens the program already connected (page in Italian)</li>
           </ul>
           <a class="btn btn--primary" data-contact="coach" href="#">Get in touch</a>
           <p class="pending" data-contact-pending hidden>The contact for coaches is coming soon.</p>

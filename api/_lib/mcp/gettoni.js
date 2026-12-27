@@ -1,5 +1,5 @@
 // Gettoni cifrati (JWE): il server non conserva nessuna credenziale. Dentro c'è l'accesso Firebase della singola persona,
-// leggibile solo con FERRO_MCP_KEY: chi tiene il gettone (Claude) non può aprirlo né usarlo altrove.
+// leggibile solo con FERRO_MCP_KEY: chi tiene il gettone (Claude, ChatGPT, Gemini) non può aprirlo né usarlo altrove.
 import { EncryptJWT, jwtDecrypt } from 'jose';
 import { chiaveGettoni, risorsa } from './config.js';
 

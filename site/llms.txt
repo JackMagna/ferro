@@ -8,9 +8,10 @@ Key facts:
 - Platforms: Android app (APK from the website, not on Google Play yet) and web app (PWA) for iPhone, iPad, Android and computers. There is no native iOS app: on iPhone it is added to the Home Screen from Safari.
 - Languages: Italian, English, Spanish, French, German. The animated exercise guides are in Italian only.
 - Program: imported from the coach's Google Sheet (days, exercises, weekly sets and reps, loads, rest, notes) or created in the app. The coach only has to share the sheet with edit permission. The coach's own sets and reps stay as they are.
-- Workout: sets, reps, weight, automatic rest timer, personal records, drop sets, exercise swaps, timers for AMRAP, EMOM, Tabata and For Time, running, swimming and timed holds, Bluetooth heart rate strap (not on iPhone).
-- Exercises: more than 800 with photos and muscles.
-- Nutrition: food diary with calories, macros and water, barcode scanner based on Open Food Facts, and the user's own diet plan. There is no AI inside the app.
+- Workout: sets, reps, weight, automatic rest timer, personal records, drop sets, exercise swaps, timers for AMRAP, EMOM, Tabata and For Time, running, swimming and timed holds, Bluetooth heart rate strap (not on iPhone). In the Android app a set can be logged from the workout notification, and heart rate is imported after the workout through Health Connect.
+- Exercises: more than 800 with photos and muscles, 111 of them with an animated guide in Italian.
+- Coach: progress photos can be sent to the coach from the athlete's own Google Drive, and access can be removed at any time.
+- Nutrition: food diary with calories, macros and water, barcode scanner (iPhone included) based on Open Food Facts, and the user's own diet plan. There is no AI inside the app.
 - Integrations: Health Connect (Android app), Apple Health (through two iPhone Shortcuts), import from Strong and Hevy, TCX export for Strava and Garmin. Google Health is limited to test accounts until Google completes its review.
 - Data: without an account it stays on the device; with a Google or email account it syncs to a private space. It can be exported and deleted at any time.
 - License: GPL-3.0-or-later.

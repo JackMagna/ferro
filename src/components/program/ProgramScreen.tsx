@@ -29,7 +29,7 @@ interface Props {
   onLogin: () => void;
   startEditing?: boolean;
   onEditingConsumed?: () => void;
-  /** la scheda messa da parte quando se n'è usata una preparata da Claude */
+  /** la scheda messa da parte quando se n'è usata una preparata da un assistente */
   previousProgram?: WorkoutProgram | null;
   onRestorePrevious?: () => void;
   /** Link della scheda mandato dal coach: apre subito la lettura del foglio. */

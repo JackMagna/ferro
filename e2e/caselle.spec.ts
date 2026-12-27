@@ -127,3 +127,19 @@ test('dito fermo sul +, tastiera chiusa con Indietro, titolo in vista cambiando 
   const dock = await page.locator('.app-header').evaluate((el) => el.getBoundingClientRect().bottom);
   expect(title.y).toBeGreaterThanOrEqual(dock + 64);
 });
+
+test('mentre si scrivono le ripetizioni il campo resta in vista', async ({ page }) => {
+  await openGuest(page);
+  const reps = page.locator('.stepper input').first();
+  // come sul telefono: la tastiera restringe la pagina con il campo appena sopra il bordo
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await page.waitForTimeout(700);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ ...size, height: size.height - 300 });
+  await page.locator('.stepper').first().getByRole('button', { name: 'Scrivi' }).click();
+  await page.waitForTimeout(600);
+  const box = (await reps.boundingBox())!;
+  const dock = (await page.locator('.cell-dock').boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(dock.y + 12);
+  await page.setViewportSize(size);
+});

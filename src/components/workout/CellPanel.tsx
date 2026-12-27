@@ -152,7 +152,7 @@ export const CellPanel = forwardRef<CellPanelHandle, Props>(function CellPanel(p
             </div>
           </div>
           <div ref={mini} aria-hidden="true" className="absolute right-[18px] top-0 flex flex-col justify-center text-right text-sm leading-tight opacity-0" style={{ height: CLOSED }}>
-            <b className={`truncate font-semibold ${hot ? 'text-plate-text' : ''}`}>{record ? t('Nuovo record') : showLoad ? short : label}</b>
+            <b className={`truncate font-semibold ${hot ? 'text-plate-text' : ''}`}>{record ? t('Nuovo record') : showLoad ? short : left === 0 ? t('Recupero finito') : label}</b>
             <span className="truncate text-muted">{exerciseName}</span>
           </div>
         </div>

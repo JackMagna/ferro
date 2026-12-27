@@ -273,7 +273,7 @@ export function buildIcs(lessons: Lesson[], now = new Date()): string {
 /** Link «Aggiungi a Google Calendar» (modulo precompilato, nessun accesso al calendario da parte di Ferro). */
 export function googleCalendarUrl(l: Lesson, now = new Date()): string {
   const { start, end } = lessonTimes(l, now);
-  const params = new URLSearchParams({ action: 'TEMPLATE', text: l.title, dates: `${floating(start)}/${floating(end)}`, details: 'Da Ferro' });
+  const params = new URLSearchParams({ action: 'TEMPLATE', text: l.title, dates: `${floating(start)}/${floating(end)}`, details: t('Da Ferro') });
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   if (tz) params.set('ctz', tz);
   if (l.place) params.set('location', l.place);

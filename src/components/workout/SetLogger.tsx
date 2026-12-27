@@ -85,7 +85,7 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
           <span>{position}</span>
           <span aria-hidden="true">·</span>
-          <span>{SECTION_LABELS[exercise.sectionType]}</span>
+          <span>{t(SECTION_LABELS[exercise.sectionType])}</span>
           <span aria-hidden="true">·</span>
           <span>{t('Recupero {time}', { time: exercise.restTimeSec >= 60 ? `${Math.round((exercise.restTimeSec / 60) * 10) / 10} min` : `${exercise.restTimeSec} s` })}</span>
         </div>

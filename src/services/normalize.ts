@@ -1,6 +1,7 @@
 import type { BlockFormat, DietDay, DietPlan, FoodEntry, Measurement, MealType, PlanMeal, ProgramBlock, ProgramExercise, ScoreKind, SavedFood, Side, SavedMeal, WaterLog, WorkoutProgram, WorkoutSession } from '../types';
 import { DEFAULT_PROGRAM } from '../data/defaultProgram';
 import { volumeOf } from '../lib/stats';
+import { t } from '../lib/i18n';
 
 /** Carichi scritti nel foglio: { settimana: [kg…] }, solo numeri positivi */
 function normalizeSheetLoads(v: unknown): Record<number, number[]> | undefined {
@@ -42,7 +43,7 @@ export function normalizeSession(raw: Loose, fallbackId?: string): WorkoutSessio
   const rawSets = (Array.isArray(raw.sets) ? raw.sets : Array.isArray(raw.completedSets) ? raw.completedSets : []) as Loose[];
   const sets = rawSets.map((s) => ({
     exerciseId: str(s.exerciseId),
-    exerciseName: str(s.exerciseName, 'Esercizio'),
+    exerciseName: str(s.exerciseName, t('Esercizio')),
     setIndex: num(s.setIndex),
     weightKg: num(s.weightKg),
     reps: num(s.reps),
@@ -64,7 +65,7 @@ export function normalizeSession(raw: Loose, fallbackId?: string): WorkoutSessio
     startedAt,
     endedAt,
     dayId: str(raw.dayId),
-    dayTitle: str(raw.dayTitle, 'Allenamento'),
+    dayTitle: str(raw.dayTitle, t('Allenamento')),
     weekNumber: num(raw.weekNumber, 1),
     durationMinutes,
     totalVolumeKg: num(raw.totalVolumeKg) || volumeOf(sets),
@@ -73,7 +74,7 @@ export function normalizeSession(raw: Loose, fallbackId?: string): WorkoutSessio
       ? {
           blockResults: blockResults.map((b) => ({
             blockId: str(b.blockId),
-            title: str(b.title, 'Blocco'),
+            title: str(b.title, t('Blocco')),
             kind: SCORES.includes(b.kind as never) ? (b.kind as ScoreKind) : 'fatto',
             timeSec: posNum(b.timeSec),
             rounds: posNum(b.rounds),
@@ -84,7 +85,7 @@ export function normalizeSession(raw: Loose, fallbackId?: string): WorkoutSessio
         }
       : {}),
     ...(notes.some((n) => str(n.text).trim())
-      ? { notes: notes.filter((n) => str(n.text).trim()).map((n) => ({ exerciseId: str(n.exerciseId), exerciseName: str(n.exerciseName, 'Esercizio'), text: str(n.text).trim() })) }
+      ? { notes: notes.filter((n) => str(n.text).trim()).map((n) => ({ exerciseId: str(n.exerciseId), exerciseName: str(n.exerciseName, t('Esercizio')), text: str(n.text).trim() })) }
       : {}),
     avgBpm: raw.avgBpm === undefined ? undefined : num(raw.avgBpm),
     maxBpm: raw.maxBpm === undefined ? undefined : num(raw.maxBpm),
@@ -167,11 +168,11 @@ export function normalizeProgram(raw: unknown): WorkoutProgram {
     },
     days: p.days.map((d, di) => ({
       id: str(d.id, `giorno-${di + 1}`),
-      title: str(d.title, `Giorno ${di + 1}`),
+      title: str(d.title, t('Giorno {n}', { n: di + 1 })),
       subtitle: str(d.subtitle) || undefined,
       exercises: (Array.isArray(d.exercises) ? d.exercises : []).map((e: Partial<ProgramExercise>, ei) => ({
         id: str(e.id, `ex-${di + 1}-${ei + 1}`),
-        name: str(e.name, 'Esercizio'),
+        name: str(e.name, t('Esercizio')),
         libraryId: str(e.libraryId) || undefined,
         linkedBy: e.linkedBy === 'utente' || e.linkedBy === 'comunita' ? e.linkedBy : undefined,
         note: str(e.note) || undefined,
@@ -200,7 +201,7 @@ export function normalizeMeal(raw: Loose, fallbackId?: string): FoodEntry {
     id: str(raw.id) || fallbackId || `meal-${Date.now()}`,
     date: str(raw.date) || new Date().toISOString().slice(0, 10),
     mealType: mealType(raw.mealType),
-    name: str(raw.name, 'Pasto'),
+    name: str(raw.name, t('Pasto')),
     kcal: Math.max(0, num(raw.kcal)),
     proteinG: optNum(raw.proteinG),
     carbsG: optNum(raw.carbsG),
@@ -225,7 +226,7 @@ export function normalizeDietPlan(raw: unknown): DietPlan | null {
   const p = raw as Partial<DietPlan> | null;
   if (!p || typeof p !== 'object' || !Array.isArray(p.days)) return null;
   return {
-    title: str(p.title, 'Piano alimentare'),
+    title: str(p.title, t('Piano alimentare')),
     nutritionist: str(p.nutritionist) || undefined,
     startDate: str(p.startDate) || undefined,
     endDate: str(p.endDate) || undefined,
@@ -238,7 +239,7 @@ export function normalizeDietPlan(raw: unknown): DietPlan | null {
     updatedAt: str(p.updatedAt) || undefined,
     days: p.days.map((d: Partial<DietDay>, i): DietDay => ({
       id: str(d.id, `giorno-${i + 1}`),
-      title: str(d.title, `Giorno ${i + 1}`),
+      title: str(d.title, t('Giorno {n}', { n: i + 1 })),
       weekdays: (Array.isArray(d.weekdays) ? d.weekdays : []).map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 6),
       training: typeof d.training === 'boolean' ? d.training : undefined,
       meals: (Array.isArray(d.meals) ? d.meals : []).map((m: Partial<PlanMeal>, j): PlanMeal => ({
@@ -261,10 +262,10 @@ export function normalizeSavedMeals(raw: unknown): SavedMeal[] {
     .filter((s): s is Loose => !!s && typeof s === 'object' && Array.isArray((s as Loose).items))
     .map((s, i) => ({
       id: str(s.id) || `pasto-${i + 1}`,
-      name: str(s.name, 'Pasto salvato'),
+      name: str(s.name, t('Pasto salvato')),
       mealType: mealType(s.mealType),
       items: (s.items as Loose[]).filter((x) => !!x && typeof x === 'object').map((x): SavedFood => ({
-        name: str(x.name, 'Alimento'),
+        name: str(x.name, t('Alimento')),
         kcal: Math.max(0, num(x.kcal)),
         proteinG: optNum(x.proteinG),
         carbsG: optNum(x.carbsG),

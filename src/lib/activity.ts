@@ -9,6 +9,7 @@
  */
 import type { ProgramBlock, ProgramExercise } from '../types';
 import { isPrescriptionText, parsePrescription } from './prescription';
+import { t } from './i18n';
 
 export type Activity = NonNullable<ProgramExercise['activity']>;
 
@@ -245,7 +246,7 @@ export function formatDistance(m: number): string {
   return m >= 1000 ? `${String(Math.round((m / 1000) * 100) / 100).replace('.', ',')} km` : `${m} m`;
 }
 
-const STROKE_NAMES: Record<string, string> = { SL: 'stile libero', DO: 'dorso', RA: 'rana', FA: 'delfino', MX: 'misti' };
+const STROKE_NAMES: Record<string, string> = { SL: t('stile libero'), DO: t('dorso'), RA: t('rana'), FA: t('delfino'), MX: t('misti') };
 
 /** «6 ripetute da 1000 m, recupero 2 min», «20 min · Z2», «3 tenute da 45"» */
 export function describePlan(p: ActivityPlan): string {
@@ -253,23 +254,23 @@ export function describePlan(p: ActivityPlan): string {
     case 'carico':
       return '';
     case 'tenuta':
-      return p.sets > 1 ? `${p.sets} tenute da ${formatDuration(p.timeSec)}` : `Tenuta di ${formatDuration(p.timeSec)}`;
+      return p.sets > 1 ? t('{n} tenute da {time}', { n: p.sets, time: formatDuration(p.timeSec) }) : t('Tenuta di {time}', { time: formatDuration(p.timeSec) });
     case 'tempo':
       return [formatDuration(p.timeSec), p.target].filter(Boolean).join(' · ');
     case 'distanza':
-      return [formatDistance(p.distanceM), p.timeSec ? `in ${formatDuration(p.timeSec)}` : '', p.target].filter(Boolean).join(' · ');
+      return [formatDistance(p.distanceM), p.timeSec ? t('in {time}', { time: formatDuration(p.timeSec) }) : '', p.target].filter(Boolean).join(' · ');
     case 'intervalli': {
       const work = p.workM ? formatDistance(p.workM) : p.workSec ? formatDuration(p.workSec) : '';
-      const parts = [`${p.reps} ripetute${work ? ` da ${work}` : ''}${p.stroke ? ` ${STROKE_NAMES[p.stroke] ?? p.stroke}` : ''}`];
-      if (p.sendOffSec) parts.push(`partenza ogni ${formatDuration(p.sendOffSec)}`);
-      if (p.restSec) parts.push(`recupero ${formatDuration(p.restSec)}`);
+      const parts = [`${work ? t('{n} ripetute da {work}', { n: p.reps, work }) : t('{n} ripetute', { n: p.reps })}${p.stroke ? ` ${STROKE_NAMES[p.stroke] ?? p.stroke}` : ''}`];
+      if (p.sendOffSec) parts.push(t('partenza ogni {time}', { time: formatDuration(p.sendOffSec) }));
+      if (p.restSec) parts.push(t('recupero {time}', { time: formatDuration(p.restSec) }));
       if (p.target) parts.push(p.target);
       return parts.join(', ');
     }
     case 'nuoto':
-      return `${formatDistance(p.totalM)} in totale, ${p.parts.length} parti`;
+      return t('{distance} in totale, {n} parti', { distance: formatDistance(p.totalM), n: p.parts.length });
     case 'blocco':
-      return /^\d+$/.test(p.text) ? `${p.text} ripetizioni` : p.text;
+      return /^\d+$/.test(p.text) ? t('{n} ripetizioni', { n: p.text }) : p.text;
     case 'testo':
       return p.text;
   }
@@ -323,17 +324,19 @@ export function parseBlockHeader(raw: string): Omit<ProgramBlock, 'id'> | null {
 export function describeBlock(b: ProgramBlock): string {
   switch (b.format) {
     case 'amrap':
-      return `AMRAP${b.durationSec ? ` ${formatDuration(b.durationSec)}` : ''}: più giri possibili`;
+      return `AMRAP${b.durationSec ? ` ${formatDuration(b.durationSec)}` : ''}: ${t('più giri possibili')}`;
     case 'emom':
-      return `Ogni ${formatDuration(b.everySec ?? 60)}${b.durationSec ? ` per ${formatDuration(b.durationSec)}` : b.rounds ? `, ${b.rounds} volte` : ''}`;
+      return b.durationSec
+        ? t('Ogni {every} per {time}', { every: formatDuration(b.everySec ?? 60), time: formatDuration(b.durationSec) })
+        : `${t('Ogni {every}', { every: formatDuration(b.everySec ?? 60) })}${b.rounds ? `, ${t('{n} volte', { n: b.rounds })}` : ''}`;
     case 'for_time':
-      return `${b.rounds ? `${b.rounds} giri ` : ''}per tempo${b.timeCapSec ? `, massimo ${formatDuration(b.timeCapSec)}` : ''}`;
+      return `${b.rounds ? t('{n} giri per tempo', { n: b.rounds }) : t('per tempo')}${b.timeCapSec ? `, ${t('massimo {time}', { time: formatDuration(b.timeCapSec) })}` : ''}`;
     case 'intervalli':
-      return `${b.rounds ?? 8} × ${b.workSec ?? 20}" lavoro / ${b.restSec ?? 10}" recupero`;
+      return t('{n} × {work}" lavoro / {rest}" recupero', { n: b.rounds ?? 8, work: b.workSec ?? 20, rest: b.restSec ?? 10 });
     case 'superset':
-      return 'Superserie: esercizi uno dopo l\'altro';
+      return t('Superserie: esercizi uno dopo l’altro');
     case 'circuito':
-      return `Circuito${b.rounds ? `, ${b.rounds} giri` : ''}`;
+      return b.rounds ? t('Circuito, {n} giri', { n: b.rounds }) : t('Circuito');
     default:
       return b.rawText ?? '';
   }

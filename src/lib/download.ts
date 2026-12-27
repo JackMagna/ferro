@@ -36,6 +36,6 @@ async function shareNative(filename: string, content: string) {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (/cancel/i.test(msg)) return;
-    window.alert(`Non riesco a salvare il file: ${msg}`);
+    window.alert(t('Non riesco a salvare il file: {motivo}', { motivo: msg }));
   }
 }

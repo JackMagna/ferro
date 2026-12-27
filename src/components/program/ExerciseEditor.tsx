@@ -23,7 +23,7 @@ interface Props {
 }
 
 const PRESETS: Record<SectionType, string[]> = {
-  progressione: ['3X10', '4X10', '3X8 AUMENTO PESO', '4X8', '3X6 AUMENTO PESO', '4X6'],
+  progressione: ['3X10', '4X10', `3X8 ${t('AUMENTO PESO')}`, '4X8', `3X6 ${t('AUMENTO PESO')}`, '4X6'],
   cedimento: ['10-9-8..'],
   core: ['4xMAX']
 };

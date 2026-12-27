@@ -10,6 +10,7 @@ import type { WorkoutSession } from '../types';
 import { activityOf, formatDistance, formatDuration, isCardio } from './activity';
 import { isLessonSession, lessonActivity } from './lessons';
 import { formatKg } from './ids';
+import { t } from './i18n';
 
 export type WorkoutKind =
   | 'strength' | 'biking' | 'biking_stationary' | 'running' | 'running_treadmill' | 'swimming_pool' | 'rowing_machine'
@@ -51,15 +52,15 @@ export function workoutKind(s: WorkoutSession): WorkoutKind {
 
 /** Riassunto per le note dell'allenamento: serie e volume per la forza, tempo e distanza per il resto. */
 export function workoutNotes(s: WorkoutSession): string {
-  if (isLessonSession(s)) return `Ferro: lezione, ${s.durationMinutes} min`;
+  if (isLessonSession(s)) return `Ferro: ${t('lezione')}, ${s.durationMinutes} min`;
   const parts: string[] = [];
   const loadSets = s.sets.filter((x) => x.weightKg > 0 || (x.reps > 0 && !x.distanceM && !x.durationSec));
-  if (loadSets.length) parts.push(`${loadSets.length} serie`);
-  if (s.totalVolumeKg > 0) parts.push(`${formatKg(s.totalVolumeKg)} kg di volume`);
-  const sec = s.sets.reduce((t, x) => t + (x.durationSec && !x.weightKg ? x.durationSec : 0), 0);
-  const m = s.sets.reduce((t, x) => t + (x.distanceM ?? 0), 0);
+  if (loadSets.length) parts.push(t('{n} serie', { n: loadSets.length }));
+  if (s.totalVolumeKg > 0) parts.push(t('{kg} kg di volume', { kg: formatKg(s.totalVolumeKg) }));
+  const sec = s.sets.reduce((sum, x) => sum + (x.durationSec && !x.weightKg ? x.durationSec : 0), 0);
+  const m = s.sets.reduce((sum, x) => sum + (x.distanceM ?? 0), 0);
   if (m > 0) parts.push(formatDistance(m));
   if (sec > 0 && !loadSets.length) parts.push(formatDuration(sec));
-  if (s.blockResults?.length) parts.push(`${s.blockResults.length} ${s.blockResults.length === 1 ? 'blocco' : 'blocchi'}`);
+  if (s.blockResults?.length) parts.push(s.blockResults.length === 1 ? t('1 blocco') : t('{n} blocchi', { n: s.blockResults.length }));
   return `Ferro: ${parts.join(', ') || `${s.durationMinutes} min`}`;
 }

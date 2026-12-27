@@ -237,7 +237,7 @@ export default function App() {
   const authPending = !authReady && (!waitedTooLong || (storedUser !== false && !gaveUp));
   const starting = authPending || (!waitedTooLong && !!user && !data.ready);
   useEffect(() => {
-    if (!starting) appReady();
+    if (!starting) void appReady();
   }, [starting]);
   if (starting) {
     // stesso logo, stessa misura e stesso posto della schermata di avvio di Android: se la rete è lenta non salta niente

@@ -25,6 +25,7 @@ public final class StartScreen {
 
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static boolean ready;
+    private static Runnable onShown;
 
     private StartScreen() {}
 
@@ -32,6 +33,7 @@ public final class StartScreen {
     public static void hold(Activity activity, WebView web) {
         applySaved(activity, web);
         ready = false;
+        onShown = null;
         View content = activity.findViewById(android.R.id.content);
         content.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override
@@ -46,9 +48,13 @@ public final class StartScreen {
     }
 
     /** La pagina è pronta: si aspetta solo che la WebView abbia qualcosa da disegnare. */
-    static void ready(Activity activity, WebView web) {
+    static void ready(Activity activity, WebView web, Runnable shown) {
         View content = activity.findViewById(android.R.id.content);
-        if (ready || content == null) return;
+        if (ready || content == null) {
+            shown.run();
+            return;
+        }
+        onShown = shown;
         web.postVisualStateCallback(1, new WebView.VisualStateCallback() {
             @Override
             public void onComplete(long id) { release(content); }
@@ -60,6 +66,8 @@ public final class StartScreen {
         if (ready) return;
         ready = true;
         content.invalidate();
+        if (onShown != null) onShown.run();
+        onShown = null;
     }
 
     /** Colore di fondo e icone delle barre di sistema del tema di Ferro, ricordati per il prossimo avvio. */

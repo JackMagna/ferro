@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { startTransition, useEffect, useRef, useState, type ReactNode } from 'react';
 import { animate, EFFECTS_EASING, pop } from '../../lib/motion';
 import { haptic } from '../../services/haptics';
 import { BookOpen, ClipboardList, Dumbbell, LineChart, UserRound, Utensils, WifiOff } from '../ui/icons';
@@ -29,15 +29,19 @@ export function AppShell({ tab, onTab, accountLabel, onAccount, children }: Prop
   const main = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLUListElement>(null);
   const first = useRef(true);
+  // la voce toccata si accende subito; la sezione, che può essere lunga da disegnare, arriva appena pronta
+  const [active, setActive] = useState(tab);
   useEffect(() => {
+    setActive(tab);
     // solo trasparenza: uno spostamento sposterebbe anche le barre fisse che stanno dentro la sezione
     animate(main.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EFFECTS_EASING });
     if (!first.current) pop(tabs.current?.querySelector('[aria-current="page"] svg'), 0.7);
     first.current = false;
   }, [tab]);
   const go = (id: Tab) => {
-    if (id !== tab) haptic('tick', 0.4);
-    onTab(id);
+    if (id !== active) haptic('tick', 0.4);
+    setActive(id);
+    startTransition(() => onTab(id));
   };
 
   return (
@@ -56,10 +60,10 @@ export function AppShell({ tab, onTab, accountLabel, onAccount, children }: Prop
                   type="button"
                   onClick={() => go(id)}
                 data-tour={`tab-${id}`}
-                  aria-current={tab === id ? 'page' : undefined}
-                  className={`flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition ${tab === id ? 'bg-raised text-chalk' : 'text-muted hover:text-chalk'}`}
+                  aria-current={active === id ? 'page' : undefined}
+                  className={`flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition ${active === id ? 'bg-raised text-chalk' : 'text-muted hover:text-chalk'}`}
                 >
-                  <Icon className={`h-5 w-5 ${tab === id ? 'text-plate' : ''}`} />
+                  <Icon className={`h-5 w-5 ${active === id ? 'text-plate' : ''}`} />
                   {label}
                 </button>
               </li>
@@ -75,7 +79,7 @@ export function AppShell({ tab, onTab, accountLabel, onAccount, children }: Prop
       </aside>
 
       {/* Testata da telefono e tablet */}
-      <header className="pt-safe px-safe sticky top-0 z-30 border-b border-line bg-ink/95 backdrop-blur side:hidden">
+      <header className="pt-safe px-safe sticky top-0 z-30 border-b border-line bg-ink side:hidden">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-2">
             <Logo className="h-7 w-7" />
@@ -107,10 +111,10 @@ export function AppShell({ tab, onTab, accountLabel, onAccount, children }: Prop
                 type="button"
                 onClick={() => go(id)}
                 data-tour={`tab-${id}`}
-                aria-current={tab === id ? 'page' : undefined}
-                className={`flex h-full w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors duration-200 ${tab === id ? 'text-chalk' : 'text-faint'}`}
+                aria-current={active === id ? 'page' : undefined}
+                className={`flex h-full w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors duration-200 ${active === id ? 'text-chalk' : 'text-faint'}`}
               >
-                <Icon className={`h-6 w-6 ${tab === id ? 'text-plate' : ''}`} />
+                <Icon className={`h-6 w-6 ${active === id ? 'text-plate' : ''}`} />
                 {label}
               </button>
             </li>

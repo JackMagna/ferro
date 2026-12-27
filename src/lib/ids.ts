@@ -1,3 +1,5 @@
+import { locale } from './i18n';
+
 export function newId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 8);
   return `${prefix}-${Date.now().toString(36)}-${rand}`;
@@ -10,7 +12,7 @@ export function todayISO(d = new Date()): string {
 
 export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) {
   const d = new Date(`${iso}T12:00:00`);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('it-IT', opts);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(locale, opts);
 }
 
 export function formatKg(n: number): string {

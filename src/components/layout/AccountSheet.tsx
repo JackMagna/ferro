@@ -3,6 +3,8 @@ import { Compass, LogIn, LogOut, Smartphone } from '../ui/icons';
 import type { User } from 'firebase/auth';
 import type { AppData } from '../../hooks/useAppData';
 import { useInstallPrompt } from '../../hooks/usePWA';
+import { appRelease } from '../../services/errorReports';
+import { isAndroidApp } from '../../services/healthConnect';
 import { downloadText } from '../../lib/download';
 import { todayISO } from '../../lib/ids';
 import { Sheet } from '../ui/Sheet';
@@ -127,7 +129,7 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
         <UsagePanel />
 
         <div className="space-y-2 border-t border-line pt-4 text-sm text-faint">
-          <p>{t("Versione dell'app:")} {typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : t('sviluppo')}</p>
+          <p>{t("Versione dell'app:")} {appRelease()}</p>
           <p>{t('Ferro è sviluppata da {nome}, programmatore.', { nome: CREATOR_NAME })}</p>
           <p className="flex flex-wrap gap-x-4 gap-y-1">
             <a href={PRIVACY_URL} target="_blank" rel="noopener" className="underline">{t('Informativa sulla privacy')}</a>
@@ -136,7 +138,7 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
           </p>
         </div>
 
-        {!installed && (
+        {!installed && !isAndroidApp() && (
           <section className="space-y-3 border-t border-line pt-5">
             <h3 className="font-display text-lg font-semibold">{t("Installa l'app")}</h3>
             {canInstall ? (

@@ -10,7 +10,8 @@ import { useLibrary } from '../../hooks/useLibrary';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { isPersonalRecord, lastSetsFor, volumeOf } from '../../lib/stats';
 import { formatKg, formatLoad, newId, todayISO } from '../../lib/ids';
-import { getFeedback, sound, subscribeFeedback, unlockAudio, vibrate } from '../../lib/sound';
+import { getFeedback, sound, subscribeFeedback, unlockAudio } from '../../lib/sound';
+import { haptic } from '../../services/haptics';
 import type { HeartRateConnection } from '../../services/heartRate';
 import { BONUS_DAY_ID, computeBonusDay } from '../../lib/bonusDay';
 import { buildDraft, clearDraft, completeSet, draftHasProgress, firstOpen, loadDraft, patchSet, saveDraft, suggestNext, withSwap, type ExerciseSwap, type WorkoutDraft } from './draft';
@@ -352,8 +353,7 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
     const record = !wasDone && plan.kind === 'carico' && isPersonalRecord(sessions, shown.id, shown.name, current.weightKg, current.reps);
     if (record) toast(t('Record su {name}: {load} × {reps}', { name: shown.name, load: `${formatLoad(current.weightKg)}\u00a0kg`, reps: current.reps }), 'record');
     sound.setDone();
-    // serie registrata: un tocco breve; record: un colpo doppio, l'unico momento "espressivo"
-    vibrate(record ? [30, 60, 30, 60, 90] : 20);
+    haptic(record ? 'record' : 'setDone');
     setDraft((d) => (d ? completeSet(d, day, exIndex, setIndex, Date.now()) : d));
     const withRest = plan.kind === 'carico' || plan.kind === 'tenuta';
     if (!wasDone && withRest && exercise.restTimeSec > 0) {
@@ -469,7 +469,7 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">{t('{done} di {total} serie', { done: totals.done, total: totals.total })}</p>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">
-              <div className="h-full bg-go transition-[width]" style={{ width: `${totals.total ? (totals.done / totals.total) * 100 : 0}%` }} />
+              <div className="spring-move h-full origin-left bg-go" style={{ transform: `scaleX(${totals.total ? totals.done / totals.total : 0})` }} />
             </div>
           </div>
           <Button variant={totals.anyDone ? 'success' : 'secondary'} disabled={!totals.anyDone} onClick={() => setFinishOpen(true)}>

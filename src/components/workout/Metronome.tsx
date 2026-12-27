@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { beatAt, COUNT_IN, getTempo, saveTempo, TEMPO_LIMITS, tempoText, type Phase, type Tempo } from '../../lib/metronome';
-import { metronomeBeat, unlockAudio, vibrate } from '../../lib/sound';
+import { metronomeBeat, unlockAudio } from '../../lib/sound';
+import { haptic } from '../../services/haptics';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { Minus, Pause, Play, Plus } from '../ui/icons';
 import { Button } from '../ui/Button';
@@ -46,7 +47,7 @@ export function Metronome({ exerciseName, setKey }: Props) {
         const b = beatAt(next, tempo);
         const newRep = b.phase === 'discesa' && b.first;
         metronomeBeat(newRep ? 'inizio' : b.first ? 'fase' : 'conta', Math.max(0, (next * 1000 - elapsed) / 1000));
-        if (newRep) vibrate(20);
+        if (newRep) haptic('beat');
         next++;
       }
       setSecond(current);

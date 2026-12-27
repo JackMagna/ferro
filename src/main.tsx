@@ -21,10 +21,14 @@ import '@fontsource/space-mono/latin-700.css';
 import '@fontsource/doto/latin-800.css';
 import './index.css';
 import { initTheme } from './lib/theme';
+import { initMotion } from './lib/motion';
+import { initLook } from './services/look';
 import { installErrorReporting } from './services/errorReports';
 import { installUsageCount } from './services/usage';
 
 initTheme();
+initMotion();
+initLook();
 // errori anonimi: registro sul dispositivo e, con un account, Firestore (Account e dati → Segnalazioni di errore)
 installErrorReporting();
 // conteggio anonimo delle aperture (Account e dati → Statistiche anonime)

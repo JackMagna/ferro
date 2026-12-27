@@ -62,8 +62,16 @@ if (!st.includes('windowSplashScreenBackground')) {
     /(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)/,
     '$1\n        <item name="windowSplashScreenBackground">@color/ferro_splash_background</item>'
   );
-  writeFileSync(stylesPath, st);
 }
+// Fondo della finestra dell'app: senza, tra la schermata di avvio e la pagina si vedeva un lampo bianco
+// (Capacitor ricolora la finestra con windowBackground, che nel tema chiaro di Android è bianco).
+if (!st.includes('android:windowBackground')) {
+  st = st.replace(
+    /(<style name="AppTheme\.NoActionBar"[^>]*>)/,
+    '$1\n        <item name="android:windowBackground">@color/ferro_splash_background</item>'
+  );
+}
+writeFileSync(stylesPath, st);
 const widgets = [
   ['WorkoutWidget', 'ferro_widget_workout'],
   ['MealsWidget', 'ferro_widget_meals'],
@@ -111,6 +119,10 @@ for (const p of ['POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM']) {
 // solo se è nel manifest. La fotocamera è facoltativa: l'app si installa anche dove manca (il codice si scrive a mano).
 if (!m.includes('android.permission.CAMERA"')) {
   m = m.replace(/<application/, '<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n\n    <application');
+}
+// Vibrazioni (haptics/FerroHapticsPlugin.java). Permesso normale, concesso da sé: senza, Android ignora anche navigator.vibrate.
+if (!m.includes('android.permission.VIBRATE"')) {
+  m = m.replace(/<application/, '<uses-permission android:name="android.permission.VIBRATE" />\n\n    <application');
 }
 // Fascia cardio (plugin @capacitor-community/bluetooth-le). Il plugin chiede la posizione su tutte le versioni:
 // serve solo fino ad Android 11, dove la ricerca Bluetooth la richiede. Da Android 12 la ricerca dichiara

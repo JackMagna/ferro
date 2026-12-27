@@ -18,6 +18,8 @@
           var bar = { classico: ['#1a1c1f', '#f3f0e8'], grafite: ['#000000', '#ffffff'], brace: ['#0e0e10', '#f1f0ec'] };
           document.documentElement.setAttribute('data-theme', t);
           document.documentElement.setAttribute('data-mode', m);
+          // il fondo del tema c'è già mentre si scarica il CSS: niente lampo bianco
+          document.documentElement.style.backgroundColor = bar[t][m === 'dark' ? 0 : 1];
           document.querySelector('meta[name="theme-color"]').setAttribute('content', bar[t][m === 'dark' ? 0 : 1]);
           var v = t === 'grafite' ? 'grafite-' + m : t;
           // Ferro Plus: colore e cifre scelti

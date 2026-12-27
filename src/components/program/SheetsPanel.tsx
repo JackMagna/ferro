@@ -1,3 +1,4 @@
+import { Switch } from '../ui/Switch';
 import { useState } from 'react';
 import { Download, ExternalLink, RefreshCw } from '../ui/icons';
 import type { User } from 'firebase/auth';
@@ -74,7 +75,7 @@ export function SheetsPanel({ user, program, spreadsheetId, onSetSpreadsheetId, 
 
           {program.source && (
             <label className="flex items-start gap-3 rounded-xl bg-ink p-3 text-[15px]">
-              <input type="checkbox" className="mt-1 h-5 w-5 accent-plate" checked={program.source.annotate} onChange={(e) => onToggleAnnotate(e.target.checked)} />
+              <Switch className="mt-0.5" checked={program.source.annotate} onChange={(e) => onToggleAnnotate(e.target.checked)} />
               <span>
                 <span className="block font-semibold">{t('Scrivi i carichi nella scheda del coach')}</span>
                 <span className="block text-sm text-muted">

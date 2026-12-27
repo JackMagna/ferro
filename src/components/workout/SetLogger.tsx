@@ -1,12 +1,16 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Check, ChevronLeft, ChevronRight, Minus, Plus, RefreshCw, RotateCcw, X } from '../ui/icons';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, RefreshCw, RotateCcw, X } from '../ui/icons';
 import type { ProgramExercise, SetEntry, SetLog } from '../../types';
 import { describeExercisePrescription, exercisePrescription } from '../../lib/prescription';
 import { formatLoad } from '../../lib/ids';
 import { SECTION_LABELS } from '../../data/defaultProgram';
 import { NumberStepper } from './NumberStepper';
+import { RollingText } from '../ui/RollingText';
 import { WEIGHT_STEPS, decimalText, getWeightStep, setWeightStep, stepButtons } from '../../lib/weightStep';
 import { Button } from '../ui/Button';
+import { useReveal } from '../../hooks/useReveal';
+import { animateSpring, pop } from '../../lib/motion';
+import { haptic } from '../../services/haptics';
 import { t } from '../../lib/i18n';
 import { SIDE_LABEL, dropsText, isUnilateral, nextDrop, setLabel } from '../../lib/setDetails';
 
@@ -60,8 +64,23 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
   const drops = current?.drops ?? [];
   const setDrops = (list: typeof drops) => onChange(setIndex, { drops: list.length ? list : undefined });
 
+  // esercizio nuovo: la schermata arriva dal lato verso cui si va; serie appena fatta: la sua casella rimbalza
+  const section = useRef<HTMLElement>(null);
+  const tabs = useReveal<HTMLDivElement>('[aria-selected="true"]', `${exercise.id}|${setIndex}`);
+  const seen = useRef({ position, id: exercise.id, sets });
+  useEffect(() => {
+    const before = seen.current;
+    seen.current = { position, id: exercise.id, sets };
+    if (before.id !== exercise.id) {
+      const from = parseInt(position, 10) < parseInt(before.position, 10) ? -28 : 28;
+      animateSpring(section.current, [{ transform: `translateX(${from}px)`, opacity: 0.2 }, { transform: 'none', opacity: 1 }]);
+    } else if (before.sets.length === sets.length) {
+      sets.forEach((s, i) => { if (s.completed && !before.sets[i].completed) pop(tabs.current?.querySelectorAll('[role="tab"]')[i]); });
+    }
+  }, [exercise.id, position, sets, tabs]);
+
   return (
-    <section aria-labelledby="exercise-title" className="space-y-4">
+    <section ref={section} aria-labelledby="exercise-title" className="space-y-4">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
           <span>{position}</span>
@@ -100,7 +119,7 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
 
       {noteSlot}
 
-      <div role="tablist" aria-label={t('Serie')} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div ref={tabs} role="tablist" aria-label={t('Serie')} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {sets.map((s, i) => (
           <button
             key={i}
@@ -128,12 +147,10 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
           type="button"
           role="switch"
           aria-checked={sides}
-          onClick={onToggleSides}
-          className="-mt-2 inline-flex h-11 items-center gap-2 text-sm text-muted hover:text-chalk"
+          onClick={() => { haptic(sides ? 'off' : 'on'); onToggleSides(); }}
+          className="switch-row -mt-2 inline-flex h-11 items-center gap-2 text-sm text-muted hover:text-chalk"
         >
-          <span className={`relative h-6 w-10 rounded-full transition ${sides ? 'bg-go' : 'bg-raised'}`} aria-hidden="true">
-            <span className={`absolute top-1 h-4 w-4 rounded-full bg-chalk transition-[left] ${sides ? 'left-5' : 'left-1'}`} />
-          </span>
+          <span className={`switch-track ${sides ? 'is-on' : ''}`} aria-hidden="true"><span className="switch-thumb" /></span>
           {t('Per lato (sinistro e destro)')}
         </button>
       )}
@@ -145,16 +162,20 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
             label={t('Carico, {serie}', { serie: setLabel(sets, setIndex, true) })} unit="kg" value={current.weightKg} decimals steps={stepButtons(step)}
             onChange={(v) => onChange(setIndex, { weightKg: v })}
             extra={
-              <label className="inline-flex h-8 items-center gap-1 text-sm text-muted">
+              <label className="relative inline-flex h-8 items-center gap-1 text-sm text-muted">
                 <span>{t('Passo')}</span>
+                {/* il menu vero è trasparente e più alto della casella: 48 px da toccare senza allargare la riga */}
                 <select
                   value={step}
                   onChange={(e) => { const s = Number(e.target.value); setStep(s); setWeightStep(exercise.name, s); }}
-                  className="h-8 rounded-lg border border-line bg-raised px-1.5 text-sm font-semibold text-chalk"
+                  className="peer absolute inset-x-0 -bottom-1.5 -top-2.5 opacity-0"
                   aria-label={t('Passo del carico per {name}', { name: exercise.name })}
                 >
                   {WEIGHT_STEPS.map((s) => <option key={s} value={s}>{decimalText(s)} kg</option>)}
                 </select>
+                <span aria-hidden="true" className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-raised px-2 font-semibold text-chalk peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plate-text">
+                  {decimalText(step)} kg <ChevronDown className="h-3.5 w-3.5 text-muted" />
+                </span>
               </label>
             }
           />
@@ -227,14 +248,18 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
 function MiniStepper({ label, value, unit, step, min = 0, decimals, onChange }: {
   label: string; value: number; unit: string; step: number; min?: number; decimals?: boolean; onChange: (v: number) => void;
 }) {
-  const bump = (d: number) => onChange(Math.max(min, Math.round((value + d) * 1000) / 1000));
+  const bump = (d: number) => {
+    const next = Math.max(min, Math.round((value + d) * 1000) / 1000);
+    haptic(next === value ? 'limit' : 'tick');
+    if (next !== value) onChange(next);
+  };
   return (
     <div className="flex items-center" role="group" aria-label={label}>
       <button type="button" onClick={() => bump(-step)} className="inline-flex h-11 w-9 items-center justify-center rounded-lg text-muted hover:text-chalk" aria-label={t('{label}: meno {n}', { label, n: decimalText(step) })}>
         <Minus className="h-4 w-4" />
       </button>
       <span className="min-w-[3rem] text-center font-semibold tabular-nums" aria-live="polite">
-        {decimals ? decimalText(value) : value}<span className="ml-0.5 text-xs font-normal text-muted">{unit}</span>
+        <RollingText text={decimals ? decimalText(value) : String(value)} value={value} /><span className="ml-0.5 text-xs font-normal text-muted">{unit}</span>
       </span>
       <button type="button" onClick={() => bump(step)} className="inline-flex h-11 w-9 items-center justify-center rounded-lg text-muted hover:text-chalk" aria-label={t('{label}: più {n}', { label, n: decimalText(step) })}>
         <Plus className="h-4 w-4" />

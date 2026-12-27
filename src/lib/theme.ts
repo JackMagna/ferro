@@ -100,6 +100,14 @@ export const subscribeTheme = (cb: () => void) => {
   return () => { listeners.delete(cb); };
 };
 
+const backgroundWatchers = new Set<(color: string, dark: boolean) => void>();
+/** Avvisa subito, e a ogni cambio di tema o di modalità del telefono, con il colore di fondo in uso. */
+export function watchBackground(cb: (color: string, dark: boolean) => void) {
+  backgroundWatchers.add(cb);
+  const mode = resolveMode(current.mode, systemDark());
+  cb(BAR_COLOR[current.theme][mode], mode === 'dark');
+}
+
 /** Applica il tema a <html> e al colore della barra del browser. */
 export function applyTheme(prefs: ThemePrefs = current) {
   if (typeof document === 'undefined') return;
@@ -107,6 +115,9 @@ export function applyTheme(prefs: ThemePrefs = current) {
   const root = document.documentElement;
   root.dataset.theme = prefs.theme;
   root.dataset.mode = mode;
+  // lo stesso fondo messo da index.html prima del CSS
+  root.style.backgroundColor = BAR_COLOR[prefs.theme][mode];
+  backgroundWatchers.forEach((cb) => cb(BAR_COLOR[prefs.theme][mode], mode === 'dark'));
   // la scelta resta salvata, ma vale solo finché Plus è acceso
   const { accent, digits } = isPlus() ? style : DEFAULT_STYLE;
   if (accent === 'tema') delete root.dataset.accent;

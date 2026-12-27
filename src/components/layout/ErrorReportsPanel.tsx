@@ -1,3 +1,4 @@
+import { Switch } from '../ui/Switch';
 import { useState } from 'react';
 import { errorLog, logText, reportsEnabled, setReportsEnabled } from '../../lib/errorReport';
 import { t } from '../../lib/i18n';
@@ -29,9 +30,7 @@ export function ErrorReportsPanel({ signedIn }: { signedIn: boolean }) {
             {t('Se l’app si blocca, parte solo il testo tecnico dell’errore, la versione e il tipo di dispositivo: niente account, nome, email o dati di allenamento e di salute.')}
           </span>
         </span>
-        <input
-          type="checkbox"
-          className="h-5 w-5 accent-plate"
+        <Switch
           checked={on}
           onChange={(e) => {
             setReportsEnabled(e.target.checked);

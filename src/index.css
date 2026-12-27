@@ -320,12 +320,62 @@ html[data-theme="brace"] { --icon-cap: round; --icon-join: round; }
   stroke-linejoin: var(--icon-join);
 }
 
-/* Pressione dei pulsanti: breve e senza rimbalzo */
-.btn { transition-duration: 120ms; }
-.btn:not(:disabled):active { transform: scale(0.98); }
-@media (prefers-reduced-motion: reduce) {
-  .btn:not(:disabled):active { transform: none; }
+/*
+ * Movimento. Le molle vere le calcola src/lib/motion.ts e le mette qui come linear(); questi sono i valori di riserva.
+ * La pressione dei pulsanti è in installPress() dello stesso file.
+ */
+:root {
+  --spring-fast: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --spring-fast-ms: 350ms;
+  --spring-normal: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --spring-normal-ms: 500ms;
+  --ease-effects: cubic-bezier(0.34, 0.8, 0.34, 1);
 }
+.btn { transition-duration: 120ms; }
+.spring-move { transition: transform var(--spring-normal-ms) var(--spring-normal); }
+
+/* Interruttori (ui/Switch.tsx): il pomello si allunga sotto il dito e arriva con un rimbalzo */
+.switch { position: relative; display: inline-flex; flex-shrink: 0; }
+.switch input { position: absolute; inset: -12px -4px; width: calc(100% + 8px); height: calc(100% + 24px); margin: 0; z-index: 1; opacity: 0; cursor: pointer; }
+.switch input:disabled { cursor: not-allowed; }
+.switch input:disabled + .switch-track { opacity: 0.45; }
+.switch input:focus-visible + .switch-track { outline: 2px solid var(--color-plate-text); outline-offset: 2px; }
+.switch-track {
+  position: relative; display: inline-block; flex-shrink: 0; width: 46px; height: 26px; border-radius: 13px;
+  background: var(--color-raised); box-shadow: inset 0 0 0 1.5px var(--color-faint);
+  transition: background-color 200ms var(--ease-effects), box-shadow 200ms var(--ease-effects);
+}
+.switch-thumb {
+  position: absolute; left: 4px; top: 4px; width: 18px; height: 18px; border-radius: 9px; background: var(--color-muted);
+  transition: transform var(--spring-fast-ms) var(--spring-fast), width 120ms var(--ease-effects), background-color 200ms var(--ease-effects);
+}
+.switch input:checked + .switch-track,
+.switch-track.is-on { background: var(--color-plate); box-shadow: inset 0 0 0 1.5px var(--color-plate); }
+.switch input:checked + .switch-track .switch-thumb,
+.switch-track.is-on .switch-thumb { transform: translateX(20px); background: var(--color-plate-ink); }
+.switch input:not(:disabled):active + .switch-track .switch-thumb,
+.switch-row:active .switch-thumb { width: 23px; }
+.switch input:not(:disabled):checked:active + .switch-track .switch-thumb,
+.switch-row:active .is-on .switch-thumb { transform: translateX(15px); }
+
+/* Pastiglia della voce scelta (ui/Segmented.tsx) */
+.segmented-pill[data-placed] { transition: transform var(--spring-normal-ms) var(--spring-normal), width var(--spring-normal-ms) var(--spring-normal); }
+
+/* Cifre che scorrono (ui/RollingText.tsx) */
+@keyframes roll-up { from { transform: translateY(45%); opacity: 0; } }
+@keyframes roll-down { from { transform: translateY(-45%); opacity: 0; } }
+.roll-up { animation: roll-up var(--spring-normal-ms) var(--spring-normal); }
+.roll-down { animation: roll-down var(--spring-normal-ms) var(--spring-normal); }
+
+/* Avvisi in alto e prima schermata */
+@keyframes toast-in { from { transform: translateY(-130%); opacity: 0; } }
+@keyframes toast-out { to { transform: translateY(-40%); opacity: 0; } }
+@keyframes trophy { from { scale: 0.2; rotate: -25deg; } }
+@keyframes rise { from { transform: translateY(18px); opacity: 0; } }
+.toast-in { animation: toast-in var(--spring-normal-ms) var(--spring-normal); }
+.toast-out { animation: toast-out 180ms ease-in forwards; }
+.toast-trophy { animation: trophy var(--spring-fast-ms) var(--spring-fast) 180ms backwards; }
+.rise { animation: rise var(--spring-normal-ms) var(--spring-normal) 180ms backwards; }
 
 /* Nei temi chiari l'accento giallo/arancione come testo non si legge: si usa la sua versione scura */
 html[data-mode="light"] .text-plate {
@@ -382,6 +432,7 @@ html[data-mode="light"] .text-plate {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }

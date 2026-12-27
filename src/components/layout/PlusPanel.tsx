@@ -1,3 +1,4 @@
+import { Switch } from '../ui/Switch';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { usePlus } from '../../hooks/usePlus';
 import { ACCENTS, DIGITS, getStyle, setStyle, subscribeTheme, type AccentName, type DigitsName } from '../../lib/theme';
@@ -119,7 +120,7 @@ function DndSettings() {
   const toggle = (label: string, value: boolean, onChange: (v: boolean) => void) => (
     <label className="flex min-h-11 items-center justify-between gap-3">
       <span>{label}</span>
-      <input type="checkbox" className="h-5 w-5 shrink-0 accent-plate" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      <Switch checked={value} onChange={(e) => onChange(e.target.checked)} />
     </label>
   );
 
@@ -130,9 +131,7 @@ function DndSettings() {
           {title}
           <span className="block text-sm text-muted">{t('Si accende alla prima serie e si spegne con Concludi, o da solo dopo 4 ore.')}</span>
         </span>
-        <input
-          type="checkbox"
-          className="h-5 w-5 shrink-0 accent-plate"
+        <Switch
           aria-label={t('Non disturbare durante l’allenamento')}
           checked={prefs.enabled}
           onChange={(e) => {

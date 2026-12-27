@@ -45,7 +45,7 @@ test('per lato, dropset, sostituzione e nota si registrano e si salvano', async 
   await page.getByRole('button', { name: 'Sostituisci Leg press con un altro esercizio' }).click();
   await page.getByRole('button', { name: /Hack squat/ }).click();
   await expect(page.getByRole('heading', { name: 'Hack squat' })).toBeVisible();
-  await expect(page.getByText('Al posto di')).toBeVisible();
+  await expect(page.getByRole('main').getByText('Al posto di')).toBeVisible();
   await page.getByRole('button', { name: 'Completa serie 1' }).click();
 
   await page.getByRole('button', { name: 'Concludi' }).click();

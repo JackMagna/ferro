@@ -1,4 +1,4 @@
-/** Segnali sonori brevi con Web Audio (nessun file da scaricare) e vibrazione, entrambi disattivabili. */
+/** Segnali sonori brevi con Web Audio (nessun file da scaricare) e preferenze di suoni e vibrazione (services/haptics.ts). */
 import { readJSON, writeJSON } from './storage';
 import { isPlus } from './plus';
 import { notesOf, type Cue, type Note, type SoundPack } from './soundPacks';
@@ -24,9 +24,6 @@ export function setFeedback(patch: Partial<FeedbackPrefs>) {
   writeJSON(FEEDBACK_KEY, prefs);
   feedbackListeners.forEach((l) => l());
 }
-/** La vibrazione dal web esiste solo su Android (Chrome e simili); su iPhone Safari non c'è. */
-export const canVibrate = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
-
 let ctx: AudioContext | null = null;
 
 function context(): AudioContext | null {
@@ -81,12 +78,3 @@ export const sound = {
   restOver: () => cue('restOver'),
   badge: () => cue('badge')
 };
-
-export function vibrate(pattern: number | number[]) {
-  if (!prefs.vibration) return;
-  try {
-    navigator.vibrate?.(pattern);
-  } catch {
-    /* vibrazione non supportata */
-  }
-}

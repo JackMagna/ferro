@@ -101,6 +101,18 @@ Android 10) e statistiche avanzate. Si vedono solo con un account acceso a mano:
   Non disturbare in `src/services/dnd.ts` e `native/android/**/dnd`.
 - È un blocco dell'interfaccia: il codice è pubblico e chi modifica l'app può accenderlo sul proprio dispositivo.
 
+## Animazioni e vibrazioni
+
+- **Molle**: `src/lib/motion.ts` calcola le molle (rigidezza e smorzamento, valori Material 3 Expressive) e le mette in
+  `--spring-fast` e `--spring-normal` come curve `linear()`; le riserve stanno in `src/index.css`. Rimbalzano posizione e
+  misura, mai colori e trasparenze. Per animare da codice: `animate`, `animateSpring`, `pop`; rispettano «riduci movimento».
+- **Pressione dei pulsanti**: `installPress()` vale per tutti i `button`; non aggiungere `active:scale-*`.
+- **Vibrazioni**: `haptic('…')` di `src/services/haptics.ts`; i disegni (durata e forza) sono in `src/lib/haptics.ts`. Nell'app
+  Android le esegue `native/android/**/haptics`, nel browser resta `navigator.vibrate` senza forza. Serve il permesso
+  `VIBRATE`, aggiunto da `scripts/patch-android.mjs`.
+- **Avvio Android**: `native/android/**/look` tiene la schermata di avvio finché `appReady()` (al massimo 3 s) e ricorda il
+  fondo del tema per l'avvio dopo.
+
 ## App Android
 
 Lo stesso codice del sito, impacchettato con Capacitor (`capacitor.config.json`, `scripts/patch-android.mjs`, codice

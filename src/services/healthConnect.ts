@@ -26,13 +26,20 @@ export function isAndroidApp(): boolean {
   }
 }
 
-const plugin = async () => (await import('@capgo/capacitor-health')).Health;
+/**
+ * Il plugin va restituito dentro un oggetto, mai da solo: è un Proxy che risponde a qualsiasi nome, anche «then».
+ * Restituito da una funzione async, JavaScript lo scambia per una Promise, chiama Health.then() e l'attesa non finisce mai.
+ */
+const plugin = async () => {
+  const { Health } = await import('@capgo/capacitor-health');
+  return { Health };
+};
 
 export const isHealthConnectConnected = () => isAndroidApp() && readJSON<boolean>(KEY, false);
 
 export async function connectHealthConnect(): Promise<void> {
   if (!isAndroidApp()) throw new Error(t("Health Connect è disponibile solo nell'app Android, non dal sito."));
-  const Health = await plugin();
+  const { Health } = await plugin();
   const availability = await Health.isAvailable();
   if (!availability.available) {
     throw new Error(availability.reason ?? t('Health Connect non è disponibile. Installalo dal Play Store (“Health Connect by Android”).'));
@@ -52,7 +59,7 @@ export function disconnectHealthConnect() {
 }
 
 export async function openHealthConnectSettings() {
-  await (await plugin()).openHealthConnectSettings();
+  await (await plugin()).Health.openHealthConnectSettings();
 }
 
 /* ---------- conversioni (testate senza telefono) ---------- */
@@ -75,7 +82,7 @@ export function samplesToHeartRate(samples: Sample[]): { avg: number; max: numbe
 const range = (from: number, to: number) => ({ startDate: new Date(from).toISOString(), endDate: new Date(to).toISOString() });
 
 export async function readBody(days = 30): Promise<BodyEntry[]> {
-  const Health = await plugin();
+  const { Health } = await plugin();
   const q = range(Date.now() - days * 86_400_000, Date.now());
   const [w, f] = await Promise.all([
     Health.readSamples({ dataType: 'weight', ...q, limit: 200 }),
@@ -85,7 +92,7 @@ export async function readBody(days = 30): Promise<BodyEntry[]> {
 }
 
 export async function readHeartRate(session: WorkoutSession): Promise<{ avg: number; max: number } | null> {
-  const Health = await plugin();
+  const { Health } = await plugin();
   const { samples } = await Health.readSamples({ dataType: 'heartRate', ...range(session.startedAt, session.endedAt), limit: 2000 });
   return samplesToHeartRate(samples);
 }
@@ -94,19 +101,19 @@ export async function readHeartRate(session: WorkoutSession): Promise<{ avg: num
 export async function writeMeal(entry: Pick<FoodEntry, 'date' | 'mealType' | 'eatenAt' | 'kcal'>): Promise<void> {
   if (!(entry.kcal > 0)) return;
   const { startMs, endMs } = mealInterval(entry);
-  await (await plugin()).saveSample({ dataType: 'dietaryEnergyConsumed', value: entry.kcal, ...range(startMs, endMs) });
+  await (await plugin()).Health.saveSample({ dataType: 'dietaryEnergyConsumed', value: entry.kcal, ...range(startMs, endMs) });
 }
 
 /** Acqua bevuta, in millilitri, nell'istante indicato. */
 export async function writeWater(ml: number, at = Date.now()): Promise<void> {
   if (!(ml > 0)) return;
-  await (await plugin()).saveSample({ dataType: 'dietaryWater', value: ml / 1000, ...range(at, at + 60_000) });
+  await (await plugin()).Health.saveSample({ dataType: 'dietaryWater', value: ml / 1000, ...range(at, at + 60_000) });
 }
 
 /** Somma delle calorie bruciate con l'attività nel giorno (AAAA-MM-GG), senza doppioni tra app. Null se non ci sono dati. */
 export async function readActiveCalories(date: string): Promise<number | null> {
   const start = new Date(`${date}T00:00:00`).getTime();
-  const { samples } = await (await plugin()).queryAggregated({ dataType: 'calories', ...range(start, start + 86_400_000), bucket: 'day', aggregation: 'sum' });
+  const { samples } = await (await plugin()).Health.queryAggregated({ dataType: 'calories', ...range(start, start + 86_400_000), bucket: 'day', aggregation: 'sum' });
   const total = samples.reduce((s, x) => s + (x.value || 0), 0);
   return total > 0 ? Math.round(total) : null;
 }
@@ -130,7 +137,7 @@ export async function requestWorkoutPermission(): Promise<boolean> {
 /** Permessi concessi a Ferro in Health Connect, senza chiedere niente. workouts undefined = app troppo vecchia per saperlo. */
 export interface HealthConnectStatus { read: string[]; write: string[]; workouts?: boolean }
 export async function healthConnectStatus(): Promise<HealthConnectStatus> {
-  const a = await (await plugin()).checkAuthorization({ read: [...READ], write: [...WRITE] });
+  const a = await (await plugin()).Health.checkAuthorization({ read: [...READ], write: [...WRITE] });
   const workouts = Capacitor.isPluginAvailable('FerroWorkout') ? await ferro.healthWorkoutStatus().then((r) => r.granted, () => undefined) : undefined;
   return { read: a.readAuthorized, write: a.writeAuthorized, workouts };
 }
@@ -155,7 +162,7 @@ export async function writeWorkout(s: WorkoutSession): Promise<void> {
 
 /** Salva peso e massa grassa alla data della misura (mezzogiorno locale). */
 export async function writeBody(entry: BodyEntry): Promise<void> {
-  const Health = await plugin();
+  const { Health } = await plugin();
   const startDate = new Date(`${entry.date}T12:00:00`).toISOString();
   if (entry.weightKg !== undefined) await Health.saveSample({ dataType: 'weight', value: entry.weightKg, startDate });
   if (entry.bodyFat !== undefined) await Health.saveSample({ dataType: 'bodyFat', value: entry.bodyFat, startDate });
@@ -169,7 +176,7 @@ export async function writeBody(entry: BodyEntry): Promise<void> {
  */
 export async function readWatchWorkouts(days = 14): Promise<WatchWorkout[]> {
   if (!isAndroidApp()) throw new Error(t("L'import dall'orologio funziona solo nell'app Android, con Health Connect."));
-  const Health = await plugin();
+  const { Health } = await plugin();
   const status = await Health.requestAuthorization({ read: ['workouts', 'distance', 'heartRate'], write: [] });
   if (!status.readAuthorized.includes('workouts')) {
     throw new Error(t('Serve il permesso di Health Connect per leggere gli allenamenti. Riprova e consenti «Esercizio».'));

@@ -1,4 +1,5 @@
 import { t } from './i18n';
+import { decimal } from './ids';
 import type { ProgramExercise } from '../types';
 import { columnLoad, describeLoad, extractLoad, type LoadSpec } from './load';
 
@@ -238,7 +239,7 @@ function describeParsed(p: Prescription): string {
   if (p.perSide) extra.push(t('per lato'));
   if (p.dropset) extra.push(t('dropset'));
   if (p.percent) extra.push(`${p.percent}%`);
-  if (p.rpe !== undefined) extra.push(`RPE ${String(p.rpe).replace('.', ',')}`);
+  if (p.rpe !== undefined) extra.push(`RPE ${decimal(p.rpe)}`);
   if (p.rir !== undefined) extra.push(`RIR ${p.rir}`);
   if (p.tempo) extra.push(t('tempo {tempo}', { tempo: p.tempo }));
   const loadText = describeLoad(p.load);

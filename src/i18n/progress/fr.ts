@@ -212,7 +212,7 @@ const fr: Record<string, string> = {
   "Account": "Compte",
   "Senza account": "Sans compte",
   "Segnata: {titolo}": "Notée : {titolo}",
-  "Allenamento salvato: {n} serie": "Séance enregistrée : {n} séries",
+  "Allenamento salvato: {serie}": "Séance enregistrée : {serie}",
   "Pasto salvato": "Repas enregistré",
   "Aggiunto 1 cibo": "1 aliment ajouté",
   "Aggiunti {n} cibi": "{n} aliments ajoutés",

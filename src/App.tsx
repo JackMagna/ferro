@@ -37,7 +37,7 @@ import { parseAppleImport } from './lib/appleHealthBridge';
 import { BadgeCelebration } from './components/goals/BadgeCelebration';
 import { useCoachLink } from './hooks/useCoachLink';
 import { usePlus, usePlusAccess } from './hooks/usePlus';
-import { newId, todayISO } from './lib/ids';
+import { newId, setsText, todayISO } from './lib/ids';
 import type { FoodEntry } from './types';
 import { hasValidConsent } from './lib/consent';
 import { recordAuthResult, storedUserCheck } from './lib/authProbe';
@@ -284,7 +284,7 @@ export default function App() {
               // da inviare se la fonte salute è collegata; gli altri si possono reinviare da Progressi
               healthSynced: health.connected && getHealthPrefs().autoLog ? false : undefined
             });
-            toast(t('Allenamento salvato: {n} serie', { n: logicalSetCount(s.sets) }));
+            toast(t('Allenamento salvato: {serie}', { serie: setsText(logicalSetCount(s.sets)) }));
           }}
           onEditProgram={() => { setEditProgram(true); setTab('program'); }}
           onLinkExercise={linkExercise}

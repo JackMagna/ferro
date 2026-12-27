@@ -1,3 +1,4 @@
+import { decimal } from './ids';
 import { normalize } from './exerciseLibrary';
 import { readJSON, writeJSON } from './storage';
 
@@ -24,8 +25,8 @@ export function setWeightStep(exerciseName: string, step: number) {
 /** Pulsanti del carico per un passo: ±passo grande e, sotto, ±doppio e ±quadruplo (2,5 → 2,5 / 5 / 10). */
 export const stepButtons = (step: number) => [step, step * 2, step * 4];
 
-/** Testo con la virgola e senza zeri inutili: 22,5 · 1,25 · 80. */
-export const decimalText = (n: number) => String(Math.round(n * 1000) / 1000).replace('.', ',');
+/** Testo senza zeri inutili, con i decimali della lingua scelta: 22,5 · 1,25 · 80. */
+export const decimalText = (n: number) => decimal(n);
 
 /**
  * Numero scritto a mano: accetta virgola o punto, spazi e unità ("80 kg", "22,5").

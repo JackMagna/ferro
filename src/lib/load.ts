@@ -1,4 +1,5 @@
 import { t } from './i18n';
+import { decimal } from './ids';
 
 /**
  * Carichi scritti nella scheda: dal coach («3x10 40 kg», «60/65/70 kg», «manubri da 12», «trazioni +10 kg»,
@@ -219,7 +220,7 @@ export function plannedWeights(opts: {
   });
 }
 
-const kgText = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
+const kgText = (n: number) => decimal(n, 2);
 
 /** «40 kg», «60/65/70 kg», «20-24 kg per lato», «corpo libero + 10 kg», «+2,5 kg», «piastra 7» */
 export function describeLoad(load: LoadSpec | undefined): string {

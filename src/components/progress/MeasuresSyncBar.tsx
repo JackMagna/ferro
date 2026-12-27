@@ -4,6 +4,7 @@ import type { MeasuresState } from '../../hooks/useSheetsSync';
 import type { MeasureConflict } from '../../lib/measuresSheet';
 import { FIELD_UNIT } from '../../lib/measuresSheet';
 import { locale, t } from '../../lib/i18n';
+import { decimal } from '../../lib/ids';
 import { fieldLabel } from './MeasurementForm';
 import { Button } from '../ui/Button';
 import { Sheet } from '../ui/Sheet';
@@ -17,7 +18,7 @@ interface Props {
   onResolve: (c: MeasureConflict, choice: 'sheet' | 'app') => void;
 }
 
-const fmt = (n: number) => String(n).replace('.', ',');
+const fmt = (n: number) => decimal(n);
 
 /** Stato del collegamento tra le misure dell'app e la scheda MISURE del foglio. */
 export function MeasuresSyncBar({ connected, loggedIn, pending, state, onSync, onResolve }: Props) {

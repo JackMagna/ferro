@@ -1,4 +1,3 @@
-import { formatKg } from './ids';
 import type { Measurement } from '../types';
 
 /**
@@ -72,11 +71,11 @@ export function normalizePhotos(raw: unknown): PhotoShare {
 /** Nome del file su Drive, in ordine di data: «2027-01-04 settimana 1 fronte.jpg». */
 export const photoFileName = (date: string, week: number, pose: PhotoPose) => `${date} settimana ${week} ${POSE_SHEET_NAME[pose].toLowerCase()}.jpg`;
 
-/** Peso da scrivere accanto alle foto: l'ultimo registrato nella stessa settimana della scheda, altrimenti vuoto. */
+/** Peso da scrivere accanto alle foto: l'ultimo registrato nella stessa settimana della scheda, altrimenti vuoto. Va nel foglio del coach: sempre con la virgola. */
 export function weightForWeek(measurements: Measurement[], week: number): string {
   const same = measurements.filter((m) => m.week === week && m.weightKg !== undefined).sort((a, b) => a.date.localeCompare(b.date));
   const last = same[same.length - 1];
-  return last ? formatKg(last.weightKg!) : '';
+  return last ? last.weightKg!.toLocaleString('it-IT', { maximumFractionDigits: 1 }) : '';
 }
 
 /** Misure finali: lato lungo al massimo `max`, dopo aver tolto la fascia in alto (0-0,5 dell'altezza). */
@@ -85,6 +84,17 @@ export function photoSize(width: number, height: number, cutTop: number, max = 1
   const h = height - cut;
   const k = Math.min(1, max / Math.max(width, h));
   return { sy: cut, sh: h, width: Math.max(1, Math.round(width * k)), height: Math.max(1, Math.round(h * k)) };
+}
+
+/**
+ * Immagine del canvas in un file. Si usa toDataURL e non toBlob: toBlob lavora solo quando la pagina è libera,
+ * e nella WebView di Android, a schermo fermo, ha impiegato 4 secondi contro 0,15.
+ */
+export function dataUrlToBlob(url: string): Blob {
+  const [head, data] = url.split(',');
+  const type = /^data:(image\/[a-z]+);base64$/.exec(head)?.[1];
+  if (!type || !data) throw new Error('canvas');
+  return new Blob([Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0))], { type });
 }
 
 /**
@@ -101,7 +111,7 @@ export async function preparePhoto(file: Blob, cutTop = 0): Promise<Blob> {
     const ctx = c.getContext('2d');
     if (!ctx) throw new Error('canvas');
     ctx.drawImage(img, 0, s.sy, img.width, s.sh, 0, 0, s.width, s.height);
-    return await new Promise<Blob>((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error('canvas'))), 'image/jpeg', 0.85));
+    return dataUrlToBlob(c.toDataURL('image/jpeg', 0.85));
   } finally {
     img.close();
   }

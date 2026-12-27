@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_PHOTOS, hasPhotoConsent, isEmail, normalizePhotos, photoFileName, photoSize, weightForWeek } from '../photos';
+import { EMPTY_PHOTOS, dataUrlToBlob, hasPhotoConsent, isEmail, normalizePhotos, photoFileName, photoSize, weightForWeek } from '../photos';
 
 describe('foto per il coach', () => {
   it('normalizza i dati salvati e scarta le voci senza file', () => {
@@ -31,5 +31,12 @@ describe('foto per il coach', () => {
     expect(photoFileName('2027-01-04', 1, 'side')).toBe('2027-01-04 settimana 1 lato.jpg');
     expect(isEmail(' coach@example.com ')).toBe(true);
     expect(isEmail('coach@example')).toBe(false);
+  });
+
+  it('immagine del canvas in un file JPEG, errore se il canvas è vuoto', async () => {
+    const b = dataUrlToBlob(`data:image/jpeg;base64,${btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0))}`);
+    expect(b.type).toBe('image/jpeg');
+    expect([...new Uint8Array(await b.arrayBuffer())]).toEqual([0xff, 0xd8, 0xff, 0]);
+    expect(() => dataUrlToBlob('data:,')).toThrow();
   });
 });

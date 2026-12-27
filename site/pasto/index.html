@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Il pasto sta dopo il #: il browser non lo manda al server. Qui non ci sono contatori né script esterni. -->
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Ferro – Il tuo pasto</title>
+<link rel="icon" href="/app/icon.svg">
+<style>
+  :root{color-scheme:dark;--ink:#1a1c1f;--panel:#222529;--line:#3a3f45;--chalk:#eeebe4;--muted:#a8a69e;--plate:#f0c33c;--plate-ink:#2a2104}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--ink);color:var(--chalk)}
+  main{max-width:30rem;margin:0 auto;padding:2.5rem 1.25rem 3rem}
+  h1{font-size:1.6rem;line-height:1.2;margin:.8rem 0 .4rem}
+  p{margin:.5rem 0}
+  .muted{color:var(--muted)}
+  .btn{display:block;width:100%;text-align:center;font:600 1rem system-ui,sans-serif;padding:.85rem 1rem;border-radius:.8rem;border:1px solid var(--line);background:transparent;color:var(--chalk);text-decoration:none;cursor:pointer;margin-top:.6rem}
+  .btn.primary{background:var(--plate);border-color:var(--plate);color:var(--plate-ink)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img src="/app/icon-192.png" alt="" width="56" height="56" style="border-radius:14px">
+  <div data-bad hidden>
+    <h1 data-t="badTitle"></h1>
+    <p class="muted" data-t="badText"></p>
+    <a class="btn primary" href="/app/" data-t="open"></a>
+  </div>
+  <div data-good hidden>
+    <h1 data-t="title"></h1>
+    <p class="muted" data-t="text"></p>
+    <p data-missing hidden data-t="missing"></p>
+    <a class="btn primary" data-app hidden data-t="inApp"></a>
+    <a class="btn" data-web data-t="inBrowser"></a>
+    <button class="btn" type="button" data-copy data-t="copy"></button>
+    <p class="muted" data-ios hidden data-t="ios"></p>
+  </div>
+</main>
+<script>
+  // Stesso formato di src/lib/mealLink.ts: #pasto=…&data=…&cibo=…
+  var TEXT = {
+    it: { title: 'Il pasto è pronto', text: 'Aprilo in Ferro, controlla i valori e conferma: finché non confermi non si salva niente.', inApp: "Apri nell'app Ferro", inBrowser: 'Apri nel browser', copy: 'Copia il link', copied: 'Link copiato', missing: "L'app non si è aperta: forse va installata o aggiornata. Intanto puoi usare Ferro dal browser.", ios: 'Se usi Ferro dalla schermata Home: copia il link, apri Ferro e incollalo in Pasti → «Da Claude o altri assistenti».', badTitle: 'Link non valido', badText: "In questo link non c'è nessun cibo. Chiedi all'assistente di prepararlo di nuovo.", open: 'Apri Ferro' },
+    en: { title: 'Your meal is ready', text: 'Open it in Ferro, check the values and confirm: nothing is saved until you do.', inApp: 'Open in the Ferro app', inBrowser: 'Open in the browser', copy: 'Copy the link', copied: 'Link copied', missing: "The app didn't open: it may need to be installed or updated. In the meantime you can use Ferro in the browser.", ios: 'If you use Ferro from the Home Screen: copy the link, open Ferro and paste it in Meals → “From Claude or other assistants”.', badTitle: 'Invalid link', badText: 'There is no food in this link. Ask the assistant to prepare it again.', open: 'Open Ferro' },
+    es: { title: 'Tu comida está lista', text: 'Ábrela en Ferro, revisa los valores y confirma: no se guarda nada hasta que confirmes.', inApp: 'Abrir en la app Ferro', inBrowser: 'Abrir en el navegador', copy: 'Copiar el enlace', copied: 'Enlace copiado', missing: 'La app no se ha abierto: quizá haya que instalarla o actualizarla. Mientras tanto puedes usar Ferro en el navegador.', ios: 'Si usas Ferro desde la pantalla de inicio: copia el enlace, abre Ferro y pégalo en Comidas → «De Claude u otros asistentes».', badTitle: 'Enlace no válido', badText: 'En este enlace no hay ningún alimento. Pide al asistente que lo prepare de nuevo.', open: 'Abrir Ferro' },
+    fr: { title: 'Votre repas est prêt', text: "Ouvrez-le dans Ferro, vérifiez les valeurs et confirmez : rien n'est enregistré avant.", inApp: "Ouvrir dans l'app Ferro", inBrowser: 'Ouvrir dans le navigateur', copy: 'Copier le lien', copied: 'Lien copié', missing: "L'app ne s'est pas ouverte : il faut peut-être l'installer ou la mettre à jour. En attendant, vous pouvez utiliser Ferro dans le navigateur.", ios: "Si vous utilisez Ferro depuis l'écran d'accueil : copiez le lien, ouvrez Ferro et collez-le dans Repas → « Depuis Claude ou d'autres assistants ».", badTitle: 'Lien non valide', badText: "Ce lien ne contient aucun aliment. Demandez à l'assistant de le préparer à nouveau.", open: 'Ouvrir Ferro' },
+    de: { title: 'Deine Mahlzeit ist bereit', text: 'Öffne sie in Ferro, prüfe die Werte und bestätige: Vorher wird nichts gespeichert.', inApp: 'In der Ferro-App öffnen', inBrowser: 'Im Browser öffnen', copy: 'Link kopieren', copied: 'Link kopiert', missing: 'Die App hat sich nicht geöffnet: Vielleicht muss sie installiert oder aktualisiert werden. Bis dahin kannst du Ferro im Browser nutzen.', ios: 'Wenn du Ferro vom Home-Bildschirm nutzt: Kopiere den Link, öffne Ferro und füge ihn unter Mahlzeiten → „Von Claude oder anderen Assistenten“ ein.', badTitle: 'Ungültiger Link', badText: 'Dieser Link enthält keine Lebensmittel. Bitte den Assistenten, ihn neu zu erstellen.', open: 'Ferro öffnen' }
+  };
+  var lang = (navigator.language || 'it').slice(0, 2).toLowerCase();
+  var words = TEXT[lang] || TEXT.en;
+  document.documentElement.lang = TEXT[lang] ? lang : 'en';
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = words[el.getAttribute('data-t')]; });
+
+  var show = function () {
+    var hash = location.hash;
+    var valid = new URLSearchParams(hash.slice(1)).getAll('cibo').some(function (c) { return c.split(';')[0].trim(); });
+    document.querySelector('[data-good]').hidden = !valid;
+    document.querySelector('[data-bad]').hidden = valid;
+    if (!valid) return;
+    var ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var web = document.querySelector('[data-web]');
+    web.href = '/app/' + hash;
+    if (/Android/i.test(ua)) {
+      var link = location.origin + '/pasto/';
+      var app = document.querySelector('[data-app]');
+      // apre l'app se è installata e abbastanza recente, altrimenti torna qui
+      app.href = 'intent://' + location.host + '/pasto/' + hash + '#Intent;scheme=https;package=it.irontrack.app;S.browser_fallback_url=' + encodeURIComponent(link + '?app=assente' + hash) + ';end';
+      var missing = new URLSearchParams(location.search).get('app') === 'assente';
+      app.hidden = missing;
+      document.querySelector('[data-missing]').hidden = !missing;
+      web.classList.toggle('primary', missing);
+    } else {
+      web.classList.add('primary');
+      document.querySelector('[data-ios]').hidden = !ios;
+      // sul computer non c'è niente da scegliere
+      if (!ios) location.replace(web.href);
+    }
+  };
+  show();
+  window.addEventListener('hashchange', show);
+
+  document.querySelector('[data-copy]').addEventListener('click', function (e) {
+    var link = location.origin + '/pasto/' + location.hash;
+    var done = function () { e.target.textContent = words.copied; };
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link).then(done, function () {}); return; }
+    var ta = document.createElement('textarea');
+    ta.value = link; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (err) {}
+    ta.remove();
+  });
+</script>
+</body>
+</html>

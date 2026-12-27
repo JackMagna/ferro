@@ -7,6 +7,7 @@ import type { DietPlan, FoodEntry, Measurement, SavedMeal, WaterLog, WorkoutProg
 import { normalizeDietPlan, normalizeMeal, normalizeMeasurement, normalizeProgram, normalizeSavedMeals, normalizeSession, normalizeWater } from '../services/normalize';
 import { clearLocalData, hasLocalActivity, loadLocalData, saveLocalData, type LocalData } from '../services/localStore';
 import { clearLocalConsent, normalizeConsent, readLocalConsent, writeLocalConsent, type HealthConsent } from '../lib/consent';
+import { normalizeGrants, normalizeProposals, type AssistantGrant, type Proposal } from '../lib/assistant';
 import { EMPTY_PHOTOS, normalizePhotos, type PhotoShare } from '../lib/photos';
 
 export interface AppData {
@@ -23,7 +24,16 @@ export interface AppData {
   consent: HealthConsent | null;
   /** foto per il coach (solo con account): non vanno nel backup */
   photos: PhotoShare;
+  /** collegamento con Claude (solo con account), scritto dal server del sito: non va nel backup */
+  assistants: AssistantGrant[];
+  proposals: Proposal[];
+  /** la scheda sostituita da una preparata da Claude, per riprenderla */
+  previousProgram: WorkoutProgram | null;
 }
+
+/** I campi che esistono solo con l'account: non vanno nel backup e non si importano da file. */
+export type CloudOnly = 'consent' | 'photos' | 'assistants' | 'proposals' | 'previousProgram';
+const NO_CLOUD = { photos: EMPTY_PHOTOS, assistants: [], proposals: [], previousProgram: null };
 
 export interface AppDataActions {
   saveProgram(p: WorkoutProgram): void;
@@ -47,12 +57,25 @@ export interface AppDataActions {
   saveHealthConsent(c: HealthConsent | null): void;
   /** null = cancella tutto, consenso compreso */
   savePhotos(p: PhotoShare | null): void;
-  importAll(data: Omit<AppData, 'ready' | 'consent' | 'photos'>): Promise<void>;
+  importAll(data: Omit<AppData, 'ready' | CloudOnly>): Promise<void>;
+  /** toglie proposte di Claude, confermate o scartate */
+  removeProposals(ids: string[]): void;
+  revokeAssistant(id: string): void;
+  /** sostituisce la scheda tenendo da parte quella attuale */
+  swapProgram(next: WorkoutProgram): void;
 }
 
 const sortSessions = (a: WorkoutSession, b: WorkoutSession) => b.startedAt - a.startedAt;
 const sortMeasurements = (a: Measurement, b: Measurement) => a.date.localeCompare(b.date);
 const sortMeals = (a: FoodEntry, b: FoodEntry) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
+
+/** Campi di un pasto che si possono svuotare dal modulo. */
+const CLEARABLE = ['grams', 'kcalEstimated', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG', 'saltG', 'notes', 'eatenAt'] as const;
+/** Con `merge` Firestore lascia i campi `undefined` come stavano: quelli svuotati vanno cancellati, altrimenti tornano. */
+const clearing = (patch: Partial<FoodEntry>) => ({
+  ...patch,
+  ...Object.fromEntries(CLEARABLE.filter((k) => k in patch && patch[k] === undefined).map((k) => [k, deleteField()]))
+});
 
 /**
  * Unica fonte dei dati dell'app.
@@ -61,7 +84,7 @@ const sortMeals = (a: FoodEntry, b: FoodEntry) => a.date.localeCompare(b.date) |
  * Al primo accesso con Google, i dati locali vengono caricati nel cloud.
  */
 export function useAppData(user: User | null, onError: (msg: string) => void): [AppData, AppDataActions] {
-  const [data, setData] = useState<AppData>(() => ({ ready: false, ...loadLocalData(), consent: readLocalConsent(), photos: EMPTY_PHOTOS }));
+  const [data, setData] = useState<AppData>(() => ({ ready: false, ...loadLocalData(), consent: readLocalConsent(), ...NO_CLOUD }));
   const uid = user?.uid ?? null;
   // Di chi sono i dati in `data`. Appena l'accesso è riconosciuto restano per un disegno quelli senza account:
   // darli per pronti faceva comparire, sparire e ricomparire la prima schermata.
@@ -76,7 +99,7 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
   /* ---------- Modalità ospite ---------- */
   useEffect(() => {
     if (uid) return;
-    setData({ ready: true, ...loadLocalData(), consent: readLocalConsent(), photos: EMPTY_PHOTOS });
+    setData({ ready: true, ...loadLocalData(), consent: readLocalConsent(), ...NO_CLOUD });
     setOwner(null);
   }, [uid]);
 
@@ -140,7 +163,10 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
             savedMeals: normalizeSavedMeals(d?.savedMeals),
             water: normalizeWater(d?.water),
             consent: normalizeConsent(d?.consent?.health),
-            photos: normalizePhotos(d?.photos)
+            photos: normalizePhotos(d?.photos),
+            assistants: normalizeGrants(d?.assistants),
+            proposals: normalizeProposals(d?.proposals),
+            previousProgram: d?.previousProgram ? normalizeProgram(d.previousProgram) : null
           }));
         },
         fail(t('Lettura del profilo non riuscita'))
@@ -256,7 +282,7 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
       else updateLocal((d) => ({ ...d, meals: [...d.meals, m].sort(sortMeals) }));
     },
     updateMeal(id, patch) {
-      if (uid) void setDoc(doc(db, 'users', uid, 'meals', id), { ...patch, userId: uid }, { merge: true }).catch(fail(t('Aggiornamento del pasto non riuscito')));
+      if (uid) void setDoc(doc(db, 'users', uid, 'meals', id), { ...clearing(patch), userId: uid }, { merge: true }).catch(fail(t('Aggiornamento del pasto non riuscito')));
       else updateLocal((d) => ({ ...d, meals: d.meals.map((m) => (m.id === id ? { ...m, ...patch } : m)) }));
     },
     deleteMeal(id) {
@@ -298,6 +324,11 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
         void setDoc(doc(db, 'users', uid), { consent: { health: c ?? deleteField() } }, { merge: true }).catch(fail(t('Salvataggio del consenso non riuscito')));
       } else if (c) writeLocalConsent(c);
       else clearLocalConsent();
+      // senza consenso anche Claude smette di leggere i dati sulla salute, e un consenso nuovo non glieli ridà da solo
+      const readers = c ? [] : data.assistants.filter((a) => a.health);
+      if (uid && readers.length) {
+        void setDoc(doc(db, 'users', uid), { assistants: Object.fromEntries(readers.map((a) => [a.id, { health: false }])) }, { merge: true }).catch(fail(t('Aggiornamento non riuscito')));
+      }
       setData((d) => ({ ...d, consent: c }));
     },
     savePhotos(p) {
@@ -305,6 +336,24 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
       // mergeFields sostituisce tutto il campo: così spariscono anche le voci tolte (es. il permesso revocato)
       void setDoc(doc(db, 'users', uid), { photos: p ?? deleteField() }, { mergeFields: ['photos'] }).catch(fail(t('Salvataggio delle foto non riuscito')));
       setData((d) => ({ ...d, photos: p ?? EMPTY_PHOTOS }));
+    },
+    removeProposals(ids) {
+      if (!uid || !ids.length) return;
+      void setDoc(doc(db, 'users', uid), { proposals: Object.fromEntries(ids.map((id) => [id, deleteField()])) }, { merge: true }).catch(fail(t('Aggiornamento non riuscito')));
+      setData((d) => ({ ...d, proposals: d.proposals.filter((p) => !ids.includes(p.id)) }));
+    },
+    revokeAssistant(id) {
+      if (!uid) return;
+      void setDoc(doc(db, 'users', uid), { assistants: { [id]: deleteField() } }, { merge: true }).catch(fail(t('Aggiornamento non riuscito')));
+      setData((d) => ({ ...d, assistants: d.assistants.filter((a) => a.id !== id) }));
+    },
+    swapProgram(next) {
+      if (!uid) return;
+      const program = { ...next, updatedAt: new Date().toISOString() };
+      const previousProgram = data.program;
+      // mergeFields sostituisce le due schede per intero: con merge resterebbe attaccato il foglio del coach di quella vecchia
+      void setDoc(doc(db, 'users', uid), { program, previousProgram, updatedAt: program.updatedAt }, { mergeFields: ['program', 'previousProgram', 'updatedAt'] }).catch(fail(t('Salvataggio della scheda non riuscito')));
+      setData((d) => ({ ...d, program, previousProgram }));
     },
     async importAll(incoming) {
       const program = normalizeProgram(incoming.program);

@@ -77,6 +77,34 @@ Progress photos (*Progress → Measurements → Photos for your coach*): images 
 scope is enough), in a folder shared read-only with the coach; Ferro adds a «Foto app» tab with the links to the sheet.
 `users/{uid}.photos` only holds dates, notes and file ids. The **Google Drive API must be enabled** in the Google Cloud project.
 
+## Meals
+
+- **Product values** (`src/lib/offMap.ts`, `checkNutrition`): Open Food Facts data is entered by people and is sometimes wrong.
+  Missing or zero calories are calculated from the macros (only when all three are there, shown with "≈"); kJ written in place of kcal
+  are converted; anything that doesn't add up is flagged. If calories can't be known, the app asks: never save 0 instead.
+- **Barcodes** (`src/services/barcodeDetector.ts`): the browser's reader if there is one, otherwise ZXing in WebAssembly (iPhone and others).
+  The `.wasm` file (about 1 MB) is served from our site, is not precached, and is downloaded when the camera opens.
+  `zxing-wasm` must stay at the version required by `barcode-detector`.
+- **Meal from an assistant** (`src/lib/mealLink.ts`, `src/hooks/useMealLink.ts`, `site/pasto/`): Claude or another assistant prepares
+  `https://ferroworkout.com/pasto/#pasto=pranzo&cibo=Name;grams;kcal;protein;carbs;fat;fibre;sugar;salt`.
+  The data comes after the `#`, which browsers don't send to the server: don't add counters or external scripts to the `/pasto/` page.
+  Ferro always shows the meal for confirmation. The assistant's instructions are in `MEAL_LINK_PROMPT`: if the format changes, change both.
+  The link opens the Android app only from versions that have the `/pasto` path in the manifest (`scripts/patch-android.mjs`).
+
+## Claude connection (MCP)
+
+People add `https://ferroworkout.com/mcp` as a custom connector in Claude, sign in to Ferro and choose the permissions. Code in `api/_lib/mcp/`.
+
+- **Setup**: Vercel needs `FERRO_MCP_KEY` (32 bytes, command in `.env.example`) plus the existing `VITE_FIREBASE_API_KEY`. Without the key the server answers 503.
+  Changing the key disconnects everyone.
+- **Sign-in** (`oauth.js`, `/collega/` page in `src/collega/`): OAuth 2.1 with PKCE. Only Claude's official applications (`claude.ai/oauth/…`) are accepted.
+  Tokens are encrypted and wrap the person's own Firebase session: no admin key, `firestore.rules` always applies.
+- **Grants** live in `users/{uid}.assistants.{id}` and are read again on every request: removing the field disconnects at once. Health data needs both Ferro's consent and the connection's own.
+- **Tools** (`strumenti.js`): `get_*` and `search_*` read; `propose_*` only write to `users/{uid}.proposals`.
+  The app validates everything again (`src/lib/assistant.ts`) and saves after confirmation (`src/components/assistant/`). Any new writing tool follows the same path.
+- **Coach's program**: Claude never edits it or writes to the sheet. A program from Claude replaces the current one, kept in `previousProgram` and restored from Program.
+- **Tests**: `src/lib/__tests__/mcp.test.ts` and `e2e/assistant.spec.ts` (emulators: `FERRO_MCP_EMULATOR=1`, ignored on Vercel).
+
 ## Firebase
 
 The configuration is in `src/services/firebase.ts`; the API key comes from the `VITE_FIREBASE_API_KEY` variable

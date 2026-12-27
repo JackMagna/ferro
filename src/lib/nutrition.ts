@@ -93,7 +93,7 @@ export const waterTarget = (plan: DietPlan | null | undefined) => plan?.waterMl 
 export const formatLiters = (ml: number) => `${(ml / 1000).toLocaleString(locale, { maximumFractionDigits: 2 })} l`;
 
 /* ---------- pasti salvati ---------- */
-const FOOD_KEYS = ['name', 'kcal', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG', 'saltG'] as const;
+const FOOD_KEYS = ['name', 'kcal', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG', 'saltG', 'grams', 'kcalEstimated', 'barcode', 'nutriScore', 'nova'] as const;
 
 /** Pasto salvato dai cibi di un pasto del diario. */
 export function savedMealFrom(name: string, mealType: MealType, entries: FoodEntry[], id: string): SavedMeal {
@@ -210,18 +210,47 @@ export function lastDays(entries: FoodEntry[], endDate: string, n = 7): { date: 
   });
 }
 
-/** Cibi usati di recente (senza doppioni), per aggiungerli con un tocco. */
-export function recentFoods(entries: FoodEntry[], limit = 8): FoodEntry[] {
-  const seen = new Set<string>();
-  const out: FoodEntry[] = [];
-  for (const e of [...entries].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))) {
-    const key = e.name.trim().toLowerCase();
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    out.push(e);
-    if (out.length >= limit) break;
+/** Un cibo mangiato oggi pesa 1, uno di due settimane fa la metà. */
+const HALF_LIFE_DAYS = 14;
+
+/**
+ * Cibi da aggiungere con un tocco, senza doppioni: prima quelli usati più spesso, dando più peso agli ultimi giorni.
+ * I valori sono quelli dell'ultima volta.
+ */
+export function recentFoods(entries: FoodEntry[], limit = 12): FoodEntry[] {
+  const newest = entries.reduce((max, e) => (e.date > max ? e.date : max), '');
+  const foods = new Map<string, { entry: FoodEntry; score: number }>();
+  for (const raw of [...entries].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))) {
+    const entry = withGrams(raw);
+    const key = entry.name.trim().toLowerCase();
+    if (!key) continue;
+    const weight = 0.5 ** ((toMs(newest) - toMs(raw.date)) / DAY / HALF_LIFE_DAYS) || 0;
+    const known = foods.get(key);
+    if (known) known.score += weight;
+    else foods.set(key, { entry, score: weight });
   }
-  return out;
+  // a parità di uso resta davanti il più recente: l'ordinamento non sposta gli elementi uguali
+  return [...foods.values()].sort((a, b) => b.score - a.score).slice(0, limit).map((f) => f.entry);
+}
+
+/** I cibi salvati prima che ci fosse il campo dei grammi li hanno in fondo al nome («Yogurt greco 150 g»). */
+export function withGrams(entry: FoodEntry): FoodEntry {
+  if (entry.grams || (entry.source !== 'openfoodfacts' && entry.source !== 'tabella')) return entry;
+  const m = entry.name.match(/^(.+) (\d{1,4}) g$/);
+  return m && Number(m[2]) > 0 ? { ...entry, name: m[1], grams: Number(m[2]) } : entry;
+}
+
+/* ---------- quantità in grammi ---------- */
+export const NUTRIENTS = ['kcal', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG', 'saltG'] as const;
+export type Nutrient = (typeof NUTRIENTS)[number];
+export type NutrientValues = Partial<Record<Nutrient, number>>;
+
+/** Valori per un'altra quantità, in proporzione. Quelli mancanti restano mancanti. */
+export function scaleNutrients(values: NutrientValues, fromGrams: number, toGrams: number): NutrientValues {
+  const k = toGrams / fromGrams;
+  return Object.fromEntries(
+    NUTRIENTS.filter((n) => values[n] !== undefined).map((n) => [n, n === 'kcal' ? Math.round(values[n]! * k) : round(values[n]! * k)])
+  );
 }
 
 /* ---------- lettura del testo della dieta ---------- */

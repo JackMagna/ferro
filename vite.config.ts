@@ -33,14 +33,14 @@ const requireFirebaseKey = (): Plugin => ({
   }
 });
 
-/** La pagina privata delle statistiche non è l'app: niente service worker né manifest, che vite-plugin-pwa aggiunge a ogni html. */
-const statsWithoutPwa = (): Plugin => ({
-  name: 'ferro-stats-without-pwa',
+/** Statistiche private e consenso per Claude non sono l'app: niente service worker né manifest, che vite-plugin-pwa aggiunge a ogni html. */
+const pagesWithoutPwa = (): Plugin => ({
+  name: 'ferro-pages-without-pwa',
   enforce: 'post',
   transformIndexHtml: {
     order: 'post',
     handler: (html, ctx) =>
-      ctx.filename.endsWith('statistiche.html') ? html.replace(/<link rel="manifest"[^>]*>|<script id="vite-plugin-pwa:[^>]*><\/script>/g, '') : html
+      /(statistiche|collega)\.html$/.test(ctx.filename) ? html.replace(/<link rel="manifest"[^>]*>|<script id="vite-plugin-pwa:[^>]*><\/script>/g, '') : html
   }
 });
 
@@ -86,10 +86,10 @@ export default defineConfig({
         skipWaiting: true,
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
-        // la pagina delle statistiche serve solo al proprietario, le icone colorate solo a chi ha Plus: fuori dalla cache di chi usa l'app
-        globIgnores: ['**/node_modules/**/*', 'statistiche.html', 'assets/statistiche-*', 'icons/*accento-*'],
+        // le statistiche servono solo al proprietario, il consenso per Claude solo in rete, le icone colorate solo a chi ha Plus: fuori dalla cache di chi usa l'app
+        globIgnores: ['**/node_modules/**/*', 'statistiche.html', 'assets/statistiche-*', 'collega.html', 'assets/collega-*', 'icons/*accento-*'],
         navigateFallback: `${base}index.html`,
-        navigateFallbackDenylist: [/\/statistiche/],
+        navigateFallbackDenylist: [/\/statistiche/, /\/collega/],
         runtimeCaching: [
           {
             // mini video degli esercizi: in cache alla prima visione, con le richieste a pezzi che chiede Safari
@@ -130,14 +130,14 @@ export default defineConfig({
         ]
       }
     }),
-    statsWithoutPwa()
+    pagesWithoutPwa()
   ],
   build: {
     outDir: atRoot ? 'dist' : 'dist/app',
     emptyOutDir: true,
     rollupOptions: {
-      // nell'app Android la pagina delle statistiche non c'è
-      input: atRoot ? { index: 'index.html' } : { index: 'index.html', statistiche: 'statistiche.html' },
+      // nell'app Android statistiche e consenso per Claude non ci sono: sono pagine del sito
+      input: atRoot ? { index: 'index.html' } : { index: 'index.html', statistiche: 'statistiche.html', collega: 'collega.html' },
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) return 'firebase';

@@ -122,7 +122,7 @@ describe('tabella degli alimenti comuni', () => {
   it('diventa una voce del diario senza codice a barre', () => {
     const banana = COMMON_FOODS.find((f) => f.name === 'Banana')!;
     const entry = entryFromProduct(foodAsProduct(banana), 120);
-    expect(entry).toMatchObject({ name: 'Banana 120 g', kcal: Math.round(banana.kcal * 1.2), barcode: undefined, source: 'tabella' });
+    expect(entry).toMatchObject({ name: 'Banana', grams: 120, kcal: Math.round(banana.kcal * 1.2), barcode: undefined, source: 'tabella' });
     expect(normalizeMeal({ ...entry, id: 'x', date: '2026-10-29', mealType: 'altro' }).source).toBe('tabella');
   });
 });

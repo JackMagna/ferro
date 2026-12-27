@@ -2,5 +2,5 @@
 <resources>
     <color name="ic_launcher_background">#F0C33C</color>
     <!-- sfondo della schermata di avvio: il tema Classico chiaro; lo scuro è in values-night/ferro_splash.xml -->
-    <color name="ferro_splash_background">#F3F0E8</color>
+    <color name="ferro_splash_background">#DCD8D2</color>
 </resources>

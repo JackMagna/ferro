@@ -196,6 +196,15 @@ const MEALS: MealType[] = ['colazione', 'spuntino-mattina', 'pranzo', 'spuntino-
 const optNum = (v: unknown) => (v === undefined || v === null || v === '' ? undefined : num(v));
 const mealType = (v: unknown): MealType => (MEALS.includes(v as MealType) ? (v as MealType) : 'altro');
 
+/** Quantità e dati del prodotto, uguali per i cibi del diario e per quelli dei pasti salvati. */
+const productFields = (raw: Loose): Pick<FoodEntry, 'grams' | 'kcalEstimated' | 'barcode' | 'nutriScore' | 'nova'> => ({
+  grams: optNum(raw.grams) || undefined,
+  kcalEstimated: raw.kcalEstimated === true || undefined,
+  barcode: /^\d{6,14}$/.test(str(raw.barcode)) ? str(raw.barcode) : undefined,
+  nutriScore: ['a', 'b', 'c', 'd', 'e'].includes(str(raw.nutriScore).toLowerCase()) ? (str(raw.nutriScore).toLowerCase() as FoodEntry['nutriScore']) : undefined,
+  nova: [1, 2, 3, 4].includes(Number(raw.nova)) ? (Number(raw.nova) as FoodEntry['nova']) : undefined
+});
+
 export function normalizeMeal(raw: Loose, fallbackId?: string): FoodEntry {
   return {
     id: str(raw.id) || fallbackId || `meal-${Date.now()}`,
@@ -212,10 +221,8 @@ export function normalizeMeal(raw: Loose, fallbackId?: string): FoodEntry {
     fiberG: optNum(raw.fiberG),
     sugarG: optNum(raw.sugarG),
     saltG: optNum(raw.saltG),
-    barcode: /^\d{6,14}$/.test(str(raw.barcode)) ? str(raw.barcode) : undefined,
-    nutriScore: ['a', 'b', 'c', 'd', 'e'].includes(str(raw.nutriScore).toLowerCase()) ? (str(raw.nutriScore).toLowerCase() as FoodEntry['nutriScore']) : undefined,
-    nova: [1, 2, 3, 4].includes(Number(raw.nova)) ? (Number(raw.nova) as FoodEntry['nova']) : undefined,
-    source: raw.source === 'manuale' || raw.source === 'piano' || raw.source === 'openfoodfacts' || raw.source === 'tabella' ? raw.source : undefined,
+    ...productFields(raw),
+    source: raw.source === 'manuale' || raw.source === 'piano' || raw.source === 'openfoodfacts' || raw.source === 'tabella' || raw.source === 'link' ? raw.source : undefined,
     healthSynced: typeof raw.healthSynced === 'boolean' ? raw.healthSynced : undefined,
     healthLogId: str(raw.healthLogId) || undefined
   };
@@ -272,7 +279,8 @@ export function normalizeSavedMeals(raw: unknown): SavedMeal[] {
         fatG: optNum(x.fatG),
         fiberG: optNum(x.fiberG),
         sugarG: optNum(x.sugarG),
-        saltG: optNum(x.saltG)
+        saltG: optNum(x.saltG),
+        ...productFields(x)
       }))
     }))
     .filter((s) => s.items.length > 0);

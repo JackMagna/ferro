@@ -7,6 +7,7 @@ import type { DietPlan, FoodEntry, Measurement, SavedMeal, WaterLog, WorkoutProg
 import { normalizeDietPlan, normalizeMeal, normalizeMeasurement, normalizeProgram, normalizeSavedMeals, normalizeSession, normalizeWater } from '../services/normalize';
 import { clearLocalData, hasLocalActivity, loadLocalData, saveLocalData, type LocalData } from '../services/localStore';
 import { clearLocalConsent, normalizeConsent, readLocalConsent, writeLocalConsent, type HealthConsent } from '../lib/consent';
+import { EMPTY_PHOTOS, normalizePhotos, type PhotoShare } from '../lib/photos';
 
 export interface AppData {
   ready: boolean;
@@ -20,6 +21,8 @@ export interface AppData {
   water: WaterLog;
   /** consenso ai dati sulla salute: non va nel backup e non si importa da file */
   consent: HealthConsent | null;
+  /** foto per il coach (solo con account): non vanno nel backup */
+  photos: PhotoShare;
 }
 
 export interface AppDataActions {
@@ -42,7 +45,9 @@ export interface AppDataActions {
   setWater(date: string, ml: number): void;
   setSpreadsheetId(id: string): void;
   saveHealthConsent(c: HealthConsent | null): void;
-  importAll(data: Omit<AppData, 'ready' | 'consent'>): Promise<void>;
+  /** null = cancella tutto, consenso compreso */
+  savePhotos(p: PhotoShare | null): void;
+  importAll(data: Omit<AppData, 'ready' | 'consent' | 'photos'>): Promise<void>;
 }
 
 const sortSessions = (a: WorkoutSession, b: WorkoutSession) => b.startedAt - a.startedAt;
@@ -56,7 +61,7 @@ const sortMeals = (a: FoodEntry, b: FoodEntry) => a.date.localeCompare(b.date) |
  * Al primo accesso con Google, i dati locali vengono caricati nel cloud.
  */
 export function useAppData(user: User | null, onError: (msg: string) => void): [AppData, AppDataActions] {
-  const [data, setData] = useState<AppData>(() => ({ ready: false, ...loadLocalData(), consent: readLocalConsent() }));
+  const [data, setData] = useState<AppData>(() => ({ ready: false, ...loadLocalData(), consent: readLocalConsent(), photos: EMPTY_PHOTOS }));
   const uid = user?.uid ?? null;
   const errorRef = useRef(onError);
   errorRef.current = onError;
@@ -68,7 +73,7 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
   /* ---------- Modalità ospite ---------- */
   useEffect(() => {
     if (uid) return;
-    setData({ ready: true, ...loadLocalData(), consent: readLocalConsent() });
+    setData({ ready: true, ...loadLocalData(), consent: readLocalConsent(), photos: EMPTY_PHOTOS });
   }, [uid]);
 
   /* ---------- Modalità cloud ---------- */
@@ -129,7 +134,8 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
             spreadsheetId: typeof d?.spreadsheetId === 'string' ? d.spreadsheetId : '',
             savedMeals: normalizeSavedMeals(d?.savedMeals),
             water: normalizeWater(d?.water),
-            consent: normalizeConsent(d?.consent?.health)
+            consent: normalizeConsent(d?.consent?.health),
+            photos: normalizePhotos(d?.photos)
           }));
         },
         fail(t('Lettura del profilo non riuscita'))
@@ -288,6 +294,12 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
       } else if (c) writeLocalConsent(c);
       else clearLocalConsent();
       setData((d) => ({ ...d, consent: c }));
+    },
+    savePhotos(p) {
+      if (!uid) return;
+      // mergeFields sostituisce tutto il campo: così spariscono anche le voci tolte (es. il permesso revocato)
+      void setDoc(doc(db, 'users', uid), { photos: p ?? deleteField() }, { mergeFields: ['photos'] }).catch(fail(t('Salvataggio delle foto non riuscito')));
+      setData((d) => ({ ...d, photos: p ?? EMPTY_PHOTOS }));
     },
     async importAll(incoming) {
       const program = normalizeProgram(incoming.program);

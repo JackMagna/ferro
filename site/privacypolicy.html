@@ -9,7 +9,7 @@
 </head>
 <body>
 <h1>Ferro – Informativa sulla privacy</h1>
-<p class="nota">Ai sensi degli artt. 13 e 14 del Regolamento UE 2016/679 (GDPR). Ultimo aggiornamento: 25 dicembre 2026.</p>
+<p class="nota">Ai sensi degli artt. 13 e 14 del Regolamento UE 2016/679 (GDPR). Ultimo aggiornamento: 26 dicembre 2026.</p>
 
 <h2>1. Chi è il titolare</h2>
 <p>Il titolare del trattamento è <strong>Giacomo Magnani</strong>, persona fisica, gestore di Ferro. Per qualsiasi richiesta sui tuoi dati scrivi a <a href="mailto:privacy@ferroworkout.com">privacy@ferroworkout.com</a>.</p>
@@ -24,6 +24,7 @@
 <tr><td>Scheda, allenamenti (serie, carichi, recuperi, record), preferenze dell'app</td><td>Fornirti il servizio e sincronizzarlo tra i tuoi dispositivi</td><td>Esecuzione del servizio richiesto (art. 6.1.b)</td></tr>
 <tr><td>Account Google (identificativo, nome e email dell'account usato per accedere)</td><td>Autenticarti e tenere separati i tuoi dati da quelli degli altri</td><td>Esecuzione del servizio richiesto (art. 6.1.b)</td></tr>
 <tr><td><strong>Dati relativi alla salute</strong>: peso, massa grassa, misure corporee, frequenza cardiaca, pasti, calorie e macronutrienti, acqua bevuta, calorie bruciate con l'attività, dieta e referti che inserisci o importi</td><td>Mostrarti progressi e andamento, sincronizzarli con Google Health o Health Connect e con il foglio del tuo coach, se lo colleghi</td><td><strong>Il tuo consenso esplicito</strong> (art. 9.2.a), che puoi revocare in ogni momento</td></tr>
+<tr><td><strong>Foto dei progressi</strong> (fronte, lato, schiena) che scegli di mandare al tuo coach, con data, settimana, peso e nota; indirizzo email del coach</td><td>Farle vedere al coach che indichi tu, con il collegamento nel suo foglio</td><td>Il tuo consenso esplicito (art. 9.2.a), separato da quello sulla salute e riservato ai maggiorenni; puoi revocarlo in ogni momento</td></tr>
 <tr><td>Correzioni delle foto degli esercizi: nome dell'esercizio, esercizio della libreria che scegli, identificativo del tuo account, data</td><td>Usare le correzioni di più utenti per abbinare meglio nomi e foto degli esercizi per tutti</td><td>Legittimo interesse a migliorare il servizio (art. 6.1.f); puoi opporti e cancellare le tue correzioni (vedi punto 4)</td></tr>
 <tr><td>Segnalazioni di errore, solo se hai un account e non le hai disattivate: tipo e testo tecnico dell'errore (ripulito da email, identificativi e indirizzi), versione dell'app, tipo di dispositivo tra cinque categorie (app Android, Android, iPhone installata, iPhone nel browser, computer), data. <strong>Senza</strong> identificativo dell'account, nome, email, modello del telefono o dati di allenamento e di salute</td><td>Accorgermi dei malfunzionamenti, soprattutto dopo un aggiornamento, e correggerli</td><td>Legittimo interesse al buon funzionamento del servizio (art. 6.1.f); puoi opporti spegnendo «Invia gli errori in forma anonima» in Account e dati</td></tr>
 <tr><td>Conteggi del sito: visite alle pagine e tocchi sui pulsanti di download, sommati per pagina e per giorno</td><td>Sapere quante persone arrivano sul sito e scaricano Ferro</td><td>Legittimo interesse a capire se il servizio viene usato (art. 6.1.f); puoi opporti con il pulsante «Non contarmi» al punto 7, oppure con «Global Privacy Control» o «Do Not Track» nel browser</td></tr>
@@ -41,6 +42,7 @@
 <li><strong>Segnalazioni di errore</strong>: sempre in un registro sul tuo dispositivo (gli ultimi 15 errori, che puoi copiare da Account e dati per mandarmeli); se hai un account, anche su Firestore in un'area separata che nessun utente può leggere, nemmeno chi l'ha inviata. Lo stesso errore di più persone viene contato in un unico documento.</li>
 <li><strong>Conteggi anonimi</strong> del sito e dell'app: solo numeri sommati per giorno, in un database Upstash a Francoforte.</li>
 <li><strong>Foglio Google del tuo coach</strong>, se lo colleghi: Ferro legge la scheda e scrive carichi e misure in quel foglio. Il coach, che lo gestisce, ne è titolare per proprio conto e vede ciò che c'è scritto nel foglio.</li>
+<li><strong>Foto dei progressi</strong>, solo se le mandi al coach: stanno in una cartella del tuo Google Drive, condivisa in sola lettura con l'indirizzo email che scrivi tu. Ferro le rimpicciolisce e toglie i dati nascosti (come la posizione) sul tuo dispositivo, prima dell'invio. Su Firestore salva solo data, settimana, nota, email del coach e identificativi dei file, non le immagini. Nel foglio del coach vanno data, settimana, peso (se hai dato il consenso sui dati di salute), nota e collegamenti: chi vede il foglio senza avere accesso alla cartella non può aprire le foto. Ferro accede solo ai file del Drive che ha creato. Il coach è titolare per proprio conto dell'uso che ne fa.</li>
 </ul>
 
 <h2>5. Collegamenti facoltativi con servizi esterni</h2>
@@ -57,7 +59,7 @@
 
 <h2>6. Chi tratta i dati per mio conto</h2>
 <ul>
-<li><strong>Google</strong> (Firebase Authentication e Firestore, Google Health, Google Fogli): accesso, archiviazione e collegamenti che attivi.</li>
+<li><strong>Google</strong> (Firebase Authentication e Firestore, Google Health, Google Fogli, Google Drive per le foto dei progressi): accesso, archiviazione e collegamenti che attivi.</li>
 <li><strong>Vercel</strong>: hosting del sito e dell'app (registra dati tecnici come l'IP) e funzione che riceve i conteggi.</li>
 <li><strong>Upstash</strong>: database dei contatori, a Francoforte. Riceve solo i numeri, non il tuo indirizzo IP né identificativi.</li>
 </ul>
@@ -84,7 +86,7 @@
 </script>
 
 <h2>8. Per quanto tempo li conservo</h2>
-<p>Finché mantieni l'account o i dati sul tuo dispositivo. Puoi eliminare l'account in ogni momento dall'app (Account e dati → Elimina account): vengono cancellati subito i tuoi dati su Firestore, le tue correzioni delle foto e l'account di accesso. Se invece me lo chiedi via email, lo faccio entro un mese. Le segnalazioni di errore, che non sono collegate al tuo account, vengono cancellate entro sei mesi. I conteggi sono numeri aggregati senza dati personali, quindi non si possono ricondurre a te né cancellare per singola persona. I dati già scritti su Google Health, Health Connect o nel foglio del coach restano lì e vanno cancellati da quei servizi.</p>
+<p>Finché mantieni l'account o i dati sul tuo dispositivo. Puoi eliminare l'account in ogni momento dall'app (Account e dati → Elimina account): vengono cancellati subito i tuoi dati su Firestore, le tue correzioni delle foto e l'account di accesso. Se invece me lo chiedi via email, lo faccio entro un mese. Le segnalazioni di errore, che non sono collegate al tuo account, vengono cancellate entro sei mesi. I conteggi sono numeri aggregati senza dati personali, quindi non si possono ricondurre a te né cancellare per singola persona. I dati già scritti su Google Health, Health Connect o nel foglio del coach restano lì e vanno cancellati da quei servizi. Le foto dei progressi si eliminano dall'app, una alla volta da Progressi o tutte insieme da Account e dati, dove puoi anche togliere l'accesso al coach; quando elimini l'account, Ferro ti chiede se cancellare anche quelle.</p>
 
 <h2>9. I tuoi diritti</h2>
 <p>Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità e opporti al trattamento (artt. 15–22 GDPR), e revocare il consenso in ogni momento, senza effetto sul trattamento già fatto. Dall'app puoi eliminare singoli allenamenti, misure e pasti ed esportare un backup completo. Puoi eliminare l'account e tutti i dati su Firebase direttamente dall'app (Account e dati). Per esercitare gli altri diritti scrivi a <a href="mailto:privacy@ferroworkout.com">privacy@ferroworkout.com</a>. Se ritieni che il trattamento violi la legge, puoi presentare reclamo al <a href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a>.</p>

@@ -195,3 +195,68 @@ export async function writeMeasureCells(token: string, spreadsheetId: string, ta
     })
   });
 }
+
+/* ---------- foto dei progressi ---------- */
+const PHOTO_SHEET = 'Foto app';
+const PHOTO_HEADER = ['Data', 'Settimana', 'Peso (kg)', 'Fronte', 'Lato', 'Schiena', "Nota dell'atleta"];
+/** colonna (da 0) della prima foto; dopo le tre foto c'è la nota */
+const PHOTO_COL = 3;
+const CELL_FIELDS = 'userEnteredValue,userEnteredFormat.textFormat.link';
+
+export interface PhotoRow {
+  date: string;
+  week: number;
+  weight: string;
+  /** indirizzi delle foto, nell'ordine fronte, lato, schiena */
+  links: (string | undefined)[];
+  note: string;
+}
+
+const textCell = (value: string, link?: string) => ({
+  userEnteredValue: { stringValue: value },
+  ...(link ? { userEnteredFormat: { textFormat: { link: { uri: link } } } } : {})
+});
+
+async function tabId(token: string, spreadsheetId: string, title: string): Promise<number | undefined> {
+  const meta = await call<{ sheets: { properties: { title: string; sheetId: number } }[] }>(token, `${API}/${spreadsheetId}?fields=${encodeURIComponent('sheets.properties(title,sheetId)')}`);
+  return meta.sheets.find((s) => s.properties.title.toLowerCase() === title.toLowerCase())?.properties.sheetId;
+}
+
+/** Aggiunge una riga alla scheda «Foto app», con un collegamento per ogni foto. */
+export async function appendPhotoRow(token: string, spreadsheetId: string, row: PhotoRow) {
+  await ensureTab(token, spreadsheetId, PHOTO_SHEET, PHOTO_HEADER);
+  const sheetId = await tabId(token, spreadsheetId, PHOTO_SHEET);
+  const values = [
+    textCell(row.date),
+    { userEnteredValue: { numberValue: row.week } },
+    textCell(row.weight),
+    ...row.links.map((l) => (l ? textCell('Apri foto', l) : textCell(''))),
+    textCell(row.note)
+  ];
+  await call(token, `${API}/${spreadsheetId}:batchUpdate`, {
+    method: 'POST',
+    body: JSON.stringify({ requests: [{ appendCells: { sheetId, rows: [{ values }], fields: CELL_FIELDS } }] })
+  });
+}
+
+/** Foto eliminate dall'atleta: nella riga toglie collegamenti e nota, il resto (anche ciò che ha aggiunto il coach) resta. */
+export async function clearPhotoRows(token: string, spreadsheetId: string, links: string[]) {
+  const sheetId = await tabId(token, spreadsheetId, PHOTO_SHEET);
+  if (sheetId === undefined || !links.length) return;
+  const res = await call<{ sheets?: { data?: { rowData?: { values?: { hyperlink?: string }[] }[] }[] }[] }>(
+    token,
+    `${API}/${spreadsheetId}?ranges=${encodeURIComponent(quote(PHOTO_SHEET))}&fields=${encodeURIComponent('sheets(data(rowData(values(hyperlink))))')}`
+  );
+  const requests = (res.sheets?.[0]?.data?.[0]?.rowData ?? []).flatMap((r, rowIndex) => {
+    const cells = [0, 1, 2].map((i) => r.values?.[PHOTO_COL + i]?.hyperlink);
+    if (!cells.some((l) => l && links.includes(l))) return [];
+    return [{
+      updateCells: {
+        start: { sheetId, rowIndex, columnIndex: PHOTO_COL },
+        rows: [{ values: [...cells.map((l) => textCell(l ? 'Eliminata' : '')), textCell('')] }],
+        fields: CELL_FIELDS
+      }
+    }];
+  });
+  if (requests.length) await call(token, `${API}/${spreadsheetId}:batchUpdate`, { method: 'POST', body: JSON.stringify({ requests }) });
+}

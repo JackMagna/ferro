@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import type { FoodEntry, MealType, SavedMeal } from '../../types';
-import { MEAL_LABEL, MEAL_TYPES, eatenAtFrom, entriesFromSaved, timeOfDay, totalsOf } from '../../lib/nutrition';
+import { MEAL_LABEL, MEAL_TYPES, NUTRIENTS, eatenAtFrom, entriesFromSaved, scaleNutrients, timeOfDay, totalsOf, withGrams, type Nutrient, type NutrientValues } from '../../lib/nutrition';
 import { Bookmark } from '../ui/icons';
 import { parseNumber } from '../../lib/measuresSheet';
 import { newId } from '../../lib/ids';
 import { Sheet } from '../ui/Sheet';
 import { Button } from '../ui/Button';
-import { entryFromProduct, type OffProduct } from '../../lib/offMap';
+import { entryFromProduct, type OffProduct, type ProductIssue } from '../../lib/offMap';
 import { ProductLookup } from './ProductLookup';
+import { ISSUE_TEXT } from './productIssue';
 import { t } from '../../lib/i18n';
 
 export interface MealDraft {
@@ -51,39 +52,70 @@ export function MealSheet({ open, ...rest }: Props) {
   );
 }
 
-function MealForm({ date, editing, defaults, recent, savedMeals, onSave, onAddMany, onDelete, onClose }: Omit<Props, 'open'>) {
+type Texts = Record<Nutrient, string>;
+const textsOf = (v: NutrientValues) => Object.fromEntries(NUTRIENTS.map((n) => [n, txt(v[n])])) as Texts;
+const valuesOf = (texts: Texts): NutrientValues => Object.fromEntries(NUTRIENTS.map((n) => [n, amount(texts[n])]).filter(([, v]) => v !== undefined));
+
+/** Valori di partenza da cui si ricalcola quando cambiano i grammi. */
+interface Base { grams: number; values: NutrientValues }
+
+function MealForm({ date, editing: saved, defaults, recent, savedMeals, onSave, onAddMany, onDelete, onClose }: Omit<Props, 'open'>) {
+  const [editing] = useState(() => (saved ? withGrams(saved) : null));
   const [mealType, setMealType] = useState<MealType>(editing?.mealType ?? defaults.mealType);
   const [name, setName] = useState(editing?.name ?? defaults.name ?? '');
-  const [kcal, setKcal] = useState(txt(editing?.kcal ?? defaults.kcal));
-  const [protein, setProtein] = useState(txt(editing?.proteinG));
-  const [carbs, setCarbs] = useState(txt(editing?.carbsG));
-  const [fat, setFat] = useState(txt(editing?.fatG));
+  const [values, setValues] = useState<Texts>(() => textsOf(editing ?? { kcal: defaults.kcal }));
+  const [grams, setGrams] = useState(txt(editing?.grams));
+  const [base, setBase] = useState<Base | null>(() => (editing?.grams ? { grams: editing.grams, values: valuesOf(textsOf(editing)) } : null));
+  const [estimated, setEstimated] = useState(!!editing?.kcalEstimated);
+  const [issue, setIssue] = useState<ProductIssue | 'senza-kcal' | null>(null);
   const [notes, setNotes] = useState(editing?.notes ?? '');
   const [macros, setMacros] = useState(!!(editing?.proteinG || editing?.carbsG || editing?.fatG));
   const [time, setTime] = useState(editing?.eatenAt ? timeOfDay(editing.eatenAt) : '');
   const [details, setDetails] = useState(!!(editing?.fiberG || editing?.sugarG || editing?.saltG));
-  const [fiber, setFiber] = useState(txt(editing?.fiberG));
-  const [sugar, setSugar] = useState(txt(editing?.sugarG));
-  const [salt, setSalt] = useState(txt(editing?.saltG));
   const [product, setProduct] = useState<Pick<FoodEntry, 'barcode' | 'nutriScore' | 'nova' | 'source'>>({});
+  const { kcal, proteinG: protein, carbsG: carbs, fatG: fat, fiberG: fiber, sugarG: sugar, saltG: salt } = values;
 
-  const applyProduct = (p: OffProduct, grams: number) => {
-    const e = entryFromProduct(p, grams);
+  /** Riempie il modulo con un cibo già pronto (prodotto cercato o cibo usato prima), senza perdere nessun valore. */
+  const fill = (e: Partial<FoodEntry> & { name: string }) => {
+    const texts = textsOf(e);
     setName(e.name);
-    setKcal(txt(e.kcal));
-    setProtein(txt(e.proteinG));
-    setCarbs(txt(e.carbsG));
-    setFat(txt(e.fatG));
+    setValues(texts);
+    setGrams(txt(e.grams));
+    setBase(e.grams ? { grams: e.grams, values: valuesOf(texts) } : null);
+    setEstimated(!!e.kcalEstimated);
     setMacros(e.proteinG !== undefined || e.carbsG !== undefined || e.fatG !== undefined);
-    setFiber(txt(e.fiberG));
-    setSugar(txt(e.sugarG));
-    setSalt(txt(e.saltG));
     setDetails(e.fiberG !== undefined || e.sugarG !== undefined || e.saltG !== undefined);
-    setProduct({ barcode: e.barcode, nutriScore: e.nutriScore, nova: e.nova, source: e.source });
+    setProduct({ barcode: e.barcode, nutriScore: e.nutriScore, nova: e.nova, source: e.source === 'piano' ? 'manuale' : e.source });
+  };
+  const applyProduct = (p: OffProduct, g: number) => {
+    const e = entryFromProduct(p, g);
+    fill(e);
+    // si ricalcola dai valori per 100 g, che sono i più precisi
+    setBase({ grams: 100, values: { kcal: p.kcal100, proteinG: p.protein100, carbsG: p.carbs100, fatG: p.fat100, fiberG: p.fiber100, sugarG: p.sugar100, saltG: p.salt100 } });
+    setIssue(e.kcal === undefined ? 'senza-kcal' : p.issue ?? null);
+  };
+
+  /** Valore corretto a mano: da qui in poi i grammi si ricalcolano partendo da questo. */
+  const setValue = (n: Nutrient, text: string) => {
+    const next = { ...values, [n]: text };
+    setValues(next);
+    if (n === 'kcal') { setEstimated(false); setIssue(null); }
+    const g = amount(grams);
+    if (g) setBase({ grams: g, values: valuesOf(next) });
+  };
+  const changeGrams = (text: string) => {
+    setGrams(text);
+    const g = amount(text);
+    if (g && base) setValues((old) => ({ ...old, ...textsOf(scaleNutrients(base.values, base.grams, g)) }));
+  };
+  /** Grammi scritti dopo i valori: si riferiscono a quelli già nel modulo. */
+  const keepBase = () => {
+    const g = amount(grams);
+    if (g && !base) setBase({ grams: g, values: valuesOf(values) });
   };
 
   const kcalN = amount(kcal);
-  const bad = [protein, carbs, fat, fiber, sugar, salt].some((v) => v.trim() !== '' && amount(v) === undefined);
+  const bad = [protein, carbs, fat, fiber, sugar, salt, grams].some((v) => v.trim() !== '' && amount(v) === undefined);
   const valid = name.trim() !== '' && kcalN !== undefined && !bad;
 
   const save = () => {
@@ -96,6 +128,8 @@ function MealForm({ date, editing, defaults, recent, savedMeals, onSave, onAddMa
       mealType,
       name: name.trim(),
       kcal: Math.round(kcalN!),
+      grams: stored(grams),
+      kcalEstimated: estimated || undefined,
       proteinG: stored(protein),
       carbsG: stored(carbs),
       fatG: stored(fat),
@@ -140,15 +174,15 @@ function MealForm({ date, editing, defaults, recent, savedMeals, onSave, onAddMa
 
       {!editing && recent.length > 0 && (
         <div>
-          <p className="label">{t('Usati di recente')}</p>
+          <p className="label">{t('Usati più spesso')}</p>
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {recent.map((r) => (
               <button
                 key={r.id} type="button"
-                onClick={() => { setName(r.name); setKcal(txt(r.kcal)); setProtein(txt(r.proteinG)); setCarbs(txt(r.carbsG)); setFat(txt(r.fatG)); setMacros(!!(r.proteinG || r.carbsG || r.fatG)); }}
+                onClick={() => { fill(r); setIssue(null); }}
                 className="min-h-10 shrink-0 rounded-full border border-line px-3 text-sm hover:border-faint"
               >
-                {r.name} · {r.kcal}
+                {r.name}{r.grams ? ` ${txt(r.grams)} g` : ''} · {r.kcalEstimated ? '≈ ' : ''}{r.kcal}
               </button>
             ))}
           </div>
@@ -163,26 +197,37 @@ function MealForm({ date, editing, defaults, recent, savedMeals, onSave, onAddMa
       </div>
       <div>
         <label className="label" htmlFor="f-name">{t('Cosa hai mangiato')}</label>
-        <input id="f-name" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Es. Pasta al pomodoro 80 g')} />
+        <input id="f-name" className="field" value={name} onChange={(e) => { setName(e.target.value); if (!e.target.value.trim()) setProduct({}); }} placeholder={t('Es. Pasta al pomodoro 80 g')} />
       </div>
-      <div>
-        <label className="label" htmlFor="f-kcal">{t('Calorie (kcal)')}</label>
-        <input id="f-kcal" className="field" inputMode="decimal" value={kcal} onChange={(e) => setKcal(e.target.value)} placeholder={t('Es. 350')} />
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="label" htmlFor="f-grams">{t('Quantità (g)')}</label>
+          <input id="f-grams" className="field" inputMode="decimal" value={grams} onChange={(e) => changeGrams(e.target.value)} onBlur={keepBase} placeholder={t('Facoltativa')} />
+        </div>
+        <div>
+          <label className="label" htmlFor="f-kcal">{t('Calorie (kcal)')}{estimated ? ' ≈' : ''}</label>
+          <input id="f-kcal" className="field" inputMode="decimal" value={kcal} onChange={(e) => setValue('kcal', e.target.value)} placeholder={t('Es. 350')} />
+        </div>
+        {issue ? (
+          <p role="status" className="col-span-2 text-sm text-plate">{ISSUE_TEXT[issue]}</p>
+        ) : (
+          base && <p className="col-span-2 text-xs text-faint">{t('Se cambi i grammi, calorie e macro si ricalcolano.')}</p>
+        )}
       </div>
 
       {macros ? (
         <div className="grid grid-cols-3 gap-3">
-          {([['p', t('Proteine (g)'), protein, setProtein], ['c', t('Carboidrati (g)'), carbs, setCarbs], ['f', t('Grassi (g)'), fat, setFat]] as const).map(([id, label, value, set]) => (
+          {([['p', t('Proteine (g)'), protein, 'proteinG'], ['c', t('Carboidrati (g)'), carbs, 'carbsG'], ['f', t('Grassi (g)'), fat, 'fatG']] as const).map(([id, label, value, key]) => (
             <div key={id}>
               <label className="label" htmlFor={`f-${id}`}>{label}</label>
-              <input id={`f-${id}`} className="field" inputMode="decimal" value={value} onChange={(e) => set(e.target.value)} />
+              <input id={`f-${id}`} className="field" inputMode="decimal" value={value} onChange={(e) => setValue(key, e.target.value)} />
             </div>
           ))}
         </div>
       ) : (
         <button type="button" className="text-[15px] font-medium text-plate hover:underline" onClick={() => setMacros(true)}>{t('Aggiungi proteine, carboidrati, grassi')}</button>
       )}
-      {bad && <p role="alert" className="text-sm text-stop">{t('Scrivi solo numeri nei campi dei macronutrienti.')}</p>}
+      {bad && <p role="alert" className="text-sm text-stop">{t('Scrivi solo numeri in quantità e valori nutrizionali.')}</p>}
 
       <div>
         <label className="label" htmlFor="f-time">{t('Ora (facoltativa)')}</label>
@@ -192,10 +237,10 @@ function MealForm({ date, editing, defaults, recent, savedMeals, onSave, onAddMa
 
       {details ? (
         <div className="grid grid-cols-3 gap-3">
-          {([['fib', t('Fibre (g)'), fiber, setFiber], ['sug', t('Zuccheri (g)'), sugar, setSugar], ['salt', t('Sale (g)'), salt, setSalt]] as const).map(([id, label, value, set]) => (
+          {([['fib', t('Fibre (g)'), fiber, 'fiberG'], ['sug', t('Zuccheri (g)'), sugar, 'sugarG'], ['salt', t('Sale (g)'), salt, 'saltG']] as const).map(([id, label, value, key]) => (
             <div key={id}>
               <label className="label" htmlFor={`f-${id}`}>{label}</label>
-              <input id={`f-${id}`} className="field" inputMode="decimal" value={value} onChange={(e) => set(e.target.value)} />
+              <input id={`f-${id}`} className="field" inputMode="decimal" value={value} onChange={(e) => setValue(key, e.target.value)} />
             </div>
           ))}
         </div>

@@ -1,5 +1,5 @@
 import { readJSON, writeJSON } from '../lib/storage';
-import { parseOffProduct, type OffProduct } from '../lib/offMap';
+import { checkNutrition, parseOffProduct, type OffProduct } from '../lib/offMap';
 import { t } from '../lib/i18n';
 
 /**
@@ -8,15 +8,18 @@ import { t } from '../lib/i18n';
  * e i prodotti già letti si tengono in una cache locale.
  */
 const BASE = 'https://world.openfoodfacts.org';
-const FIELDS = 'code,product_name,product_name_it,brands,nutriments,nutriscore_grade,nova_group,serving_quantity';
+const FIELDS = 'code,product_name,product_name_it,generic_name,generic_name_it,brands,nutriments,nutriscore_grade,nova_group,serving_quantity';
 export const CACHE_KEY = 'irontrack:off-cache';
 const CACHE_MAX = 200;
+/** Dopo un mese il prodotto si rilegge: le etichette cambiano e gli errori vengono corretti. */
+const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-interface CacheItem { code: string; product: OffProduct }
+/** `at` manca nei prodotti salvati prima dei controlli sui valori: quelli si rileggono alla prima occasione. */
+interface CacheItem { code: string; product: OffProduct; at?: number }
 
 const readCache = () => readJSON<CacheItem[]>(CACHE_KEY, []);
 function remember(product: OffProduct) {
-  const list = [{ code: product.code, product }, ...readCache().filter((c) => c.code !== product.code)].slice(0, CACHE_MAX);
+  const list = [{ code: product.code, product, at: Date.now() }, ...readCache().filter((c) => c.code !== product.code)].slice(0, CACHE_MAX);
   writeJSON(CACHE_KEY, list);
 }
 
@@ -45,8 +48,15 @@ export async function fetchProduct(barcode: string): Promise<OffProduct | null> 
   const code = barcode.replace(/\D/g, '');
   if (!/^\d{6,14}$/.test(code)) return null;
   const cached = readCache().find((c) => c.code === code);
-  if (cached) return cached.product;
-  const json = (await getJson(`${BASE}/api/v2/product/${code}.json?fields=${FIELDS}`)) as { status?: number; product?: unknown } | null;
+  if (cached?.at && Date.now() - cached.at < CACHE_TTL_MS) return cached.product;
+  let json: { status?: number; product?: unknown } | null;
+  try {
+    json = (await getJson(`${BASE}/api/v2/product/${code}.json?fields=${FIELDS}`)) as typeof json;
+  } catch (err) {
+    // senza rete vale il prodotto già letto, anche se vecchio
+    if (cached) return cached.at ? cached.product : checkNutrition(cached.product);
+    throw err;
+  }
   if (!json || json.status === 0 || !json.product) return null;
   const product = parseOffProduct({ code, ...(json.product as object) });
   if (product) remember(product);

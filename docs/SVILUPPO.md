@@ -77,6 +77,20 @@ Foto dei progressi (*Progressi → Misure → Foto per il coach*): le immagini v
 `drive.file`), in una cartella condivisa in sola lettura con il coach; nel foglio Ferro aggiunge la scheda «Foto app» con i collegamenti.
 In `users/{uid}.photos` restano solo date, note e id dei file. Serve l'**API di Google Drive attiva** nel progetto Google Cloud.
 
+## Pasti
+
+- **Valori dei prodotti** (`src/lib/offMap.ts`, `checkNutrition`): quelli di Open Food Facts li scrivono le persone e a volte sono sbagliati.
+  Calorie mancanti o a zero si calcolano dai macro (solo se ci sono tutti e tre, e si mostrano con «≈»); i kJ scritti al posto delle kcal
+  si convertono; quello che non torna si segnala. Se le calorie non si possono sapere si chiedono: mai salvare 0 al loro posto.
+- **Codici a barre** (`src/services/barcodeDetector.ts`): lettore del browser se c'è, altrimenti ZXing in WebAssembly (iPhone e altri).
+  Il file `.wasm` (circa 1 MB) sta sul nostro sito, fuori dalla cache iniziale, e si scarica quando si apre la fotocamera.
+  `zxing-wasm` deve restare alla versione richiesta da `barcode-detector`.
+- **Pasto da un assistente** (`src/lib/mealLink.ts`, `src/hooks/useMealLink.ts`, `site/pasto/`): Claude o un altro assistente prepara
+  `https://ferroworkout.com/pasto/#pasto=pranzo&cibo=Nome;grammi;kcal;proteine;carboidrati;grassi;fibre;zuccheri;sale`.
+  I dati stanno dopo il `#`, che il browser non manda al server: nella pagina `/pasto/` non vanno aggiunti contatori o script esterni.
+  Ferro mostra sempre il pasto da confermare. Le istruzioni per l'assistente sono in `MEAL_LINK_PROMPT`: se cambia il formato, cambiano insieme.
+  Il link apre l'app Android solo dalle versioni con il percorso `/pasto` nel manifest (`scripts/patch-android.mjs`).
+
 ## Firebase
 
 La configurazione è in `src/services/firebase.ts`; la chiave API arriva dalla variabile `VITE_FIREBASE_API_KEY`

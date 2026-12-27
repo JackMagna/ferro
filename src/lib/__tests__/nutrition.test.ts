@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIET_PROMPT, addDays, eatenAtFrom, kcalFromMacros, mealKcal, parseDietJson, entriesFor, lastDays, mealInterval, mealNameFrom, timeOfDay, parseDietText, planDayFor, planKcal, recentFoods, targetsFor, totalsOf, weekdayIndex } from '../nutrition';
+import { DIET_PROMPT, addDays, eatenAtFrom, kcalFromMacros, mealKcal, parseDietJson, entriesFor, lastDays, mealInterval, mealNameFrom, timeOfDay, parseDietText, planDayFor, planKcal, recentFoods, scaleNutrients, targetsFor, totalsOf, weekdayIndex, withGrams } from '../nutrition';
 import { normalizeDietPlan, normalizeMeal } from '../../services/normalize';
 import type { DietPlan, FoodEntry } from '../../types';
 
@@ -30,6 +30,24 @@ describe('calorie e macro', () => {
   it('ricorda i cibi recenti senza doppioni', () => {
     const r = recentFoods([e('1', '2026-10-01', 100, { name: 'Yogurt' }), e('2', '2026-10-03', 120, { name: 'yogurt ' }), e('3', '2026-10-02', 300, { name: 'Pasta' })]);
     expect(r.map((x) => [x.name, x.kcal])).toEqual([['yogurt ', 120], ['Pasta', 300]]);
+  });
+  it('davanti i cibi usati più spesso, ma contano di più gli ultimi giorni', () => {
+    const daily = ['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04'].map((d, i) => e(`y${i}`, d, 100, { name: 'Yogurt' }));
+    expect(recentFoods([...daily, e('p', '2026-10-05', 300, { name: 'Pizza' })]).map((x) => x.name)).toEqual(['Yogurt', 'Pizza']);
+    expect(recentFoods([...daily, e('p', '2026-12-05', 300, { name: 'Pizza' })]).map((x) => x.name)).toEqual(['Pizza', 'Yogurt']);
+  });
+  it('un cibo già usato torna con tutti i suoi valori', () => {
+    const full = e('1', '2026-10-01', 146, { name: 'Yogurt greco', grams: 150, fiberG: 1, sugarG: 6, saltG: 0.2, barcode: '8001234567890', nutriScore: 'b', nova: 3, source: 'openfoodfacts' });
+    expect(recentFoods([full])[0]).toEqual(full);
+    expect(normalizeMeal({ ...full })).toMatchObject({ grams: 150, barcode: '8001234567890' });
+  });
+  it('i grammi scritti nel nome dei prodotti salvati prima diventano una quantità', () => {
+    expect(withGrams(e('1', '2026-10-01', 146, { name: 'Yogurt greco 150 g', source: 'openfoodfacts' }))).toMatchObject({ name: 'Yogurt greco', grams: 150 });
+    // scritto a mano: il nome non si tocca
+    expect(withGrams(e('1', '2026-10-01', 146, { name: 'Pasta 80 g', source: 'manuale' })).name).toBe('Pasta 80 g');
+  });
+  it('ricalcola i valori per un’altra quantità', () => {
+    expect(scaleNutrients({ kcal: 97, proteinG: 9, saltG: 0.1 }, 100, 150)).toEqual({ kcal: 146, proteinG: 13.5, saltG: 0.2 });
   });
 });
 

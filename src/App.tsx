@@ -36,6 +36,8 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { parseAppleImport } from './lib/appleHealthBridge';
 import { BadgeCelebration } from './components/goals/BadgeCelebration';
 import { useCoachLink } from './hooks/useCoachLink';
+import { useMealLink } from './hooks/useMealLink';
+import { MealLinkSheet } from './components/nutrition/MealLinkSheet';
 import { usePlus, usePlusAccess } from './hooks/usePlus';
 import { newId, todayISO } from './lib/ids';
 import type { FoodEntry } from './types';
@@ -101,7 +103,9 @@ export default function App() {
   /** Pasto da inviare alla fonte dati salute, se è collegata e l'invio dei pasti è attivo. */
   const toHealth = (m: FoodEntry): FoodEntry => (health.source !== 'none' && health.connected && health.autoMeals ? { ...m, healthSynced: false } : m);
   const signedIn = !!user || guest;
-  const tour = useTour({ ready: signedIn && data.ready && authReady, sessionsCount: data.sessions.length, guest: !user, onTab: setTab, notify: (m) => toast(m) });
+  const mealLink = useMealLink();
+  // la guida aspetta: non si mette sopra al pasto da confermare
+  const tour = useTour({ ready: signedIn && data.ready && authReady && !mealLink.link, sessionsCount: data.sessions.length, guest: !user, onTab: setTab, notify: (m) => toast(m) });
   const consentGate = useHealthConsentGate({ consent: data.consent, onSave: actions.saveHealthConsent, onDeclined: (m) => toast(m, 'error'), onDeleteHealthData: () => deleteHealthData() });
   const ensureConsent = consentGate.api.ensure;
 
@@ -192,6 +196,19 @@ export default function App() {
   useEffect(() => {
     if (coachLink.link && signedIn) setTab('program');
   }, [coachLink.link, signedIn]);
+
+  // Pasto preparato da un assistente (Claude o altri): si apre in Pasti e si salva solo dopo la conferma
+  const [mealDate, setMealDate] = useState<string | null>(null);
+  useEffect(() => {
+    if (mealLink.link && signedIn) setTab('nutrition');
+  }, [mealLink.link, signedIn]);
+  const confirmMealLink = async (entries: FoodEntry[], date: string) => {
+    if (!(await ensureConsent())) return;
+    entries.forEach((m) => actions.addMeal(toHealth(m)));
+    toast(entries.length === 1 ? t('Aggiunto 1 cibo') : t('Aggiunti {n} cibi', { n: entries.length }));
+    mealLink.clear();
+    setMealDate(date);
+  };
 
   // Pesate da Apple Salute: il Comando rapido «Salute Ferro» apre l'app con ?salute=…
   const appleImportDone = useRef(false);
@@ -331,10 +348,14 @@ export default function App() {
               if (delta > 0) void health.logWater(delta, date === todayISO() ? undefined : new Date(`${date}T12:00:00`).getTime());
             }}
             readActiveCalories={health.source === 'healthconnect' && health.connected ? health.readActiveCalories : undefined}
+            onMealLink={mealLink.open}
+            startDate={mealDate}
+            onStartDateUsed={() => setMealDate(null)}
             notify={notify}
           />
         </ErrorBoundary>
       )}
+      <MealLinkSheet link={data.ready ? mealLink.link : null} meals={data.meals} onClose={mealLink.clear} onConfirm={(entries, date) => void confirmMealLink(entries, date)} />
       {tab === 'library' && <ErrorBoundary inline resetKey={tab}><LibraryScreen /></ErrorBoundary>}
       {tab === 'progress' && (
         <ErrorBoundary inline resetKey={tab}>

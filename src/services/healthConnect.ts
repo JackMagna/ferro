@@ -42,7 +42,8 @@ export async function connectHealthConnect(): Promise<void> {
   const { Health } = await plugin();
   const availability = await Health.isAvailable();
   if (!availability.available) {
-    throw new Error(availability.reason ?? t('Health Connect non è disponibile. Installalo dal Play Store (“Health Connect by Android”).'));
+    // Il motivo del plugin è in inglese, e senza Health Connect installato dice «needs an update»: vale per entrambi i casi
+    throw new Error(t('Health Connect manca o va aggiornato. Installalo o aggiornalo dal Play Store (“Health Connect by Android”).'));
   }
   const status = await Health.requestAuthorization({ read: [...READ], write: [...WRITE] });
   if (!status.readAuthorized.includes('weight') && !status.readAuthorized.includes('heartRate')) {

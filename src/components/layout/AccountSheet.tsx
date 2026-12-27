@@ -20,6 +20,7 @@ import { CREATOR_NAME, LICENSES_URL, NEWS_URL, PRIVACY_URL } from '../../lib/lin
 import { t } from '../../lib/i18n';
 import { PhotoSharePanel } from './PhotoSharePanel';
 import type { PhotoShareApi } from '../../hooks/usePhotoShare';
+import { AssistantsPanel } from '../assistant/AssistantsPanel';
 import { GymCardPanel } from './GymCardPanel';
 import { ErrorReportsPanel } from './ErrorReportsPanel';
 import { UsagePanel } from './UsagePanel';
@@ -44,13 +45,14 @@ interface Props {
   backup: AutoBackupApi;
   health: HealthApi;
   photoShare: PhotoShareApi;
+  onRevokeAssistant: (id: string) => void;
   /** elimina misure, pasti e dieta; con true non chiede conferma (già chiesta) */
   onDeleteHealthData: (confirmed?: boolean) => void;
   /** riapre la guida al primo accesso */
   onTour: () => void;
 }
 
-export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, onLogout, onDeleteAccount, onImport, backup, health, photoShare, onDeleteHealthData, onTour }: Props) {
+export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, onLogout, onDeleteAccount, onImport, backup, health, photoShare, onRevokeAssistant, onDeleteHealthData, onTour }: Props) {
   const consent = useHealthConsent();
   const revoke = () => {
     if (!window.confirm(t('Revocare il consenso ai dati sulla salute? Ferro scollega Google Health e Health Connect e non salva più misure, pasti e dieta.'))) return;
@@ -63,8 +65,8 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
   const [withEmail, setWithEmail] = useState(false);
 
   const exportBackup = () => {
-    // consenso e foto per il coach non vanno nel backup: si danno nell'app, non si importano da un file
-    const { ready: _ready, consent: _consent, photos: _photos, ...rest } = data;
+    // consenso, foto per il coach e collegamento con Claude non vanno nel backup: si danno nell'app, non si importano da un file
+    const { ready: _ready, consent: _consent, photos: _photos, assistants: _assistants, proposals: _proposals, previousProgram: _previous, ...rest } = data;
     void downloadText(`irontrack-backup-${todayISO()}.json`, JSON.stringify({ app: 'irontrack', version: 2, ...rest }, null, 2), 'application/json');
   };
 
@@ -121,6 +123,8 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
         )}
 
         <PhotoSharePanel api={photoShare} />
+
+        {user && <AssistantsPanel grants={data.assistants} onRevoke={onRevokeAssistant} />}
 
         <BackupPanel backup={backup} onExport={exportBackup} onImport={onImport} />
 

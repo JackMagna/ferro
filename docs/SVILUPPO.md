@@ -91,6 +91,20 @@ In `users/{uid}.photos` restano solo date, note e id dei file. Serve l'**API di 
   Ferro mostra sempre il pasto da confermare. Le istruzioni per l'assistente sono in `MEAL_LINK_PROMPT`: se cambia il formato, cambiano insieme.
   Il link apre l'app Android solo dalle versioni con il percorso `/pasto` nel manifest (`scripts/patch-android.mjs`).
 
+## Collegamento con Claude (MCP)
+
+La persona aggiunge `https://ferroworkout.com/mcp` come connettore personalizzato in Claude, entra in Ferro e sceglie i permessi. Codice in `api/_lib/mcp/`.
+
+- **Attivazione**: su Vercel serve `FERRO_MCP_KEY` (32 byte, comando in `.env.example`), più `VITE_FIREBASE_API_KEY` che c'è già. Senza chiave il server risponde 503.
+  Cambiare la chiave scollega tutti.
+- **Accesso** (`oauth.js`, pagina `/collega/` in `src/collega/`): OAuth 2.1 con PKCE. Sono ammesse solo le applicazioni ufficiali di Claude (`claude.ai/oauth/…`).
+  I gettoni sono cifrati e contengono l'accesso Firebase della persona: nessuna chiave di amministrazione, valgono sempre le regole di `firestore.rules`.
+- **Permessi** in `users/{uid}.assistants.{id}`, riletti a ogni richiesta: togliere il campo scollega subito. I dati sulla salute vogliono sia il consenso di Ferro sia quello del collegamento.
+- **Strumenti** (`strumenti.js`): quelli `get_*` e `search_*` leggono; quelli `propose_*` scrivono solo in `users/{uid}.proposals`.
+  L'app rilegge tutto da capo (`src/lib/assistant.ts`) e salva dopo la conferma (`src/components/assistant/`). Uno strumento nuovo che scrive segue la stessa strada.
+- **Scheda del coach**: Claude non la modifica e non scrive nel foglio. Una scheda sua prende il posto di quella attuale, che resta in `previousProgram` e si riprende da Scheda.
+- **Prove**: `src/lib/__tests__/mcp.test.ts` e `e2e/assistant.spec.ts` (con gli emulatori: `FERRO_MCP_EMULATOR=1`, ignorato su Vercel).
+
 ## Firebase
 
 La configurazione è in `src/services/firebase.ts`; la chiave API arriva dalla variabile `VITE_FIREBASE_API_KEY`

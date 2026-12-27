@@ -13,7 +13,6 @@ const es: Record<string, string> = {
   "Istruzioni per l’assistente": "Instrucciones para el asistente",
   "Se il link non apre Ferro, incollalo qui": "Si el enlace no abre Ferro, pégalo aquí",
   "Leggi il pasto": "Leer la comida",
-  "Ferro non è collegato all’assistente e non gli manda niente. Quello che gli scrivi o gli mostri lo riceve il suo servizio, con le sue condizioni.": "Ferro no está conectado al asistente y no le envía nada. Lo que le escribes o le muestras lo recibe su servicio, con sus condiciones.",
   "Non riesco a caricare il lettore di codici a barre. Controlla la connessione oppure scrivi il codice a mano.": "No puedo cargar el lector de códigos de barras. Comprueba la conexión o escribe el código a mano.",
   "Preparo la fotocamera…": "Preparando la cámara…",
   "Pasto da confermare": "Comida por confirmar",

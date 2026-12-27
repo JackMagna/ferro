@@ -13,7 +13,6 @@ const en: Record<string, string> = {
   "Istruzioni per l’assistente": "Instructions for the assistant",
   "Se il link non apre Ferro, incollalo qui": "If the link doesn't open Ferro, paste it here",
   "Leggi il pasto": "Read the meal",
-  "Ferro non è collegato all’assistente e non gli manda niente. Quello che gli scrivi o gli mostri lo riceve il suo servizio, con le sue condizioni.": "Ferro is not connected to the assistant and sends it nothing. What you write or show to it is received by its own service, under its own terms.",
   "Non riesco a caricare il lettore di codici a barre. Controlla la connessione oppure scrivi il codice a mano.": "I can't load the barcode reader. Check your connection or type the code by hand.",
   "Preparo la fotocamera…": "Getting the camera ready…",
   "Pasto da confermare": "Meal to confirm",

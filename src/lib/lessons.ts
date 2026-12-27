@@ -33,8 +33,10 @@ export const isWatchSession = (s: Pick<WorkoutSession, 'dayId'>) => s.dayId === 
 /** Storico importato da Strong o Hevy (lib/workoutImport.ts). */
 export const IMPORT_DAY_ID = 'importata';
 export const isImportedSession = (s: Pick<WorkoutSession, 'dayId'>) => s.dayId === IMPORT_DAY_ID;
-/** Sedute fuori dalla scheda (lezioni, orologio, storico importato): non spostano la rotazione dei giorni né il giorno bonus. */
-export const isOffProgramSession = (s: Pick<WorkoutSession, 'dayId'>) => isLessonSession(s) || isWatchSession(s) || isImportedSession(s);
+/** Allenamento preparato da Claude e confermato, fuori dalla scheda (lib/assistant.ts). */
+export const ASSISTANT_DAY_ID = 'assistente';
+/** Sedute fuori dalla scheda (lezioni, orologio, storico importato, preparate da Claude): non spostano la rotazione dei giorni né il giorno bonus. */
+export const isOffProgramSession = (s: Pick<WorkoutSession, 'dayId'>) => isLessonSession(s) || isWatchSession(s) || isImportedSession(s) || s.dayId === ASSISTANT_DAY_ID;
 
 export const WEEKDAYS = [t('Lunedì'), t('Martedì'), t('Mercoledì'), t('Giovedì'), t('Venerdì'), t('Sabato'), t('Domenica')];
 const ICS_DAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];

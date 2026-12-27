@@ -9,9 +9,9 @@ import { blankProgram } from './programFile';
 import { volumeOf } from './stats';
 
 /**
- * Collegamento con Claude (MCP). Il server del sito (api/mcp.js) scrive nel documento della persona:
+ * Collegamento con Claude, ChatGPT e Gemini (MCP). Il server del sito (api/mcp.js) scrive nel documento della persona:
  * - `assistants.{id}`: i collegamenti attivi; togliere il campo li chiude subito;
- * - `proposals.{id}`: quello che Claude ha preparato. Qui si rilegge da capo, senza fidarsi, e si salva solo dopo la conferma.
+ * - `proposals.{id}`: quello che l'assistente ha preparato. Qui si rilegge da capo, senza fidarsi, e si salva solo dopo la conferma.
  */
 export const MCP_URL = 'https://ferroworkout.com/mcp';
 

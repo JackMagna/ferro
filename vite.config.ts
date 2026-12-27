@@ -33,7 +33,7 @@ const requireFirebaseKey = (): Plugin => ({
   }
 });
 
-/** Statistiche private e consenso per Claude non sono l'app: niente service worker né manifest, che vite-plugin-pwa aggiunge a ogni html. */
+/** Statistiche private e consenso per gli assistenti non sono l'app: niente service worker né manifest, che vite-plugin-pwa aggiunge a ogni html. */
 const pagesWithoutPwa = (): Plugin => ({
   name: 'ferro-pages-without-pwa',
   enforce: 'post',
@@ -86,7 +86,7 @@ export default defineConfig({
         skipWaiting: true,
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
-        // le statistiche servono solo al proprietario, il consenso per Claude solo in rete, le icone colorate solo a chi ha Plus: fuori dalla cache di chi usa l'app
+        // le statistiche servono solo al proprietario, il consenso per gli assistenti solo in rete, le icone colorate solo a chi ha Plus: fuori dalla cache di chi usa l'app
         globIgnores: ['**/node_modules/**/*', 'statistiche.html', 'assets/statistiche-*', 'collega.html', 'assets/collega-*', 'icons/*accento-*'],
         navigateFallback: `${base}index.html`,
         navigateFallbackDenylist: [/\/statistiche/, /\/collega/],
@@ -136,7 +136,7 @@ export default defineConfig({
     outDir: atRoot ? 'dist' : 'dist/app',
     emptyOutDir: true,
     rollupOptions: {
-      // nell'app Android statistiche e consenso per Claude non ci sono: sono pagine del sito
+      // nell'app Android statistiche e consenso per gli assistenti non ci sono: sono pagine del sito
       input: atRoot ? { index: 'index.html' } : { index: 'index.html', statistiche: 'statistiche.html', collega: 'collega.html' },
       output: {
         manualChunks(id) {

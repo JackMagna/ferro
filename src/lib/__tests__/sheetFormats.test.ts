@@ -58,6 +58,47 @@ describe('fogli in formati diversi', () => {
   for (const s of SHEETS.filter((x) => !x.today && !x.table)) it.todo(`${s.name}: da leggere`);
 });
 
+describe('fogli in inglese', () => {
+  const read = (rows: string[][]) => {
+    const { program, warnings } = parseCoachSheet(rows, 'Test');
+    return { program, warnings, days: program.days.map((d) => [d.title, ...d.exercises.map((e) => `${e.name} ${Object.values(e.weeks).join(' ')}`)]) };
+  };
+  it('colonna «Day» su ogni riga o solo sulla prima del giorno', () => {
+    const every = read([['Day', 'Exercise', 'Sets', 'Reps'], ['Day 1', 'Bench Press', '4', '8'], ['Day 1', 'DB Row', '3', '10'], ['Day 2', 'Squat', '5', '5']]);
+    const first = read([['Day', 'Exercise', 'Sets', 'Reps'], ['1', 'Bench Press', '4', '8'], ['', 'DB Row', '3', '10'], ['2', 'Squat', '5', '5']]);
+    expect(every.days).toEqual([['Day 1', 'Bench Press 4x8', 'DB Row 3x10'], ['Day 2', 'Squat 5x5']]);
+    expect(first.days).toEqual(every.days);
+    expect(every.program.days.map((d) => d.id)).toEqual(['giorno-1', 'giorno-2']);
+    expect(read([['Day', 'Exercise', 'Sets', 'Reps'], ['Push', 'Bench Press', '4', '8'], ['Pull', 'DB Row', '3', '10']]).days.map((d) => d[0])).toEqual(['Push', 'Pull']);
+  });
+  it('settimane in alto e giorni sotto: tutte le settimane, e i carichi tornano nella riga giusta', () => {
+    const rows = [['Plan'], ['', 'WEEK 1', 'WEEK 2'], ['DAY 1'], ['Bench Press', '4x8', '5x5'], ['DAY 2'], ['Squat', '5x5', '3x3']];
+    const { program, days } = read(rows);
+    expect(days).toEqual([['Day 1', 'Bench Press 4x8 5x5'], ['Day 2', 'Squat 5x5 3x3']]);
+    expect(program).toMatchObject({ title: 'Plan', totalWeeks: 2, source: { weekCols: { 1: 1, 2: 2 } } });
+    expect(program.days.map((d) => d.exercises[0].sheetRow)).toEqual([4, 6]);
+    const repeated = read([['', 'WEEK 1', 'WEEK 2'], ['DAY 1', 'SETS X REPS', 'SETS X REPS'], ['Bench Press', '4x8', '5x5']]);
+    expect(repeated.days).toEqual([['Day 1', 'Bench Press 4x8 5x5']]);
+  });
+  it('«Week 1» sopra una tabella resta una tabella', () => {
+    const { program } = read([['Plan', 'Week 1'], ['DAY 1'], ['Exercise', 'Sets x Reps', 'Rest'], ['Bench Press', '4x8', '90']]);
+    expect(program.days[0].exercises).toHaveLength(1);
+    expect(program.days[0].exercises[0]).toMatchObject({ weeks: { 1: '4x8' }, restTimeSec: 90 });
+  });
+  it('più blocchi di settimane uno sotto l\'altro: errore, non una scheda sbagliata', () => {
+    expect(() => read([['', 'WEEK 1'], ['DAY 1'], ['Bench Press', '4x8'], ['', 'WEEK 2'], ['DAY 1'], ['Bench Press', '5x5']])).toThrow();
+  });
+  it('colonne «Set 1, Set 2, Set 3»', () => {
+    expect(read([['Exercise', 'Reps', 'Set 1', 'Set 2', 'Set 3'], ['DAY 1'], ['Bench Press', '8-10', '', '', ''], ['DAY 2'], ['Squat', '5']]).days)
+      .toEqual([['Day 1', 'Bench Press 3x8-10'], ['Day 2', 'Squat 3x5']]);
+    // con «Sets» sono le caselle dell'atleta
+    expect(read([['Exercise', 'Target Sets', 'Rep Range', 'Set 1', 'Set 2'], ['Bench Press', '4', '8-12', '60', '60']]).days[0][1]).toBe('Bench Press 4x8-12');
+    const { days, warnings } = read([['Exercise', 'Set 1', 'Set 2', 'Set 3'], ['Bench Press', '12', '10', '8'], ['Row', '5', '5', '5'], ['Curl', '10', '12', '14']]);
+    expect(days[0].slice(1)).toEqual(['Bench Press 12/10/8', 'Row 3x5']);
+    expect(warnings).toEqual([expect.stringContaining('Curl')]); // in salita: carichi, non ripetizioni
+  });
+});
+
 describe('scheda di un secondo coach (struttura vera, dati inventati)', () => {
   const { program, warnings } = parseCoachSheet(COACH_B, 'Prova');
   const [d1, d2, d3] = program.days.map((d) => d.exercises);

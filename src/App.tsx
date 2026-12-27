@@ -37,10 +37,13 @@ import { parseAppleImport } from './lib/appleHealthBridge';
 import { BadgeCelebration } from './components/goals/BadgeCelebration';
 import { useCoachLink } from './hooks/useCoachLink';
 import { useMealLink } from './hooks/useMealLink';
+import { ProposalInbox } from './components/assistant/ProposalInbox';
+import { toProgram, toSession, type Proposal } from './lib/assistant';
+import { loadLibrary } from './lib/exerciseLibrary';
 import { MealLinkSheet } from './components/nutrition/MealLinkSheet';
 import { usePlus, usePlusAccess } from './hooks/usePlus';
 import { newId, todayISO } from './lib/ids';
-import type { FoodEntry } from './types';
+import type { FoodEntry, Measurement } from './types';
 import { hasValidConsent } from './lib/consent';
 import { recordAuthResult, storedUserCheck } from './lib/authProbe';
 import { HealthConsentContext, useHealthConsentGate } from './components/privacy/HealthConsent';
@@ -98,6 +101,7 @@ export default function App() {
     if (data.dietPlan) actions.saveDietPlan(null);
     if (data.savedMeals.length) actions.saveSavedMeals([]);
     Object.keys(data.water).forEach((date) => actions.setWater(date, 0));
+    actions.removeProposals(data.proposals.filter((p) => p.kind === 'meal' || p.kind === 'water' || p.kind === 'measurement').map((p) => p.id));
     toast(t('Dati sanitari eliminati'));
   };
   /** Pasto da inviare alla fonte dati salute, se è collegata e l'invio dei pasti è attivo. */
@@ -210,6 +214,36 @@ export default function App() {
     setMealDate(date);
   };
 
+  // Cose preparate da Claude con il collegamento (lib/assistant.ts): si salvano solo qui, dopo la conferma
+  const logWater = (date: string, delta: number) => {
+    actions.setWater(date, Math.max(0, (data.water[date] ?? 0) + delta));
+    // in Health Connect va solo l'acqua aggiunta: oggi all'ora attuale, gli altri giorni a mezzogiorno
+    if (delta > 0) void health.logWater(delta, date === todayISO() ? undefined : new Date(`${date}T12:00:00`).getTime());
+  };
+  const newMeasurement = (m: Measurement) => actions.addMeasurement({ ...m, sheetsSynced: data.spreadsheetId ? false : undefined, healthSynced: getHealthSource() !== 'none' ? false : undefined });
+  const acceptProposal = async (p: Exclude<Proposal, { kind: 'meal' }>) => {
+    if ((p.kind === 'water' || p.kind === 'measurement') && !(await ensureConsent())) return false;
+    if (p.kind === 'water') {
+      logWater(p.data.date, p.data.ml);
+      toast(t('Acqua aggiunta'));
+    } else if (p.kind === 'measurement') {
+      newMeasurement({ ...p.data, id: `m-${p.id}` });
+      toast(t('Misura salvata'));
+    } else if (p.kind === 'workout') {
+      const s = toSession(p.id, p.data, data.program, data.sessions, t('Allenamento'));
+      // niente foglio del coach: lì vanno solo gli allenamenti registrati in Ferro
+      actions.addSession({ ...s, healthSynced: health.connected && getHealthPrefs().autoLog ? false : undefined });
+      toast(t('Allenamento salvato: {n} serie', { n: logicalSetCount(s.sets) }));
+    } else {
+      const library = await loadLibrary().catch(() => []);
+      actions.swapProgram(toProgram(p.id, p.data, data.program.athlete, library, todayISO()));
+      toast(t('Nuova scheda attiva'));
+      setTab('program');
+    }
+    actions.removeProposals([p.id]);
+    return true;
+  };
+
   // Pesate da Apple Salute: il Comando rapido «Salute Ferro» apre l'app con ?salute=…
   const appleImportDone = useRef(false);
   useEffect(() => {
@@ -277,6 +311,26 @@ export default function App() {
       <UsageNotice />
       <BackupBanner backup={backup} />
       {(tab === 'workout' || tab === 'program') && <CoachUpdateBanner watch={coachWatch} trainer={data.program.trainer} />}
+      {data.ready && (
+        <ProposalInbox
+          proposals={data.proposals}
+          meals={data.meals}
+          coachProgram={!!data.program.source}
+          sheetConnected={!!data.spreadsheetId}
+          onAccept={acceptProposal}
+          onAcceptMeal={async (id, entries, date) => {
+            if (!(await ensureConsent())) return false;
+            // l'id viene dalla proposta: confermata su due telefoni, resta un pasto solo
+            entries.forEach((m, i) => actions.addMeal(toHealth({ ...m, id: `meal-${id}-${i}` })));
+            actions.removeProposals([id]);
+            toast(entries.length === 1 ? t('Aggiunto 1 cibo') : t('Aggiunti {n} cibi', { n: entries.length }));
+            setTab('nutrition');
+            setMealDate(date);
+            return true;
+          }}
+          onDiscard={(id) => actions.removeProposals([id])}
+        />
+      )}
       {/* L'allenamento resta montato: timer e sensore cardio non si interrompono cambiando sezione */}
       <div hidden={tab !== 'workout'}>
         <ErrorBoundary inline resetKey={tab}>
@@ -319,6 +373,8 @@ export default function App() {
           sync={sync}
           coachWatch={coachWatch}
           onLogin={login}
+          previousProgram={data.previousProgram}
+          onRestorePrevious={() => { if (data.previousProgram) { actions.swapProgram(data.previousProgram); toast(t('Scheda ripresa')); } }}
           startEditing={editProgram}
           onEditingConsumed={() => setEditProgram(false)}
           coachLink={signedIn ? coachLink.link : null}
@@ -342,10 +398,7 @@ export default function App() {
             onSavePlan={async (p) => { if (p && !(await ensureConsent())) return; actions.saveDietPlan(p); toast(p ? t('Dieta salvata') : t('Dieta eliminata')); }}
             onSaveSavedMeals={async (list) => { if (await ensureConsent()) actions.saveSavedMeals(list); }}
             onAddWater={async (date, delta) => {
-              if (!(await ensureConsent())) return;
-              actions.setWater(date, Math.max(0, (data.water[date] ?? 0) + delta));
-              // in Health Connect va solo l'acqua aggiunta: oggi all'ora attuale, gli altri giorni a mezzogiorno
-              if (delta > 0) void health.logWater(delta, date === todayISO() ? undefined : new Date(`${date}T12:00:00`).getTime());
+              if (await ensureConsent()) logWater(date, delta);
             }}
             readActiveCalories={health.source === 'healthconnect' && health.connected ? health.readActiveCalories : undefined}
             onMealLink={mealLink.open}
@@ -366,7 +419,7 @@ export default function App() {
           measurements={data.measurements}
           onAddMeasurement={async (m) => {
             if (!(await ensureConsent())) return;
-            actions.addMeasurement({ ...m, sheetsSynced: data.spreadsheetId ? false : undefined, healthSynced: getHealthSource() !== 'none' ? false : undefined });
+            newMeasurement(m);
             toast(t('Misura salvata'));
           }}
           onDeleteMeasurement={actions.deleteMeasurement}
@@ -415,6 +468,7 @@ export default function App() {
         backup={backup}
         health={health}
         photoShare={photoShare}
+        onRevokeAssistant={actions.revokeAssistant}
         onDeleteHealthData={deleteHealthData}
         onTour={() => { setAccountOpen(false); setTab('workout'); setTimeout(tour.start, 300); }}
       />

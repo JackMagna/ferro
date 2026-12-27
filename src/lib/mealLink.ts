@@ -29,28 +29,35 @@ function numberIn(text: string | undefined, max: number): number | undefined {
   return n <= max ? Math.round(n * 10) / 10 : undefined;
 }
 
+/** Testo su una riga, senza caratteri di controllo o invisibili: finisce nel diario o nella scheda. */
+export const plainText = (raw: unknown, max: number) => (typeof raw === 'string' ? raw.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
+
 function readFood(raw: string): LinkedFood | null {
   const parts = raw.split(';');
-  // niente caratteri di controllo o invisibili: il nome finisce nel diario
-  const name = (parts[0] ?? '').replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
-  if (!name) return null;
   const [proteinG, carbsG, fatG, fiberG, sugarG] = [3, 4, 5, 6, 7].map((i) => numberIn(parts[i], 1000));
-  const written = numberIn(parts[2], 5000);
+  return linkedFood({ name: parts[0], grams: numberIn(parts[1], 5000), kcal: numberIn(parts[2], 5000), proteinG, carbsG, fatG, fiberG, sugarG, saltG: numberIn(parts[8], 100) });
+}
+
+/** Cibo preparato da un assistente, con valori già controllati: se le calorie mancano si calcolano dai macro. */
+export function linkedFood(v: Omit<LinkedFood, 'kcalEstimated'>): LinkedFood | null {
+  const name = plainText(v.name, 80);
+  if (!name) return null;
+  const { kcal: written, proteinG, carbsG, fatG, fiberG, sugarG, saltG } = v;
   const complete = proteinG !== undefined && carbsG !== undefined && fatG !== undefined;
   const computed = complete ? kcalFromMacros(proteinG, carbsG, fatG) : undefined;
   const missing = written === undefined || (written === 0 && (computed ?? 0) > 20);
   return {
     name,
-    grams: numberIn(parts[1], 5000) || undefined,
+    grams: v.grams || undefined,
     kcal: missing ? computed : Math.round(written),
     kcalEstimated: (missing && computed !== undefined) || undefined,
     proteinG, carbsG, fatG, fiberG, sugarG,
-    saltG: numberIn(parts[8], 100)
+    saltG
   };
 }
 
 /** Data del link se è una data vera, al massimo di domani e non più vecchia di un anno. */
-function readDate(raw: string | null, today: string): string | undefined {
+export function readDate(raw: string | null, today: string): string | undefined {
   if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(`${raw}T12:00:00Z`))) return undefined;
   if (addDays(raw, 0) !== raw) return undefined;
   return raw <= addDays(today, 1) && raw >= addDays(today, -366) ? raw : undefined;

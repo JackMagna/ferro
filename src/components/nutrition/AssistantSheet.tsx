@@ -63,7 +63,7 @@ function Assistant({ onClose, onLink }: Omit<Props, 'open'>) {
         {error && <p role="alert" className="text-sm text-stop">{error}</p>}
         <Button block disabled={!text.trim()} onClick={read}>{t('Leggi il pasto')}</Button>
       </section>
-      <p className="text-xs text-faint">{t('Ferro non è collegato all’assistente e non gli manda niente. Quello che gli scrivi o gli mostri lo riceve il suo servizio, con le sue condizioni.')}</p>
+      <p className="text-xs text-faint">{t('Con i link Ferro non manda niente all’assistente. Quello che gli scrivi o gli mostri lo riceve il suo servizio, con le sue condizioni.')}</p>
     </div>
   );
 }

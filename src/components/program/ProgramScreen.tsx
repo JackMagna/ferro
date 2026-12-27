@@ -29,6 +29,9 @@ interface Props {
   onLogin: () => void;
   startEditing?: boolean;
   onEditingConsumed?: () => void;
+  /** la scheda messa da parte quando se n'è usata una preparata da Claude */
+  previousProgram?: WorkoutProgram | null;
+  onRestorePrevious?: () => void;
   /** Link della scheda mandato dal coach: apre subito la lettura del foglio. */
   coachLink?: CoachLink | null;
   onCoachLinkDone?: () => void;
@@ -159,6 +162,16 @@ export function ProgramScreen(props: Props) {
           coachWatch={props.coachWatch}
           onLogin={props.onLogin}
         />
+      )}
+
+      {!draft && props.previousProgram && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-4">
+          <p className="min-w-0 flex-1 text-[15px]">
+            <span className="block text-sm text-muted">{t('Scheda messa da parte')}</span>
+            <span className="block break-words font-semibold">{props.previousProgram.title || t('Senza nome')}</span>
+          </p>
+          <Button onClick={() => window.confirm(t('Riprendere questa scheda? Quella attuale viene messa da parte al suo posto.')) && props.onRestorePrevious?.()}>{t('Riprendi')}</Button>
+        </section>
       )}
 
       {!draft && <LessonsPanel />}

@@ -6,10 +6,16 @@
     { "source": "/app", "destination": "/app/", "permanent": true },
     { "source": "/scheda", "destination": "/scheda/", "permanent": true },
     { "source": "/pasto", "destination": "/pasto/", "permanent": true },
+    { "source": "/collega", "destination": "/collega/", "permanent": true },
     { "source": "/coach", "destination": "/coach/", "permanent": true },
     { "source": "/:lang(en|es|fr|de)", "destination": "/:lang/", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/.well-known/oauth-protected-resource", "destination": "/api/oauth/risorsa" },
+    { "source": "/.well-known/oauth-protected-resource/mcp", "destination": "/api/oauth/risorsa" },
+    { "source": "/.well-known/oauth-authorization-server", "destination": "/api/oauth/server" },
+    { "source": "/collega/", "destination": "/app/collega.html" },
     { "source": "/statistiche", "destination": "/app/statistiche.html" },
     { "source": "/statistiche/", "destination": "/app/statistiche.html" }
   ],
@@ -17,6 +23,26 @@
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/app/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/.well-known/assetlinks.json", "headers": [{ "key": "Content-Type", "value": "application/json" }] },
+    {
+      "source": "/collega/",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "Referrer-Policy", "value": "strict-origin" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }
+      ]
+    },
+    {
+      "source": "/app/collega.html",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "Referrer-Policy", "value": "strict-origin" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }
+      ]
+    },
     {
       "source": "/statistiche",
       "headers": [

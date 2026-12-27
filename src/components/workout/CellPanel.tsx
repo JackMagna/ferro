@@ -129,7 +129,7 @@ export const CellPanel = forwardRef<CellPanelHandle, Props>(function CellPanel(p
       <div ref={sentinel} aria-hidden="true" />
       <div
         ref={stick}
-        className="cell-panel pointer-events-none sticky top-[calc(env(safe-area-inset-top)+3.5rem)] z-20 -mx-4 !mt-0 side:top-[env(safe-area-inset-top)] [@media(max-height:500px)]:static"
+        className="cell-panel pointer-events-none sticky top-[calc(env(safe-area-inset-top)+3.5rem)] z-20 -mx-4 !mt-0 side:top-[env(safe-area-inset-top)] [@media(max-height:500px)]:relative [@media(max-height:500px)]:top-0"
         style={{ height: open + 14 }}
       >
         <div ref={back} className="absolute inset-x-0 top-0 bg-ink" style={{ height: open + 12 }} />

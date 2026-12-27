@@ -357,6 +357,7 @@ html[data-theme="caselle"] [class*="shadow-"] { box-shadow: none; }
 html[data-theme="caselle"] .app-header,
 html[data-theme="caselle"] .app-nav { background: var(--color-ink); border-color: transparent; }
 html[data-theme="caselle"] #header-slot:not(:empty) ~ * { display: none; }
+html[data-theme="caselle"] .app-header:has(#header-slot > *) ~ .dual-pane-right main { padding-top: 6px; }
 html[data-theme="caselle"] .app-header:has(#header-slot > *) .header-account { padding: 0 6px; }
 html[data-theme="caselle"] .app-header:has(#header-slot > *) .header-account > span {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
@@ -390,6 +391,7 @@ html[data-theme="caselle"] [aria-current="page"] .nav-mark { background: var(--c
 .cell-group i[data-state="now"] { background: var(--color-plate); }
 .cell-group[data-full] { gap: 0; }
 .cell-group[data-full] i { border-radius: 0; }
+.cell-group[data-full] i + i { margin-left: -1px; }
 .cell-group[data-full] i:first-child { border-radius: 4px 0 0 4px; }
 .cell-group[data-full] i:last-child { border-radius: 0 4px 4px 0; }
 .cell-group[data-full] i:only-child { border-radius: 4px; }

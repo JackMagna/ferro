@@ -1,0 +1,98 @@
+import { test, expect, nav, openPlan } from './fixtures';
+import type { Page } from '@playwright/test';
+
+/** Tema Caselle (quello predefinito): riquadro in alto, striscia del carico, recupero, pannello della giornata. */
+const caption = (page: Page) => page.locator('.cell-panel [role="status"]');
+const load = (page: Page) => page.getByRole('slider');
+const openGuest = async (page: Page) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Usa senza account' }).click();
+  await expect(caption(page)).toHaveText('Carico in kg, serie 1');
+};
+const kg = async (page: Page) => Number(await load(page).getAttribute('aria-valuenow'));
+
+test('striscia del carico: tasti, trascinamento, limite e numero scritto', async ({ page, pageErrors }) => {
+  await openGuest(page);
+  await load(page).scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'Scrivi' }).first().click();
+  await page.keyboard.type('41,3');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => kg(page)).toBe(41.3);
+
+  await page.getByRole('button', { name: 'Aggiungi 2,5 kg' }).click();
+  await expect.poll(() => kg(page)).toBe(43.8);
+
+  // trascinare di due caselle verso sinistra = due passi in più
+  await page.evaluate(() => window.scrollTo(0, 260));
+  await page.waitForTimeout(700);
+  const box = (await load(page).boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + 250, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 19; i++) await page.mouse.move(box.x + 250 - i * 8, y);
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect.poll(() => kg(page)).toBe(48.8);
+
+  // il carico scelto è quello registrato
+  await page.getByRole('button', { name: 'Completa serie 1' }).click();
+  await expect(page.getByRole('tab').first()).toContainText('48,8×');
+
+  // non si scende sotto lo zero
+  await page.getByRole('button', { name: 'Scrivi' }).first().click();
+  await page.keyboard.type('2');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Togli 2,5 kg' }).click();
+  await expect.poll(() => kg(page)).toBe(2);
+  expect(pageErrors).toEqual([]);
+});
+
+test('recupero nel riquadro, che si restringe scorrendo e non disturba le altre sezioni', async ({ page }) => {
+  await openGuest(page);
+  await page.getByRole('button', { name: 'Completa serie 1' }).click();
+  await expect(caption(page)).toHaveText('Recupero');
+  await page.getByRole('button', { name: 'Aggiungi 30 secondi' }).click();
+  await page.getByRole('button', { name: 'Chiudi timer' }).click();
+  await expect(caption(page)).toHaveText('Carico in kg, serie 2');
+
+  const mini = page.locator('.cell-panel [aria-hidden="true"]', { hasText: 'Serie 2' });
+  await expect(mini).toHaveCSS('opacity', '0');
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect(mini).toHaveCSS('opacity', '1');
+
+  // nelle altre sezioni la testata torna quella di sempre e lo scorrimento resta fermo dov'è
+  await nav(page, 'Pasti');
+  await expect(page.getByRole('button', { name: 'Concludi' })).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, 80));
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(80);
+  await nav(page, 'Allenamento');
+  await expect(page.getByRole('button', { name: 'Concludi' })).toBeVisible();
+});
+
+test('dal pannello si passa a un altro esercizio; finite le serie si va al prossimo', async ({ page }) => {
+  await openGuest(page);
+  const plan = await openPlan(page);
+  const exercises = plan.getByRole('navigation', { name: 'Esercizi della giornata' }).getByRole('button');
+  await exercises.nth(1).click();
+  await expect(plan).toHaveCount(0);
+  const second = await page.locator('#exercise-title').textContent();
+  const sets = await page.getByRole('tab').count();
+  for (let i = 1; i <= sets; i++) await page.getByRole('button', { name: `Completa serie ${i}` }).click();
+  // finite le serie si passa da soli al prossimo; tornando indietro, il pulsante grande riporta avanti
+  await expect(page.locator('#exercise-title')).not.toHaveText(second!);
+  await page.getByRole('button', { name: 'Precedente' }).click();
+  await expect(page.locator('#exercise-title')).toHaveText(second!);
+  await page.getByRole('button', { name: 'Prossimo esercizio' }).click();
+  await expect(page.locator('#exercise-title')).not.toHaveText(second!);
+});
+
+test('chi preferisce un altro tema ritrova la schermata di prima', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('irontrack:theme', JSON.stringify({ theme: 'classico', mode: 'dark' })));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Usa senza account' }).click();
+  await expect(page.getByRole('radiogroup', { name: 'Giorno' })).toBeVisible();
+  await expect(page.locator('.cell-panel')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Completa serie 1' }).click();
+  await expect(page.getByRole('timer')).toContainText('Recupero');
+});

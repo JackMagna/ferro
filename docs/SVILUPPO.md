@@ -30,6 +30,16 @@ Colori, angoli e font di ogni tema sono variabili CSS in `src/index.css` (`html[
 la scelta è in `src/lib/theme.ts` e uno script in `index.html` la applica prima del primo disegno.
 Le icone dell'app (SVG, PNG e un manifest per tema) sono in `public/icons/` e si rigenerano con:
 
+**Tema Caselle** (predefinito dalla 2.17.0; chi aveva scelto un tema lo tiene). È l'unico che cambia anche la disposizione
+di Allenamento (`hooks/useCells.ts`):
+- `components/workout/CellPanel.tsx`: riquadro in alto con carico, recupero, record e una casella per serie; si restringe
+  scorrendo. Il disegno su canvas è in `cellDisplay.ts`, cifre e abbinamento delle caselle in `lib/cells.ts` (con test).
+  Durante il recupero ridisegna 10 volte al secondo, da fermo mai.
+- `LoadWheel.tsx`: striscia del carico. Il valore d'arrivo si salva quando si alza il dito, non alla fine della corsa.
+- `CellSetLogger.tsx`: serie, striscia e pulsante grande; le parti comuni con gli altri temi stanno in `SetLogger.tsx`.
+- Giorno, settimana, elenco degli esercizi e battito sono nel pannello aperto dalla testata (`#header-slot` in `AppShell.tsx`).
+- L'arancione indica solo la serie da fare, i record e la fine del recupero.
+
 ```bash
 node scripts/make-icons.mjs   # serve sharp (npm i -g sharp)
 node scripts/indexnow.mjs     # dopo pagine nuove: avvisa Bing e gli altri motori (IndexNow)

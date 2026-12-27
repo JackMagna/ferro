@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#F0C33C</color>
-    <!-- sfondo della schermata di avvio: il tema Classico chiaro; lo scuro è in values-night/ferro_splash.xml -->
+    <!-- sfondo della schermata di avvio: il tema Caselle chiaro; lo scuro è in values-night/ferro_splash.xml -->
     <color name="ferro_splash_background">#DCD8D2</color>
 </resources>

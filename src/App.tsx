@@ -243,7 +243,7 @@ export default function App() {
       const s = toSession(p.id, p.data, data.program, data.sessions, t('Allenamento'));
       // niente foglio del coach: lì vanno solo gli allenamenti registrati in Ferro
       actions.addSession({ ...s, healthSynced: health.connected && getHealthPrefs().autoLog ? false : undefined });
-      toast(t('Allenamento salvato: {n} serie', { n: logicalSetCount(s.sets) }));
+      toast(t('Allenamento salvato: {serie}', { serie: setsText(logicalSetCount(s.sets)) }));
     } else {
       const library = await loadLibrary().catch(() => []);
       actions.swapProgram(toProgram(p.id, p.data, data.program.athlete, library, todayISO()));

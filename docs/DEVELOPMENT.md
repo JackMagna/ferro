@@ -106,6 +106,26 @@ code in `native/android`). It is not on Google Play: the APK is downloaded from 
 - **Signing**: without the `ANDROID_KEYSTORE_*` secrets the APK is signed with a debug key and does not install over the
   official version. Anyone publishing their own version must change `appId` and the name.
 
+### Notification buttons and watch app
+
+The workout in progress can be followed from the notification («Set done», «+30 s», «Skip») and from a Wear OS 3+ watch
+(Pixel Watch, Galaxy Watch 4 and later). One rule: **the web page decides**, notification and watch send commands.
+
+- `src/lib/workoutModel.ts`: the model the page sends (`workoutModel`) and the commands it receives (`applyCommands`).
+- `native/android/shared/…/WorkoutModel.java`: the same logic in Java, for when the page is suspended or the app is closed.
+  Both versions must give the same result: the same cases, `shared/src/test/resources/workout-cases.json`, check it
+  in vitest and JUnit. If you change one version, add a case and change the other too.
+- `native/android/app/…/workout/`: `WorkoutStore` (saved model and queue of commands the page has not confirmed yet),
+  `WorkoutNotice` and `WorkoutActionReceiver` (notification), `WatchLink` and `WatchListener` (watch).
+- `native/android/wear/`: the watch app, module `:wear` of the same project. It must have **the same package and signature**
+  as the phone app, or the two cannot see each other. Data goes through the Google Play Services Data Layer
+  (`/ferro/state`, `/ferro/cmds`, `/ferro/hr`), with no Ferro server.
+- The watch heart rate is read only if chosen in the workout's heart rate panel, with consent to health data.
+- Tests: «Test orologio» workflow (Wear OS emulator, screenshots in the artifacts). Vibration, heart rate, battery and
+  Bluetooth pairing can only be tested on a real watch.
+- `android.yml` puts the watch APK in the Artifacts (`ferro-wear-release.apk`) but not in Releases. Install it with
+  `adb install` after turning on Wi-Fi debugging on the watch.
+
 ## Structure
 
 ```

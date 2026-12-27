@@ -49,6 +49,8 @@ export function parseHeartRate(view: DataView): number {
 
 export interface HeartRateConnection {
   deviceName: string;
+  /** battito letto dall'app per l'orologio (services/watch.ts), non da un sensore Bluetooth */
+  watch?: boolean;
   disconnect(): void;
 }
 

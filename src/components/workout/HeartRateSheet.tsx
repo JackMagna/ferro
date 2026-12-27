@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Heart } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { Button } from '../ui/Button';
 import { connectHeartRate, isHeartRateSupported, type HeartRateConnection } from '../../services/heartRate';
+import { watchInstalled } from '../../services/watch';
 import { useHealthConsent } from '../privacy/HealthConsent';
 import { t } from '../../lib/i18n';
 
@@ -11,16 +12,25 @@ interface Props {
   onClose: () => void;
   bpm: number | null;
   connection: HeartRateConnection | null;
+  /** battito dall'app di Ferro sull'orologio */
+  onWatch: () => void;
   onConnected: (c: HeartRateConnection) => void;
   onBpm: (bpm: number) => void;
   onDisconnected: () => void;
 }
 
-export function HeartRateSheet({ open, onClose, bpm, connection, onConnected, onBpm, onDisconnected }: Props) {
+export function HeartRateSheet({ open, onClose, bpm, connection, onWatch, onConnected, onBpm, onDisconnected }: Props) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const supported = isHeartRateSupported();
   const consent = useHealthConsent();
+  const [watch, setWatch] = useState(false);
+  useEffect(() => {
+    if (open) void watchInstalled().then(setWatch);
+  }, [open]);
+  const useWatch = async () => {
+    if (await consent.ensure()) onWatch();
+  };
 
   const connect = async () => {
     // la frequenza viene salvata con l'allenamento: è un dato sulla salute
@@ -58,11 +68,15 @@ export function HeartRateSheet({ open, onClose, bpm, connection, onConnected, on
             {t("Questo browser non supporta il Bluetooth. Funziona con Chrome su Android e su computer; non su iPhone. L'Apple Watch non trasmette la frequenza in Bluetooth.")}
           </p>
         )}
+        {watch && !connection && (
+          <Button block variant="primary" onClick={() => void useWatch()}>{t("Usa il battito dell'orologio")}</Button>
+        )}
+        {connection?.watch && bpm === null && <p className="text-muted">{t("Apri Ferro sull'orologio e consenti la lettura del battito.")}</p>}
         {error && <p className="text-stop">{error}</p>}
         {connection ? (
           <Button block variant="danger" onClick={() => { connection.disconnect(); onDisconnected(); }}>{t('Scollega sensore')}</Button>
         ) : (
-          <Button block variant="primary" disabled={!supported || busy} onClick={connect}>{busy ? t('Ricerca in corso…') : t('Cerca sensore')}</Button>
+          <Button block variant={watch ? 'secondary' : 'primary'} disabled={!supported || busy} onClick={connect}>{busy ? t('Ricerca in corso…') : t('Cerca sensore')}</Button>
         )}
       </div>
     </Sheet>

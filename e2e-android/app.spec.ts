@@ -1,8 +1,10 @@
 import { test, expect, type AndroidDevice } from '@playwright/test';
 import { MARIO, LUCIA, authUsers, listDocs, resetEmulators, setBooleans, uidOf } from '../e2e/emulator';
-import { PKG, adb, connectDevice, launchFresh, loginAs, notifications } from './device';
+import { PKG, adb, connectDevice, launchFresh, loginAs, notifications, relaunch, tapNotice } from './device';
 
 let device: AndroidDevice;
+/** La notifica conta tre serie fatte. */
+const done3Notice = () => /· 3 di \d+ serie/.test(notifications().join('\n'));
 
 test.beforeAll(async () => {
   device = await connectDevice();
@@ -38,6 +40,36 @@ test.describe('App Android', () => {
     await page.getByRole('button', { name: 'Completa serie 1' }).click();
     await expect.poll(() => notifications().length, { message: 'notifica di Ferro nella barra' }).toBeGreaterThan(0);
     expect(notifications().join('\n')).toMatch(/Chest press/i);
+  });
+
+  test('pulsanti della notifica: recupero e serie, anche con l\'app chiusa', async () => {
+    const page = await launchFresh(device);
+    await loginAs(page, LUCIA);
+    // serie fatte nella bozza salvata sul telefono, e fine del recupero nel modello della notifica
+    const done = (p: typeof page) => p.evaluate(() => {
+      const draft = JSON.parse(localStorage.getItem('irontrack:workout-draft') ?? 'null') as { sets: Record<string, { completed: boolean }[]> } | null;
+      return draft ? Object.values(draft.sets).flat().filter((x) => x.completed).length : -1;
+    });
+    await page.getByRole('button', { name: 'Completa serie 1' }).click();
+    await expect.poll(() => notifications().join('\n')).toMatch(/\+30 s/);
+    await tapNotice(device, '+30 s');
+    await tapNotice(device, 'Salta');
+    await expect.poll(() => notifications().join('\n'), { message: 'recupero saltato: torna «Serie fatta»' }).toMatch(/Serie fatta/);
+    await tapNotice(device, 'Serie fatta');
+    await expect.poll(() => done(page), { message: 'serie segnata nella pagina' }).toBe(2);
+
+    // app tolta dalla memoria dal sistema: a segnare la serie è il codice nativo, la pagina la ritrova quando si riapre
+    await tapNotice(device, 'Salta');
+    await expect.poll(() => notifications().join('\n')).toMatch(/Serie fatta/);
+    await device.shell('input keyevent KEYCODE_HOME');
+    await new Promise((r) => setTimeout(r, 2000));
+    // `am kill` risparmia le app usate da poco: si chiude il processo da dentro (la build di prova lo permette)
+    await device.shell(`run-as ${PKG} sh -c 'kill -9 $(pidof ${PKG})'`);
+    await expect.poll(async () => String(await device.shell(`pidof ${PKG} || true`)).trim(), { message: 'app chiusa' }).toBe('');
+    await tapNotice(device, 'Serie fatta');
+    await expect.poll(() => done3Notice(), { message: 'notifica aggiornata senza l\'app' }).toBe(true);
+    const again = await relaunch(device);
+    await expect.poll(() => done(again), { message: 'serie ritrovata all\'apertura' }).toBe(3);
   });
 
   test('Ferro Plus: il Non disturbare si accende alla prima serie e si spegne con Concludi', async () => {

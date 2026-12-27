@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#0F0E0D</color>
+    <color name="text">#F5F2ED</color>
+    <color name="muted">#ACA59C</color>
+    <color name="key">#2C2926</color>
+    <color name="track">#3B3631</color>
+    <color name="accent">#FF5A1F</color>
+    <color name="on_accent">#1C0E07</color>
+    <color name="ic_launcher_background">#F0C33C</color>
+</resources>

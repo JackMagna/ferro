@@ -30,9 +30,9 @@ interface Props {
 }
 
 const OPEN = 218;
-const CLOSED = 64;
-/** Sui telefoni bassi il riquadro toglierebbe posto ai comandi */
-const heightFor = (screen: number) => (screen < 740 ? 184 : OPEN);
+export const CLOSED = 64;
+/** Sotto questa altezza il riquadro grande lascerebbe la striscia del carico sotto il pulsante «Completa serie» */
+const heightFor = (screen: number) => (screen < 860 ? 184 : OPEN);
 /** Quanto resta il carico nel riquadro se lo si cambia durante il recupero */
 const PEEK_MS = 1300;
 

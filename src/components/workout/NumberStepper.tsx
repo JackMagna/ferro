@@ -5,6 +5,7 @@ import { decimalText, parseTyped } from '../../lib/weightStep';
 import { EFFECTS_EASING, animate, animateSpring, reducedMotion } from '../../lib/motion';
 import { countFrames, type CountFrame } from '../../lib/countUp';
 import { haptic, hapticCount } from '../../services/haptics';
+import { useKeyboardClose } from '../../hooks/useKeyboardClose';
 import { t } from '../../lib/i18n';
 
 interface Props {
@@ -36,6 +37,8 @@ export function NumberStepper({ label, unit, value, onChange, steps, min = 0, ma
     if (!editing) setText(show(value));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, editing, decimals]);
+
+  useKeyboardClose(editing, input);
 
   const commit = () => {
     setEditing(false);
@@ -201,7 +204,7 @@ const repeatMs = (n: number) => Math.max(90, 200 - 22 * n);
  * Tocco = un passo; dito fermo sul pulsante = passi a ripetizione, con scatti via via più corti e più netti.
  * Con la tastiera e i lettori di schermo resta un normale clic.
  */
-function useHold(step: (press: Press) => boolean, onDown: () => boolean | void, onUp: () => void) {
+export function useHold(step: (press: Press) => boolean, onDown: () => boolean | void, onUp: () => void) {
   const run = useRef(step);
   run.current = step;
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

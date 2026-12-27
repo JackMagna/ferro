@@ -277,6 +277,12 @@ html[data-digits="tonde"] {
   input, select, textarea, button {
     font: inherit;
   }
+  /* pressione lunga su un pulsante: niente selezione del testo né menu «Copia» */
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
   /* niente frecce nei campi numerici: si usano i pulsanti */
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button {
@@ -439,6 +445,9 @@ html[data-mode="dark"] .cell-wheel > span { background: var(--color-raised); }
   background: var(--color-panel); color: var(--color-chalk); text-align: center; font-size: 24px; font-weight: 700; outline: none; opacity: 0; pointer-events: none;
 }
 .cell-wheel-input:focus { opacity: 1; pointer-events: auto; }
+/* mentre si scrive: numeri vicini in secondo piano e campo sotto il riquadro, non sotto la testata */
+.cell-wheel:has(+ .cell-wheel-input:focus) > span { opacity: 0.35; }
+.cell-wheel-input { scroll-margin-block: calc(env(safe-area-inset-top) + 9.5rem) 6rem; }
 
 /* azione principale, sempre in vista sopra la barra delle sezioni */
 .cell-dock,

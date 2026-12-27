@@ -3,6 +3,8 @@ import { Minus, Pencil, Plus } from '../ui/icons';
 import { decimalText, parseTyped } from '../../lib/weightStep';
 import { animateSpring, reducedMotion } from '../../lib/motion';
 import { haptic } from '../../services/haptics';
+import { useKeyboardClose } from '../../hooks/useKeyboardClose';
+import { useHold } from './NumberStepper';
 import { t } from '../../lib/i18n';
 
 interface Props {
@@ -50,6 +52,8 @@ export function LoadWheel({ label, value, step, onChange, onLive, extra }: Props
     if (!editing) setText(decimalText(value));
   }, [value, editing]);
 
+  useKeyboardClose(editing, input);
+
   const commit = () => {
     setEditing(false);
     const n = parseTyped(text);
@@ -62,6 +66,10 @@ export function LoadWheel({ label, value, step, onChange, onLive, extra }: Props
     e.preventDefault();
     wheel.current?.nudge(by);
   };
+
+  // dito fermo: passi a ripetizione, come negli altri temi (al limite la striscia cede da sola)
+  const minus = useHold(() => wheel.current?.nudge(-1) ?? false, () => false, () => undefined);
+  const plus = useHold(() => wheel.current?.nudge(1) ?? false, () => false, () => undefined);
 
   return (
     <div className="tile p-3.5">
@@ -106,8 +114,8 @@ export function LoadWheel({ label, value, step, onChange, onLive, extra }: Props
         />
       </div>
       <div className="cell-keys">
-        <button type="button" onClick={() => wheel.current?.nudge(-1)} aria-label={t('Togli {n} {unit}', { n: decimalText(step), unit: 'kg' })}><Minus className="h-6 w-6" /></button>
-        <button type="button" onClick={() => wheel.current?.nudge(1)} aria-label={t('Aggiungi {n} {unit}', { n: decimalText(step), unit: 'kg' })}><Plus className="h-6 w-6" /></button>
+        <button type="button" {...minus} aria-label={t('Togli {n} {unit}', { n: decimalText(step), unit: 'kg' })}><Minus className="h-6 w-6" /></button>
+        <button type="button" {...plus} aria-label={t('Aggiungi {n} {unit}', { n: decimalText(step), unit: 'kg' })}><Plus className="h-6 w-6" /></button>
       </div>
     </div>
   );
@@ -158,11 +166,14 @@ class Wheel {
     this.last = 0;
   }
 
-  nudge(by: number) {
+  /** `false` se è già al limite */
+  nudge(by: number): boolean {
     const next = Math.round(this.goal) + by;
+    const inside = next >= this.lo() && next <= this.hi();
     this.hitEdge = false;
-    if (next < this.lo() || next > this.hi()) this.speed = by * 9;
+    if (!inside) this.speed = by * 9;
     this.go(clamp(next, this.lo(), this.hi()));
+    return inside;
   }
 
   grab(e: PointerEvent) {

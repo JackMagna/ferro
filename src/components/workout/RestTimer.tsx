@@ -6,6 +6,7 @@ import { haptic } from '../../services/haptics';
 import { RollingText } from '../ui/RollingText';
 import { armLockAlarm, disarmLockAlarm, lockAlarmArmed, lockAlarmEnabled } from '../../lib/lockAlarm';
 import { openExactAlarmSettings, workoutNoticeStatus } from '../../services/workoutNotice';
+import { appPaused } from '../../services/appState';
 import { t } from '../../lib/i18n';
 
 interface Props {
@@ -17,6 +18,8 @@ interface Props {
   onClose: () => void;
   /** ora di fine (ms), anche dopo +30s / −15s: serve alla notifica dell'allenamento */
   onEnd?: (endAt: number) => void;
+  /** solo i comandi: il conto lo mostra il riquadro del tema Caselle */
+  controlsOnly?: boolean;
 }
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -25,7 +28,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '
  * Timer di recupero basato sull'orario di fine, così resta preciso anche se
  * il telefono mette in pausa la pagina mentre è bloccato.
  */
-export function RestTimer({ startKey, seconds, until, onClose, onEnd }: Props) {
+export function RestTimer({ startKey, seconds, until, onClose, onEnd, controlsOnly }: Props) {
   const [startAt, setStartAt] = useState(until - seconds * 1000);
   const [endAt, setEndAt] = useState(until);
   const [now, setNow] = useState(Date.now());
@@ -106,7 +109,9 @@ export function RestTimer({ startKey, seconds, until, onClose, onEnd }: Props) {
     if (finished && !done.current) {
       done.current = true;
       // a schermo bloccato la pagina è ferma: allo sblocco non suona in ritardo (ci ha già pensato la notifica)
-      if (Date.now() - endAt < 3000) {
+      // app coperta con lo schermo acceso (schermata di blocco): la pagina gira ancora, ma avvisa la notifica
+      const byNotice = appPaused() && !!notice?.granted && notice.exact;
+      if (Date.now() - endAt < 3000 && !byNotice) {
         // con l'avviso a schermo bloccato il segnale lo suona già il file audio
         if (!lockAlarmArmed()) sound.restOver();
         haptic('restOver');
@@ -158,6 +163,35 @@ export function RestTimer({ startKey, seconds, until, onClose, onEnd }: Props) {
     else onClose();
   };
 
+  const warnings = (
+    <>
+      {notice && !notice.granted && (
+        <p className="border-t border-line px-4 py-2 text-xs text-muted">{t('Notifiche di Ferro disattivate: a schermo bloccato la fine del recupero non suona. Attivale nelle impostazioni di Android.')}</p>
+      )}
+      {notice?.granted && !notice.exact && (
+        <p className="border-t border-line px-4 py-2 text-xs text-muted">
+          {t("A schermo bloccato l'avviso può arrivare in ritardo.")}{' '}
+          <button type="button" className="font-semibold text-plate underline" onClick={() => void openExactAlarmSettings()}>{t('Consenti «Sveglie e promemoria»')}</button>
+        </p>
+      )}
+    </>
+  );
+
+  if (controlsOnly) {
+    return (
+      <div role="timer" aria-label={t('Recupero')}>
+        <div ref={card}>
+          <div className="cell-keys">
+            <button type="button" onClick={() => moveEnd((e) => Math.max(Date.now(), e - 15000))} aria-label={t('Togli 15 secondi')}>−15 s</button>
+            <button type="button" onClick={() => moveEnd((e) => Math.max(Date.now(), e) + 30000)} aria-label={t('Aggiungi 30 secondi')}>+30 s</button>
+            <button type="button" onClick={close} aria-label={t('Chiudi timer')}>{finished ? t('Chiudi') : t('Salta')}</button>
+          </div>
+          {warnings}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div role="timer" aria-live={finished ? 'assertive' : 'off'} className="mb-2">
       <div ref={card} className={`overflow-hidden rounded-2xl border shadow-2xl transition-colors duration-200 ${finished ? 'border-plate bg-plate-soft' : 'border-line bg-raised'}`}>
@@ -179,15 +213,7 @@ export function RestTimer({ startKey, seconds, until, onClose, onEnd }: Props) {
             <X className="h-5 w-5" />
           </button>
         </div>
-        {notice && !notice.granted && (
-          <p className="border-t border-line px-4 py-2 text-xs text-muted">{t('Notifiche di Ferro disattivate: a schermo bloccato la fine del recupero non suona. Attivale nelle impostazioni di Android.')}</p>
-        )}
-        {notice?.granted && !notice.exact && (
-          <p className="border-t border-line px-4 py-2 text-xs text-muted">
-            {t("A schermo bloccato l'avviso può arrivare in ritardo.")}{' '}
-            <button type="button" className="font-semibold text-plate underline" onClick={() => void openExactAlarmSettings()}>{t('Consenti «Sveglie e promemoria»')}</button>
-          </p>
-        )}
+        {warnings}
       </div>
     </div>
   );

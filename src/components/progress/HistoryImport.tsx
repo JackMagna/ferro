@@ -5,7 +5,7 @@ import { buildSessions, exerciseNames, ImportError, parseHistoryCsv, SOURCE_NAME
 import { autoTarget, keepName, loadImportChoices, saveImportChoice, savedChoice, targetForLibrary, type ImportTarget, type TargetContext } from '../../lib/importMatch';
 import { filterLibrary, loadLibrary, type LibraryExercise } from '../../lib/exerciseLibrary';
 import { guidesAvailable, loadGuides, type GuideBook } from '../../lib/exerciseGuides';
-import { formatDate } from '../../lib/ids';
+import { formatDate, setsText } from '../../lib/ids';
 import { Button } from '../ui/Button';
 import { Segmented } from '../ui/Segmented';
 import { locale, t } from '../../lib/i18n';
@@ -212,7 +212,7 @@ function ExerciseRow({ name, sets, target, program, library, ctx, onChoose }: Ro
   return (
     <li className="space-y-2 p-3">
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 font-medium">{name} <span className="font-normal text-muted">· {t('{n} serie', { n: sets })}</span></p>
+        <p className="min-w-0 font-medium">{name} <span className="font-normal text-muted">· {setsText(sets)}</span></p>
         <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${target.kind === 'nome' ? 'bg-plate-soft text-chalk' : 'bg-ink text-muted'}`}>{kindLabel(target.kind)}</span>
       </div>
       <label className="block">

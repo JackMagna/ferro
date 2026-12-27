@@ -145,8 +145,11 @@ advanced stats. They show only for accounts turned on by hand: no account is wri
 - **Haptics**: `haptic('…')` from `src/services/haptics.ts`; the patterns (duration and strength) are in `src/lib/haptics.ts`. The
   Android app plays them through `native/android/**/haptics`, the browser falls back to `navigator.vibrate` without strength.
   They need the `VIBRATE` permission, added by `scripts/patch-android.mjs`.
+- **Back button** (Android app): every `Sheet` registers in `src/lib/backStack.ts`; with no panel open it goes back to the
+  workout, then to the background (`src/services/appState.ts`).
 - **Android start-up**: `native/android/**/look` keeps the splash screen until `appReady()` (3 s at most) and remembers the theme
   background for the next launch.
+  If the phone is in another mode (light, with Ferro dark) `StartScreen` draws its own screen with Ferro's background right away.
 
 ## Android app
 

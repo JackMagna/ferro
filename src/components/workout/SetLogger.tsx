@@ -14,7 +14,7 @@ import { haptic } from '../../services/haptics';
 import { t } from '../../lib/i18n';
 import { SIDE_LABEL, dropsText, isUnilateral, nextDrop, setLabel } from '../../lib/setDetails';
 
-interface Props {
+export interface SetLoggerProps {
   exercise: ProgramExercise;
   week: number;
   sets: SetLog[];
@@ -44,7 +44,7 @@ interface Props {
   onUndoSwap?: () => void;
 }
 
-export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, restSlot, holds, description, onToggleSides, noteSlot, onSwap, swappedFrom, onUndoSwap }: Props) {
+export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, restSlot, holds, description, onToggleSides, noteSlot, onSwap, swappedFrom, onUndoSwap }: SetLoggerProps) {
   const current = sets[setIndex];
   // passo del carico di questo esercizio, ricordato sul dispositivo
   const [step, setStep] = useState(() => getWeightStep(exercise.name));
@@ -55,14 +55,8 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
   const p = exercisePrescription(exercise, week);
   const allDone = sets.length > 0 && sets.every((s) => s.completed);
 
-  const amount = (s: { weightKg: number; reps: number; durationSec?: number }) =>
-    holds ? `${s.weightKg ? `${formatLoad(s.weightKg)} kg · ` : ''}${s.durationSec ?? 0}"` : `${formatLoad(s.weightKg)}×${s.reps}`;
-  const withExtras = (s: SetEntry) =>
-    [s.side ? SIDE_LABEL[s.side] : '', amount(s), dropsText(s.drops, formatLoad)].filter(Boolean).join(' ');
-  const lastSummary = lastTime.length ? lastTime.map(withExtras).join('  ') : null;
+  const lastSummary = lastTimeText(lastTime, !!holds);
   const sides = isUnilateral(sets);
-  const drops = current?.drops ?? [];
-  const setDrops = (list: typeof drops) => onChange(setIndex, { drops: list.length ? list : undefined });
 
   // esercizio nuovo: la schermata arriva dal lato verso cui si va; serie appena fatta: la sua casella rimbalza
   const section = useRef<HTMLElement>(null);
@@ -131,7 +125,7 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
           >
             <span className="whitespace-nowrap text-sm font-semibold">{setLabel(sets, i)}</span>
             <span className="text-xs tabular-nums">
-              {s.completed ? amount(s) : holds ? `${s.durationSec ?? 0}"` : `${formatLoad(s.weightKg)} kg`}
+              {s.completed ? setAmount(s, !!holds) : holds ? `${s.durationSec ?? 0}"` : `${formatLoad(s.weightKg)} kg`}
               {s.drops?.length ? ` ↘${s.drops.length}` : ''}
             </span>
           </button>
@@ -140,18 +134,7 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
           {t('+ Serie')}
         </button>
       </div>
-      {onToggleSides && !holds && (
-        <button
-          type="button"
-          role="switch"
-          aria-checked={sides}
-          onClick={() => { haptic(sides ? 'off' : 'on'); onToggleSides(); }}
-          className="switch-row -mt-2 inline-flex h-11 items-center gap-2 text-sm text-muted hover:text-chalk"
-        >
-          <span className={`switch-track ${sides ? 'is-on' : ''}`} aria-hidden="true"><span className="switch-thumb" /></span>
-          {t('Per lato (sinistro e destro)')}
-        </button>
-      )}
+      {onToggleSides && !holds && <SidesSwitch className="-mt-2" on={sides} onToggle={onToggleSides} />}
 
       {/* dopo le serie: sui telefoni bassi il pulsante fisso, all'apertura, copriva le caselle */}
       {noteSlot}
@@ -185,39 +168,7 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
           ) : (
             <NumberStepper label={p.isMax ? t('Ripetizioni (al massimo)') : t('Ripetizioni')} unit={t('rip')} value={current.reps} min={1} steps={[1]} size="lg" onChange={(v) => onChange(setIndex, { reps: v })} />
           )}
-          {!holds && (
-            <div className="space-y-2">
-              {drops.map((d, j) => (
-                <div key={j} className="flex items-center gap-1 rounded-xl border border-line px-1.5 py-1" role="group" aria-label={t('Scalata {n}', { n: j + 1 })}>
-                  <span className="w-5 shrink-0 text-center text-plate" aria-hidden="true">↘</span>
-                  <MiniStepper
-                    label={t('Carico scalata {n}', { n: j + 1 })} value={d.weightKg} unit="kg" step={step} decimals
-                    onChange={(v) => setDrops(drops.map((x, k) => (k === j ? { ...x, weightKg: v } : x)))}
-                  />
-                  <span className="text-muted" aria-hidden="true">×</span>
-                  <MiniStepper
-                    label={t('Ripetizioni scalata {n}', { n: j + 1 })} value={d.reps} unit={t('rip')} step={1} min={1}
-                    onChange={(v) => setDrops(drops.map((x, k) => (k === j ? { ...x, reps: v } : x)))}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setDrops(drops.filter((_, k) => k !== j))}
-                    className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:text-stop"
-                    aria-label={t('Togli scalata {n}', { n: j + 1 })}
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() => setDrops([...drops, nextDrop(drops[drops.length - 1] ?? current, step)])}
-                className="h-11 rounded-xl border border-dashed border-line px-3 text-sm text-muted hover:text-chalk"
-              >
-                {t('+ Scalata (dropset)')}
-              </button>
-            </div>
-          )}
+          {!holds && <DropSets current={current} step={step} onChange={(drops) => onChange(setIndex, { drops })} />}
           {/* Resta sempre visibile sopra le barre in basso mentre si scorre */}
           <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+8.25rem)] z-20 -mx-4 bg-gradient-to-t from-ink from-70% to-transparent px-4 pb-1 pt-4 side:bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] [@media(max-height:500px)]:static">
             {restSlot}
@@ -242,6 +193,69 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
         </Button>
       </div>
     </section>
+  );
+}
+
+/** «80×8», oppure «10 kg · 30"» per le tenute */
+export const setAmount = (s: { weightKg: number; reps: number; durationSec?: number }, holds: boolean) =>
+  holds ? `${s.weightKg ? `${formatLoad(s.weightKg)} kg · ` : ''}${s.durationSec ?? 0}"` : `${formatLoad(s.weightKg)}×${s.reps}`;
+
+export function lastTimeText(list: SetEntry[], holds: boolean): string | null {
+  if (!list.length) return null;
+  return list.map((s) => [s.side ? SIDE_LABEL[s.side] : '', setAmount(s, holds), dropsText(s.drops, formatLoad)].filter(Boolean).join(' ')).join('  ');
+}
+
+export function SidesSwitch({ on, onToggle, className = '' }: { on: boolean; onToggle: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => { haptic(on ? 'off' : 'on'); onToggle(); }}
+      className={`switch-row inline-flex h-11 items-center gap-2 text-sm text-muted hover:text-chalk ${className}`}
+    >
+      <span className={`switch-track ${on ? 'is-on' : ''}`} aria-hidden="true"><span className="switch-thumb" /></span>
+      {t('Per lato (sinistro e destro)')}
+    </button>
+  );
+}
+
+/** Scalate (dropset) della serie aperta */
+export function DropSets({ current, step, onChange }: { current: SetLog; step: number; onChange: (drops: SetLog['drops']) => void }) {
+  const drops = current.drops ?? [];
+  const setDrops = (list: typeof drops) => onChange(list.length ? list : undefined);
+  return (
+    <div className="space-y-2">
+      {drops.map((d, j) => (
+        <div key={j} className="flex items-center gap-1 rounded-xl border border-line px-1.5 py-1" role="group" aria-label={t('Scalata {n}', { n: j + 1 })}>
+          <span className="w-5 shrink-0 text-center text-plate" aria-hidden="true">↘</span>
+          <MiniStepper
+            label={t('Carico scalata {n}', { n: j + 1 })} value={d.weightKg} unit="kg" step={step} decimals
+            onChange={(v) => setDrops(drops.map((x, k) => (k === j ? { ...x, weightKg: v } : x)))}
+          />
+          <span className="text-muted" aria-hidden="true">×</span>
+          <MiniStepper
+            label={t('Ripetizioni scalata {n}', { n: j + 1 })} value={d.reps} unit={t('rip')} step={1} min={1}
+            onChange={(v) => setDrops(drops.map((x, k) => (k === j ? { ...x, reps: v } : x)))}
+          />
+          <button
+            type="button"
+            onClick={() => setDrops(drops.filter((_, k) => k !== j))}
+            className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:text-stop"
+            aria-label={t('Togli scalata {n}', { n: j + 1 })}
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={() => setDrops([...drops, nextDrop(drops[drops.length - 1] ?? current, step)])}
+        className="h-11 rounded-xl border border-dashed border-line px-3 text-sm text-muted hover:text-chalk"
+      >
+        {t('+ Scalata (dropset)')}
+      </button>
+    </div>
   );
 }
 

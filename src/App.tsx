@@ -32,6 +32,7 @@ import { ProgressScreen } from './components/progress/ProgressScreen';
 import { useToast } from './components/ui/Toast';
 import { Logo } from './components/layout/Logo';
 import { appReady } from './services/look';
+import { onBackHome } from './services/appState';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { parseAppleImport } from './lib/appleHealthBridge';
 import { BadgeCelebration } from './components/goals/BadgeCelebration';
@@ -42,7 +43,7 @@ import { toProgram, toSession, type Proposal } from './lib/assistant';
 import { loadLibrary } from './lib/exerciseLibrary';
 import { MealLinkSheet } from './components/nutrition/MealLinkSheet';
 import { usePlus, usePlusAccess } from './hooks/usePlus';
-import { newId, todayISO } from './lib/ids';
+import { newId, setsText, todayISO } from './lib/ids';
 import type { FoodEntry, Measurement } from './types';
 import { hasValidConsent } from './lib/consent';
 import { recordAuthResult, storedUserCheck } from './lib/authProbe';
@@ -68,6 +69,15 @@ export default function App() {
   // React la tratta come funzione di pulizia e va in crash al cambio di sezione. Serve il blocco { }.
   useEffect(() => {
     window.scrollTo({ top: 0 });
+  }, [tab]);
+
+  useEffect(() => {
+    const remove = onBackHome(() => {
+      if (tab === 'workout') return false;
+      setTab('workout');
+      return true;
+    });
+    return remove;
   }, [tab]);
 
   usePlusAccess(user, authReady);
@@ -233,7 +243,7 @@ export default function App() {
       const s = toSession(p.id, p.data, data.program, data.sessions, t('Allenamento'));
       // niente foglio del coach: lì vanno solo gli allenamenti registrati in Ferro
       actions.addSession({ ...s, healthSynced: health.connected && getHealthPrefs().autoLog ? false : undefined });
-      toast(t('Allenamento salvato: {n} serie', { n: logicalSetCount(s.sets) }));
+      toast(t('Allenamento salvato: {serie}', { serie: setsText(logicalSetCount(s.sets)) }));
     } else {
       const library = await loadLibrary().catch(() => []);
       actions.swapProgram(toProgram(p.id, p.data, data.program.athlete, library, todayISO()));
@@ -346,6 +356,7 @@ export default function App() {
           />
         </div>
         <WorkoutScreen
+          visible={tab === 'workout'}
           program={data.program}
           sessions={data.sessions}
           onFinish={(s) => {
@@ -355,7 +366,7 @@ export default function App() {
               // da inviare se la fonte salute è collegata; gli altri si possono reinviare da Progressi
               healthSynced: health.connected && getHealthPrefs().autoLog ? false : undefined
             });
-            toast(t('Allenamento salvato: {n} serie', { n: logicalSetCount(s.sets) }));
+            toast(t('Allenamento salvato: {serie}', { serie: setsText(logicalSetCount(s.sets)) }));
           }}
           onEditProgram={() => { setEditProgram(true); setTab('program'); }}
           onLinkExercise={linkExercise}

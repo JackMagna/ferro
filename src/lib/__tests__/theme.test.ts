@@ -7,13 +7,16 @@ describe('tema', () => {
     expect(normalizeTheme({ theme: 'blu', mode: 'viola' })).toEqual(DEFAULT_THEME);
     expect(normalizeTheme('x')).toEqual(DEFAULT_THEME);
   });
-  it('il predefinito è Classico con modalità Sistema', () => {
-    expect(DEFAULT_THEME).toEqual({ theme: 'classico', mode: 'system' });
+  it('il predefinito è Caselle con modalità Sistema', () => {
+    expect(DEFAULT_THEME).toEqual({ theme: 'caselle', mode: 'system' });
   });
   it('converte i nomi della prima versione dei temi', () => {
     expect(normalizeTheme({ theme: 'attuale', mode: 'dark' })).toEqual({ theme: 'classico', mode: 'dark' });
     expect(normalizeTheme({ theme: 'nothing', mode: 'light' })).toEqual({ theme: 'grafite', mode: 'light' });
     expect(normalizeTheme({ theme: 'ibrido' })).toEqual({ theme: 'brace', mode: 'system' });
+  });
+  it('chi aveva già scelto un tema lo tiene', () => {
+    expect(normalizeTheme({ theme: 'classico', mode: 'light' })).toEqual({ theme: 'classico', mode: 'light' });
   });
   it('legge una scelta valida', () => {
     expect(normalizeTheme({ theme: 'brace', mode: 'light' })).toEqual({ theme: 'brace', mode: 'light' });
@@ -26,7 +29,7 @@ describe('tema', () => {
     expect(resolveMode('light', true)).toBe('light');
   });
   it('ogni tema ha il colore della barra per scuro e chiaro', () => {
-    for (const t of ['classico', 'grafite', 'brace'] as const) {
+    for (const t of ['caselle', 'classico', 'grafite', 'brace'] as const) {
       expect(BAR_COLOR[t].dark).toMatch(/^#[0-9a-f]{6}$/);
       expect(BAR_COLOR[t].light).toMatch(/^#[0-9a-f]{6}$/);
     }
@@ -37,6 +40,7 @@ describe('icona per tema', () => {
   it('una variante per tema; Grafite cambia tra scuro e chiaro', async () => {
     const { iconVariant } = await import('../theme');
     expect(iconVariant('classico', 'light')).toBe('classico');
+    expect(iconVariant('caselle', 'light')).toBe('brace');
     expect(iconVariant('brace', 'dark')).toBe('brace');
     expect(iconVariant('grafite', 'dark')).toBe('grafite-dark');
     expect(iconVariant('grafite', 'light')).toBe('grafite-light');

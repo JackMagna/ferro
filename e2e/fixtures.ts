@@ -30,6 +30,12 @@ export async function openMeasures(page: Page) {
   await page.getByRole('radiogroup', { name: 'Sezione' }).getByRole('radio', { name: 'Misure' }).click();
 }
 
+/** Allenamento, tema Caselle: apre il pannello con giorno, settimana ed esercizi */
+export async function openPlan(page: Page) {
+  await page.getByRole('button', { name: 'Cambia giorno, settimana o esercizio' }).click();
+  return page.getByRole('dialog', { name: 'Allenamento' });
+}
+
 /** Completa le prime `sets` serie dell'esercizio aperto e salva l'allenamento. */
 export async function doWorkout(page: Page, sets = 1) {
   await nav(page, 'Allenamento');

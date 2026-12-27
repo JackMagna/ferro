@@ -16,6 +16,7 @@ const x: Record<string, string> = {
   "Contatti": "Contacts",
   "Corsa e cardio": "Course et cardio",
   "Del tema": "Du thème",
+  "Adesso": "Maintenant",
   "Differenza": "Écart",
   "Discesa": "Descente",
   "Display": "Afficheur",

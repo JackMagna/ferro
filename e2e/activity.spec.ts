@@ -1,4 +1,4 @@
-import { test, expect, nav } from './fixtures';
+import { test, expect, nav, openPlan } from './fixtures';
 
 /** Scheda mista senza account: cardio a tempo, tenuta, ripetute di corsa e un blocco AMRAP. */
 const program = {
@@ -27,20 +27,21 @@ test('scheda mista: cardio, tenuta, ripetute e blocco AMRAP si registrano e si s
 
   // cyclette: durata già scritta (20 min), un solo «Fatto»
   await expect(page.getByRole('heading', { name: 'Cyclette' })).toBeVisible();
-  await expect(page.getByText('20 min · Z2')).toBeVisible();
+  await expect(page.getByRole('region').getByText('20 min · Z2')).toBeVisible();
   await expect(page.getByText('Durata', { exact: true })).toBeVisible();
   await page.screenshot({ path: 'e2e-results/attivita-cyclette.png' });
   await page.getByRole('button', { name: 'Fatto', exact: true }).click();
 
   // plank: tenute in secondi
   await expect(page.getByRole('heading', { name: 'Plank' })).toBeVisible();
-  await expect(page.getByText('3 tenute da 45"')).toBeVisible();
+  await expect(page.getByRole('region').getByText('3 tenute da 45"')).toBeVisible();
   await expect(page.getByText('Secondi', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Completa serie 1' }).click();
 
   // corsa a ripetute
+  await openPlan(page);
   await page.getByRole('navigation', { name: 'Esercizi della giornata' }).getByRole('button', { name: /Corsa/ }).click();
-  await expect(page.getByText('6 ripetute da 1 km, recupero 2 min')).toBeVisible();
+  await expect(page.getByRole('region').getByText('6 ripetute da 1 km, recupero 2 min')).toBeVisible();
   await expect(page.getByText('Ripetute fatte', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Fatto', exact: true }).click();
 

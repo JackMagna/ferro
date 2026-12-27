@@ -1,6 +1,6 @@
 import { test, expect, type AndroidDevice } from '@playwright/test';
 import { MARIO, LUCIA, authUsers, listDocs, resetEmulators, setBooleans, uidOf } from '../e2e/emulator';
-import { PKG, adb, connectDevice, launchFresh, loginAs, notifications, relaunch, tapNotice } from './device';
+import { focusedWindow, PKG, adb, connectDevice, launchFresh, loginAs, notifications, relaunch, tapNotice } from './device';
 
 let device: AndroidDevice;
 /** La notifica conta tre serie fatte. */
@@ -32,6 +32,28 @@ test.describe('App Android', () => {
     await page.getByRole('button', { name: 'Salva allenamento' }).click();
     const uid = await uidOf(MARIO);
     await expect.poll(async () => (await listDocs(`users/${uid}/sessions`)).length).toBe(1);
+  });
+
+  test('tasto Indietro: chiude il pannello, torna ad Allenamento, poi mette l\'app in secondo piano', async () => {
+    const page = await launchFresh(device);
+    await page.getByText('Usa senza account').click();
+    await page.getByRole('button', { name: 'Account e impostazioni' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    // il tasto va alla finestra attiva: se davanti c'è un avviso del sistema (emulatore lento), qui si legge quale
+    await expect.poll(focusedWindow).toContain(PKG);
+    await device.shell('input keyevent KEYCODE_BACK');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    const tab = (name: string) => page.locator('nav').last().getByRole('button', { name });
+    await tab('Pasti').click();
+    await expect(tab('Pasti')).toHaveAttribute('aria-current', 'page');
+    await device.shell('input keyevent KEYCODE_BACK');
+    await expect(tab('Allenamento')).toHaveAttribute('aria-current', 'page');
+
+    await device.shell('input keyevent KEYCODE_BACK');
+    await expect.poll(async () => String(await device.shell('dumpsys activity activities')).match(/ResumedActivity.*$/m)?.[0] ?? '').not.toContain(PKG);
+    // chiusa del tutto: il test dopo deve partire da un avvio pulito, non da un'app rimasta in secondo piano
+    await device.shell(`am force-stop ${PKG}`);
   });
 
   test('notifica dell\'allenamento in corso dopo la prima serie', async () => {
@@ -156,6 +178,8 @@ test.describe('App Android', () => {
   test('fascia cardio: nell\'app il Bluetooth è disponibile (non più «browser non supportato»)', async () => {
     const page = await launchFresh(device);
     await page.getByRole('button', { name: 'Usa senza account' }).click();
+    // tema Caselle: il sensore si collega dal pannello con giorno, settimana ed esercizi
+    await page.getByRole('button', { name: 'Cambia giorno, settimana o esercizio' }).click();
     await page.getByRole('button', { name: 'Collega sensore cardio' }).click();
     await expect(page.getByRole('button', { name: 'Cerca sensore' })).toBeEnabled();
     await expect(page.getByText('non supporta il Bluetooth')).toHaveCount(0);

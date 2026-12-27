@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo della schermata di avvio, 96dp: da solo per StartScreen, sul fondo in splash.xml. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><solid android:color="#F0C33C" /><corners android:radius="22dp" /></shape></item>
+    <item android:drawable="@drawable/ferro_launcher_foreground" android:left="-6dp" android:top="-6dp" android:right="-6dp" android:bottom="-6dp" />
+</layer-list>

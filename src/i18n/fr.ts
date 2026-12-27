@@ -81,6 +81,7 @@ const fr: Record<string, string> = {
   'Vibrazione': 'Vibration',
   'Vuoi eliminare anche i dati sanitari già salvati (misure, pasti e dieta)?\n\nOK: sì, eliminali · Annulla: no, tienili': 'Supprimer aussi les données de santé déjà enregistrées (mesures, repas et régime) ?\n\nOK : oui, les supprimer · Annuler : non, les garder',
   'sviluppo': 'développement',
+  '1 serie': '1 série',
   '{n} serie': '{n} séries',
   'Classico': 'Classique',
   'Gomma, gesso e il giallo dei dischi': 'Caoutchouc, magnésie et le jaune des disques',

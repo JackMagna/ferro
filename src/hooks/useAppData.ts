@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { collection, deleteDoc, deleteField, doc, getDoc, onSnapshot, setDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../services/firebase';
@@ -86,6 +86,9 @@ const clearing = (patch: Partial<FoodEntry>) => ({
 export function useAppData(user: User | null, onError: (msg: string) => void): [AppData, AppDataActions] {
   const [data, setData] = useState<AppData>(() => ({ ready: false, ...loadLocalData(), consent: readLocalConsent(), ...NO_CLOUD }));
   const uid = user?.uid ?? null;
+  // Di chi sono i dati in `data`. Appena l'accesso è riconosciuto restano per un disegno quelli senza account:
+  // darli per pronti faceva comparire, sparire e ricomparire la prima schermata.
+  const [owner, setOwner] = useState<string | null | undefined>(undefined);
   const errorRef = useRef(onError);
   errorRef.current = onError;
   const fail = useCallback((what: string) => (err: unknown) => {
@@ -97,12 +100,14 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
   useEffect(() => {
     if (uid) return;
     setData({ ready: true, ...loadLocalData(), consent: readLocalConsent(), ...NO_CLOUD });
+    setOwner(null);
   }, [uid]);
 
   /* ---------- Modalità cloud ---------- */
   useEffect(() => {
     if (!uid) return;
     setData((d) => ({ ...d, ready: false }));
+    setOwner(uid);
     const userRef = doc(db, 'users', uid);
     let cancelled = false;
 
@@ -380,5 +385,6 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
     }
   };
 
-  return [data, actions];
+  const visible = useMemo(() => (data.ready && owner !== uid ? { ...data, ready: false } : data), [data, owner, uid]);
+  return [visible, actions];
 }

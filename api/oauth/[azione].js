@@ -1,12 +1,13 @@
-// /api/oauth/*: scoperta, consenso e gettoni del collegamento con Claude (vedi api/_lib/mcp/oauth.js).
+// /api/oauth/*: scoperta, consenso e gettoni del collegamento con Claude, ChatGPT e Gemini (vedi api/_lib/mcp/oauth.js).
 // Gli indirizzi /.well-known/… arrivano qui con le riscritture di vercel.json.
 import { json } from '../_lib/mcp/config.js';
-import { approva, cliente, metadatiRisorsa, metadatiServer, revoca, token } from '../_lib/mcp/oauth.js';
+import { approva, cliente, metadatiRisorsa, metadatiServer, registra, revoca, token } from '../_lib/mcp/oauth.js';
 
 const pubblico = { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': '*' };
 const AZIONI = {
   risorsa: ['GET', () => json(metadatiRisorsa(), 200, pubblico)],
   server: ['GET', () => json(metadatiServer(), 200, pubblico)],
+  registra: ['POST', registra],
   cliente: ['GET', cliente],
   approva: ['POST', approva],
   token: ['POST', token],

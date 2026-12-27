@@ -8,7 +8,7 @@ import oauth from '../../../api/oauth/[azione].js';
 import mcp from '../../../api/mcp.js';
 import { estimateOneRepMax } from '../stats';
 
-/* Il giro completo del collegamento con Claude, con Google, Firestore e claude.ai finti. */
+/* Il giro completo del collegamento con gli assistenti, con Google, Firestore e claude.ai finti. */
 
 type Loose = Record<string, any>;
 const SITO = 'https://ferroworkout.com';
@@ -31,6 +31,7 @@ async function finto(input: RequestInfo | URL, init: RequestInit = {}): Promise<
   const url = new URL(input instanceof Request ? input.url : String(input));
   chiamate.push(url.href);
   if (url.href === CLIENTE) return json({ client_id: CLIENTE, client_name: 'Claude', redirect_uris: [RITORNO] });
+  if (url.hostname === 'chatgpt.com') return new Response('no', { status: 403 });
   if (url.hostname === 'securetoken.googleapis.com') {
     if (revocato || new URLSearchParams(String(init.body)).get('refresh_token') !== 'rinnovo-di-prova') return json({ error: { message: 'INVALID_REFRESH_TOKEN' } }, 400);
     return json({ id_token: 'id-di-prova', user_id: 'u1', refresh_token: 'rinnovo-di-prova', expires_in: '3600' });
@@ -191,6 +192,70 @@ describe('collegamento con Claude: accesso', () => {
     const c = await collega();
     revocato = true;
     expect((await rinnova(c.refresh_token)).status).toBe(400);
+  });
+});
+
+describe('collegamento con ChatGPT e Gemini', () => {
+  const registra = (redirect_uris: unknown) =>
+    oauth.fetch(new Request(`${SITO}/api/oauth/registra`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_name: 'Google', redirect_uris, token_endpoint_auth_method: 'client_secret_post' }) }));
+  const google = (ambiente = '', via = 'r', nome = 'user_bound_custom-mcp-1234567890-ferroworkout_com') => `https://oauth-redirect${ambiente}.googleusercontent.com/${via}/${nome}`;
+  const SEI = ['r', 'a'].flatMap((via) => ['-sandbox', '-test', ''].map((x) => google(x, via)));
+  const giro = async (client_id: string, redirect_uri: string) => {
+    const vai = await codice({ richiesta: { ...richiesta, client_id, redirect_uri, state: 's'.repeat(1400) } });
+    expect(vai.href.startsWith(`${redirect_uri}?`)).toBe(true);
+    expect(vai.searchParams.get('state')).toHaveLength(1400);
+    return (await scambia(vai.searchParams.get('code')!, { client_id, redirect_uri })).json();
+  };
+
+  it('ChatGPT: si collega anche se la sua scheda non risponde, e solo al suo indirizzo', async () => {
+    const id = 'https://chatgpt.com/oauth/client.json';
+    const ritorno = 'https://chatgpt.com/connector_platform_oauth_redirect';
+    expect((await (await registra([ritorno])).json()).client_id).toBe(id);
+    const g = await giro(id, ritorno);
+    await usa(g.access_token, 'propose_water', { date: '2026-12-20', ml: 500 });
+    expect(Object.values(utente.proposals as Loose)[0]).toMatchObject({ by: 'ChatGPT' });
+    expect((await approva({ richiesta: { ...richiesta, client_id: id } })).status).toBe(400);
+    expect((await approva({ richiesta: { ...richiesta, client_id: 'https://chatgpt.com/oauth/altro/client.json', redirect_uri: ritorno } })).status).toBe(400);
+  });
+
+  it('Gemini: si registra con i sei indirizzi di Google e il gettone di rinnovo resta valido', async () => {
+    const r = await registra(SEI);
+    expect(r.status).toBe(201);
+    const c = await r.json();
+    expect(c).toMatchObject({ client_id: 'gemini', redirect_uris: SEI, token_endpoint_auth_method: 'none' });
+    expect(c.client_secret).toBeUndefined();
+    const g = await giro('gemini', google());
+    const id = Object.keys(utente.assistants)[0];
+    expect(utente.assistants[id]).toMatchObject({ name: 'Gemini', client: 'gemini' });
+    for (let i = 0; i < 3; i++) {
+      utente.assistants[id].lastAt -= 120_000;
+      const nuovo = await gettone({ client_id: 'gemini', grant_type: 'refresh_token', refresh_token: g.refresh_token });
+      expect(nuovo.status).toBe(200);
+      expect(await strumenti((await nuovo.json()).access_token)).toContain('get_overview');
+    }
+    utente.assistants = {};
+    expect((await gettone({ client_id: 'gemini', grant_type: 'refresh_token', refresh_token: g.refresh_token })).status).toBe(400);
+  });
+
+  it('rifiuta progetti Google di altri, altri siti e registrazioni miste', async () => {
+    const no = [
+      google('', 'r', 'progetto-di-altri'), google('', 'r', 'user_bound_custom-mcp-123-evil_example'), google('', 'r', 'user_bound_custom-mcp-123-evil-ferroworkout_com'),
+      google('', 'r', 'user_bound_custom-mcp-123-ferroworkout_com/altro'), google('', 'x'), google('-altro'), `${google()}?x=1`, `${google()}#x`,
+      google().replace('https', 'http'), google().replace('.com/', '.com.evil.example/'), 'http://localhost:1234/callback'
+    ];
+    for (const u of no) {
+      expect((await registra([u])).status, u).toBe(400);
+      expect((await approva({ richiesta: { ...richiesta, client_id: 'gemini', redirect_uri: u } })).status, u).toBe(400);
+    }
+    for (const u of [[...SEI, no[0]], [google(), RITORNO], [], 'x', undefined, [1]]) expect((await registra(u)).status).toBe(400);
+    expect(utente.assistants).toBeUndefined();
+  });
+
+  it('la pagina di consenso sa chi riceve i dati', async () => {
+    const chi = async (client_id: string, redirect_uri: string) => (await oauth.fetch(new Request(`${SITO}/api/oauth/cliente?${new URLSearchParams({ ...richiesta, client_id, redirect_uri })}`))).json();
+    expect(await chi(CLIENTE, RITORNO)).toMatchObject({ nome: 'Claude', fornitore: 'Anthropic' });
+    expect(await chi('https://chatgpt.com/oauth/client.json', 'https://chatgpt.com/connector_platform_oauth_redirect')).toMatchObject({ nome: 'ChatGPT', fornitore: 'OpenAI' });
+    expect(await chi('gemini', google())).toMatchObject({ nome: 'Gemini', fornitore: 'Google', ritorno: 'oauth-redirect.googleusercontent.com' });
   });
 });
 

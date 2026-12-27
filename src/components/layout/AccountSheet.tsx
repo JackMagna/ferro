@@ -65,7 +65,7 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
   const [withEmail, setWithEmail] = useState(false);
 
   const exportBackup = () => {
-    // consenso, foto per il coach e collegamento con Claude non vanno nel backup: si danno nell'app, non si importano da un file
+    // consenso, foto per il coach e collegamento con gli assistenti non vanno nel backup: si danno nell'app, non si importano da un file
     const { ready: _ready, consent: _consent, photos: _photos, assistants: _assistants, proposals: _proposals, previousProgram: _previous, ...rest } = data;
     void downloadText(`irontrack-backup-${todayISO()}.json`, JSON.stringify({ app: 'irontrack', version: 2, ...rest }, null, 2), 'application/json');
   };

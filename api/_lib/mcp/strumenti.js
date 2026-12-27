@@ -1,4 +1,4 @@
-// Gli strumenti che Claude vede. Quelli che scrivono preparano solo proposte in users/{uid}.proposals:
+// Gli strumenti che l'assistente vede. Quelli che scrivono preparano solo proposte in users/{uid}.proposals:
 // i dati veri cambiano nell'app, quando la persona conferma (src/lib/assistant.ts, src/components/assistant/).
 import { randomBytes } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/server';

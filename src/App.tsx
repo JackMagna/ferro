@@ -214,7 +214,7 @@ export default function App() {
     setMealDate(date);
   };
 
-  // Cose preparate da Claude con il collegamento (lib/assistant.ts): si salvano solo qui, dopo la conferma
+  // Cose preparate dagli assistenti collegati (lib/assistant.ts): si salvano solo qui, dopo la conferma
   const logWater = (date: string, delta: number) => {
     actions.setWater(date, Math.max(0, (data.water[date] ?? 0) + delta));
     // in Health Connect va solo l'acqua aggiunta: oggi all'ora attuale, gli altri giorni a mezzogiorno

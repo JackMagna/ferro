@@ -6,6 +6,8 @@ import { ACCENTS, DIGITS, MODES, THEMES } from '../theme';
 import { DND_PEOPLE, DND_PROFILES } from '../dnd';
 import { BADGES } from '../goals';
 import { SOUND_PACKS } from '../soundPacks';
+import { SECTION_LABELS } from '../../data/defaultProgram';
+import { parsePrescription } from '../prescription';
 
 /** Tutti i testi passati a t('…') o t("…") nel codice dell'app. */
 function sourceKeys(dir = 'src'): string[] {
@@ -22,12 +24,17 @@ function sourceKeys(dir = 'src'): string[] {
 const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 
 describe('traduzioni', () => {
-  const keys = [...new Set([...sourceKeys(), ...THEMES.flatMap((th) => [th.label, th.hint]), ...[MODES, ACCENTS, DIGITS, SOUND_PACKS, BADGES, DND_PROFILES, DND_PEOPLE].flatMap((list) => list.map((o) => o.label))])];
+  const keys = [...new Set([...sourceKeys(), ...Object.values(SECTION_LABELS), 'Programma palestra', ...THEMES.flatMap((th) => [th.label, th.hint]), ...[MODES, ACCENTS, DIGITS, SOUND_PACKS, BADGES, DND_PROFILES, DND_PEOPLE].flatMap((list) => list.map((o) => o.label))])];
 
   it.each(Object.keys(DICTIONARIES))('%s: ogni testo dell’app è tradotto, con le stesse variabili', (code) => {
     const dict = DICTIONARIES[code as keyof typeof DICTIONARIES];
     expect(keys.filter((k) => !(k in dict))).toEqual([]);
     expect(keys.filter((k) => k in dict && vars(k) !== vars(dict[k]))).toEqual([]);
+  });
+
+  it.each(Object.keys(DICTIONARIES))('%s: «aumento peso» tradotto si legge come in italiano', (code) => {
+    const text = DICTIONARIES[code as keyof typeof DICTIONARIES]['AUMENTO PESO'];
+    expect(parsePrescription(`3X8 ${text}`)).toEqual(parsePrescription('3X8 AUMENTO PESO'));
   });
 
   it('sceglie la lingua salvata, poi quella del telefono, poi l’inglese', () => {

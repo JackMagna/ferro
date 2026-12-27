@@ -15,6 +15,7 @@ import type { ProgramDay, SetEntry, WorkoutProgram, WorkoutSession } from '../ty
 import { plannedSetCount } from './activity';
 import { todayISO } from './ids';
 import { isOffProgramSession } from './lessons';
+import { t } from './i18n';
 
 export const BONUS_DAY_ID = 'bonus';
 export const isBonusSession = (s: Pick<WorkoutSession, 'dayId'>) => s.dayId === BONUS_DAY_ID;
@@ -80,7 +81,7 @@ export function computeBonusDay(program: WorkoutProgram, sessions: WorkoutSessio
     day: {
       id: BONUS_DAY_ID,
       title: 'Bonus',
-      subtitle: `Recupero della settimana: ${count} ${count === 1 ? 'esercizio saltato' : 'esercizi saltati'}`,
+      subtitle: count === 1 ? t('Recupero della settimana: 1 esercizio saltato') : t('Recupero della settimana: {n} esercizi saltati', { n: count }),
       exercises
     },
     week: programWeek,

@@ -1,6 +1,7 @@
 import type { ProgramDay, ProgramExercise, SectionType, WorkoutProgram } from '../types';
 import { LOAD_HEADER_RE } from './load';
 import { parsePrescription } from './prescription';
+import { t } from './i18n';
 
 /**
  * Schede a tabella, senza le colonne delle settimane: una riga di intestazione
@@ -156,7 +157,7 @@ export function parseTableSheet(rows: string[][], tab = ''): { program: WorkoutP
       continue;
     }
     if (name && !setsReps && c.reps < 0 && c.setN.some((j) => at(j))) {
-      warnings.push(`${sentenceCase(name)}: nelle colonne delle serie non riconosco le ripetizioni, lo salto.`);
+      warnings.push(t('{name}: nelle colonne delle serie non riconosco le ripetizioni, lo salto.', { name: sentenceCase(name) }));
       continue;
     }
     if (!name || !(sets || reps || setsReps)) continue;

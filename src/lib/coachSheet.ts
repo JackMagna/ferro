@@ -3,6 +3,7 @@ import { looksLikeActivityText, parseBlockHeader } from './activity';
 import { isPrescriptionText, parsePrescription } from './prescription';
 import { athleteLoads, LOAD_HEADER_RE } from './load';
 import { parseTableSheet } from './tableSheet';
+import { t } from './i18n';
 
 export interface ParsedSheet {
   program: WorkoutProgram;
@@ -144,7 +145,7 @@ export function parseCoachSheet(sheet: string[][], tab = ''): ParsedSheet {
   }
   if (topWeeks) rows = topWeeks.rows;
   if (dayStarts.length === 0) {
-    throw new Error('Non trovo nessuna riga "GIORNO 1", "GIORNO 2"… in questo foglio. Controlla di aver scelto la scheda giusta.');
+    throw new Error(t('Non trovo nessuna riga "GIORNO 1", "GIORNO 2"… in questo foglio. Controlla di aver scelto la scheda giusta.'));
   }
 
   // Titolo, atleta e trainer dalle righe prima del primo giorno
@@ -179,7 +180,7 @@ export function parseCoachSheet(sheet: string[][], tab = ''): ParsedSheet {
       else if (/^note/i.test(clean(c))) noteCol = j;
     });
     if (Object.keys(cols).length === 0) {
-      warnings.push(`${clean(header[0])}: non trovo le colonne delle settimane ("1 SETT.", "2 SETT."…), lo salto.`);
+      warnings.push(t('{day}: non trovo le colonne delle settimane ("1 SETT.", "2 SETT."…), lo salto.', { day: clean(header[0]) }));
       return;
     }
     Object.assign(weekCols, cols);
@@ -305,7 +306,7 @@ export function parseCoachSheet(sheet: string[][], tab = ''): ParsedSheet {
       });
     }
 
-    if (!exercises.length) warnings.push(`${clean(header[0])}: nessun esercizio trovato.`);
+    if (!exercises.length) warnings.push(t('{day}: nessun esercizio trovato.', { day: clean(header[0]) }));
     const num = clean(header[0]).match(DAY_RE)?.[2] ?? String(di + 1);
     days.push({ id: `giorno-${num.toLowerCase()}`, title: sentenceCase(clean(header[0])), exercises, ...(blocks.length ? { blocks } : {}) });
   });
@@ -327,7 +328,7 @@ export function parseCoachSheet(sheet: string[][], tab = ''): ParsedSheet {
   }
 
   const exerciseCount = days.reduce((n, d) => n + d.exercises.length, 0);
-  if (exerciseCount === 0) throw new Error('Ho trovato i giorni ma nessun esercizio. Il formato del foglio è diverso da quello che conosco.');
+  if (exerciseCount === 0) throw new Error(t('Ho trovato i giorni ma nessun esercizio. Il formato del foglio è diverso da quello che conosco.'));
 
   const totalWeeks = Math.max(...Object.keys(weekCols).map(Number));
   return {

@@ -151,7 +151,7 @@ export function CoachSheetImport({ open, onClose, currentProgram, currentSpreads
         {parsed && (
           <div className="space-y-4">
             <div className="rounded-2xl bg-ink p-4">
-              <p className="font-display text-xl font-semibold">{parsed.program.title}</p>
+              <p className="font-display text-xl font-semibold">{t(parsed.program.title)}</p>
               <p className="text-muted">
                 {[[parsed.program.athlete, parsed.program.trainer && t('con {name}', { name: parsed.program.trainer })].filter(Boolean).join(' '), t('{n} giorni', { n: parsed.program.days.length }), t('{n} esercizi', { n: parsed.exerciseCount }), t('{n} settimane', { n: parsed.program.totalWeeks })].filter(Boolean).join(' · ')}
               </p>

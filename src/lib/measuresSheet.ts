@@ -1,6 +1,7 @@
 import type { Measurement, WorkoutProgram, WorkoutSession } from '../types';
 import { weekOf } from './coachSheet';
 import { colLetter } from './sheetWrite';
+import { t } from './i18n';
 
 export type MeasureField = 'weightKg' | 'waistCm' | 'abdomenCm' | 'hipsCm' | 'armsCm' | 'thighsCm' | 'chestCm' | 'bodyFat';
 
@@ -54,7 +55,7 @@ export function parseMeasuresTab(rows: string[][]): { layout: MeasuresLayout; va
       break;
     }
   }
-  if (header < 0) throw new Error('Nella scheda delle misure non trovo le colonne delle settimane ("1 SETT.", "2 SETT."…).');
+  if (header < 0) throw new Error(t('Nella scheda delle misure non trovo le colonne delle settimane ("1 SETT.", "2 SETT."…).'));
 
   const fieldRows: MeasuresLayout['fieldRows'] = {};
   for (let i = header + 1; i < rows.length; i++) {
@@ -63,7 +64,7 @@ export function parseMeasuresTab(rows: string[][]): { layout: MeasuresLayout; va
     const hit = ROW_PATTERNS.find(([f, re]) => !(f in fieldRows) && re.test(label));
     if (hit) fieldRows[hit[0]] = i;
   }
-  if (Object.keys(fieldRows).length === 0) throw new Error('Nella scheda delle misure non trovo righe come PESO, VITA, COSCIA…');
+  if (Object.keys(fieldRows).length === 0) throw new Error(t('Nella scheda delle misure non trovo righe come PESO, VITA, COSCIA…'));
 
   const values: SheetValues = {};
   for (const [w, col] of Object.entries(weekCols)) {

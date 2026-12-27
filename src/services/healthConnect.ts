@@ -154,7 +154,7 @@ export async function writeWorkout(s: WorkoutSession): Promise<void> {
     id: s.id,
     start: s.startedAt,
     end: s.endedAt,
-    title: s.dayTitle || 'Allenamento',
+    title: s.dayTitle || t('Allenamento'),
     notes: workoutNotes(s),
     type: workoutKind(s),
     // metri della seduta (corsa, bici, nuoto…): le versioni vecchie dell'app la ignorano

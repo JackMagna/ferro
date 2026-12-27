@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { t } from '../lib/i18n';
 
 /** Plugin nativo scritto in native/android (update/FerroUpdatePlugin.java), presente solo nell'app Android. */
 export interface UpdaterStatus {
@@ -61,7 +62,7 @@ export async function downloadAndInstall(url: string, title: string, version: st
   for (;;) {
     await wait(500);
     const p = await plugin.progress({ id });
-    if (p.status === 'failed') throw new Error(`download non riuscito (codice ${p.reason ?? '?'})`);
+    if (p.status === 'failed') throw new Error(t('download non riuscito (codice {n})', { n: p.reason ?? '?' }));
     onProgress(p.total > 0 ? Math.min(1, p.done / p.total) : null);
     if (p.status === 'done') break;
   }

@@ -1,5 +1,6 @@
 import type { WorkoutProgram } from '../types';
 import { newId } from './ids';
+import { t } from './i18n';
 
 /** File di una sola scheda, da condividere (corso, scheda scritta a mano). Diverso dal backup completo. */
 export const PROGRAM_FILE = 'ferro-scheda';
@@ -10,7 +11,7 @@ export function blankProgram(): WorkoutProgram {
     athlete: '',
     trainer: '',
     totalWeeks: 4,
-    days: [{ id: newId('giorno'), title: 'Giorno 1', exercises: [] }],
+    days: [{ id: newId('giorno'), title: t('Giorno {n}', { n: 1 }), exercises: [] }],
     guidelines: { modalitaEsecuzione: [], progressione: '', cedimento: '' }
   };
 }

@@ -89,6 +89,9 @@
    },
    "featureList": [
     "Scheda importata dal Google Sheet del coach, con i carichi riscritti nel foglio",
+    "Serie per lato, dropset e sostituzione degli esercizi",
+    "Serie dalla notifica nell'app Android",
+    "Foto dei progressi per il coach",
     "Serie, carichi, timer di recupero e record",
     "Timer per AMRAP, EMOM, Tabata e For Time",
     "Oltre 800 esercizi con foto e muscoli",
@@ -487,6 +490,7 @@ footer a { color: var(--muted); }
         <ul class="guide">
           <li><b>Accesso con Google</b>: nome ed email servono a creare il tuo account e a salvare scheda, allenamenti e misure nel tuo spazio privato.</li>
           <li><b>Google Sheets</b>: Ferro legge la scheda dal foglio del coach che colleghi tu e ci scrive i carichi delle serie e le misure. Non apre altri fogli o file.</li>
+          <li><b>Google Drive</b> (facoltativo): le foto dei progressi che decidi di mandare al coach stanno in una cartella del tuo Drive. Ferro accede solo ai file che crea lei.</li>
           <li><b>Google Health</b> (facoltativo): importa peso, massa grassa e frequenza cardiaca e registra gli allenamenti.</li>
         </ul>
         <p class="note">Ferro non vende i dati, non li usa per pubblicità e non li passa a terzi. Puoi scollegare Google ed eliminare l'account dall'app quando vuoi. Dettagli nell'<a href="/privacypolicy.html">informativa sulla privacy</a>.</p>
@@ -502,11 +506,11 @@ footer a { color: var(--muted); }
         <p class="lead">Ferro ha cinque sezioni in basso e un pannello per account e dati. Ecco cosa trovi in ognuna.</p>
       </div>
       <div class="tiles">
-        <article class="card"><span class="tag">Allenamento</span><h3>In palestra</h3><p>Il giorno giusto della scheda, esercizio per esercizio: serie, carico suggerito, recupero automatico, record, foto e muscoli dell'esercizio. Timer per AMRAP ed EMOM, fascia cardio, lezioni di oggi e giorno bonus per quello che hai saltato.</p></article>
+        <article class="card"><span class="tag">Allenamento</span><h3>In palestra</h3><p>Il giorno giusto della scheda, esercizio per esercizio: serie, carico suggerito, recupero automatico, record, foto e muscoli dell'esercizio. Timer per AMRAP ed EMOM, fascia cardio, lezioni di oggi e giorno bonus per quello che hai saltato. Serie per lato, dropset, sostituzione al volo di un esercizio e nota della volta scorsa. Nell'app Android segni la serie anche dalla notifica.</p></article>
         <article class="card"><span class="tag">Scheda</span><h3>Il programma</h3><p>La scheda importata dal Google Sheet del coach, con l'avviso quando cambia, oppure costruita da te. Giorni, serie per settimana, recuperi, note, lezioni e corsi fissi.</p></article>
-        <article class="card"><span class="tag">Pasti</span><h3>Cosa mangi</h3><p>Diario con calorie e macro, codice a barre, 150 alimenti comuni già pronti, acqua, pasti salvati, la dieta della nutrizionista e il riepilogo della settimana da mandarle.</p></article>
-        <article class="card"><span class="tag">Esercizi</span><h3>La libreria</h3><p>Oltre 800 esercizi con foto, muscoli e istruzioni. Se la foto di un esercizio è sbagliata la correggi con un tocco, e la correzione aiuta anche gli altri.</p></article>
-        <article class="card"><span class="tag">Progressi</span><h3>Come stai andando</h3><p>Storico delle sedute, andamento dei carichi, peso e misure, referti della bioimpedenza. Esporti le sedute per Strava e Garmin.</p></article>
+        <article class="card"><span class="tag">Pasti</span><h3>Cosa mangi</h3><p>Diario con calorie e macro, codice a barre, 150 alimenti comuni già pronti, acqua, pasti salvati, la dieta della nutrizionista e il riepilogo della settimana da mandarle. Il codice a barre funziona anche su iPhone e dei prodotti scegli i grammi.</p></article>
+        <article class="card"><span class="tag">Esercizi</span><h3>La libreria</h3><p>Oltre 800 esercizi con foto, muscoli e istruzioni. Se la foto di un esercizio è sbagliata la correggi con un tocco, e la correzione aiuta anche gli altri. 111 esercizi hanno anche l'animazione e la spiegazione in italiano.</p></article>
+        <article class="card"><span class="tag">Progressi</span><h3>Come stai andando</h3><p>Storico delle sedute, andamento dei carichi, peso e misure, referti della bioimpedenza. Esporti le sedute per Strava e Garmin. Foto da mandare al coach e storico importato da Strong o Hevy.</p></article>
         <article class="card"><span class="tag">Account e dati</span><h3>Tutto sotto controllo</h3><p>Accesso con Google, con email e password o senza account, Google Health, Health Connect, Apple Salute, tema e colori, backup in un file ed eliminazione dell'account quando vuoi.</p></article>
       </div>
     </div>
@@ -584,6 +588,7 @@ footer a { color: var(--muted); }
             </div>
           </div>
           <p class="note">Health Connect è nell'<a href="#installa">app Android</a>: su Android 14 e successivi è già nel telefono, sulle versioni precedenti si installa gratis da Google Play. Ferro chiede ogni permesso solo quando tocchi la funzione che lo usa, e puoi toglierli quando vuoi dalle impostazioni di Health Connect.</p>
+          <p class="note">Con Health Connect collegato, il battito medio e massimo dell'allenamento arrivano da soli quando l'orologio ha sincronizzato.</p>
           <p class="note"><b>Google Health</b>, dal sito e da iPhone, collega lo stesso account Google. Google lo apre a tutti solo dopo una verifica di sicurezza: per ora è attivo per un gruppo di account di prova. Su Android usa Health Connect, che non ha questo limite.</p>
         </div>
         <div class="stage" style="width:min(100%,300px)">
@@ -682,6 +687,9 @@ footer a { color: var(--muted); }
           <div><dt>Misure e referti</dt><dd>Peso, vita, braccia, massa grassa: a mano, dalla bilancia collegata o dal referto della bioimpedenza, con lo stesso sistema della dieta.</dd></div>
           <div><dt>Record e storico</dt><dd>Ogni nuovo massimo viene segnalato mentre sei sotto il bilanciere. Lo storico si esporta anche per Strava e Garmin.</dd></div>
           <div><dt>Widget Android</dt><dd>Nell'app Android: la scheda di oggi, i pasti e una frase per motivarti, direttamente sulla schermata Home.</dd></div>
+          <div><dt>Serie dalla notifica</dt><dd>Nell'app Android «Serie fatta», «+30 s» e «Salta» sono nella notifica dell'allenamento, anche con l'app chiusa. Vibrazioni diverse per serie, record e fine del recupero.</dd></div>
+          <div><dt>Foto per il coach</dt><dd>Se vuoi, mandi al coach le foto dei progressi dal tuo Google Drive, e gli togli l'accesso quando vuoi.</dd></div>
+          <div><dt>Arrivi da Strong o Hevy?</dt><dd>Importi lo storico degli allenamenti, con un'anteprima e senza doppioni.</dd></div>
         </dl>
       </div>
     </div>
@@ -724,6 +732,7 @@ footer a { color: var(--muted); }
             <li>Nessuna migrazione: si parte dal foglio che usi già</li>
             <li>Carichi e misure scritti nelle tue colonne</li>
             <li>Gratis per te e per i tuoi atleti</li>
+            <li>Un <a href="/coach/">link o un codice QR</a> che apre la scheda già collegata</li>
           </ul>
           <a class="btn btn--primary" data-contact="coach" href="#">Scrivici</a>
           <p class="pending" data-contact-pending hidden>Il contatto per i coach arriva a breve.</p>

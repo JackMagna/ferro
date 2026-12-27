@@ -28,22 +28,25 @@ L'app è in italiano, inglese, spagnolo, francese e tedesco.
 ### Allenamento in palestra
 - Segni serie, ripetizioni e carichi, con **timer di recupero** automatico, record personali e nota della volta scorsa in vista.
 - Dropset, serie per lato e sostituzione al volo di un esercizio quando la macchina è occupata.
+- Nell'app Android **Serie fatta**, **+30 s** e **Salta** sono nella notifica dell'allenamento, con una vibrazione diversa per ogni evento.
 - Timer per **AMRAP, EMOM, Tabata e For Time**; si registrano anche corsa, nuoto e tenute a tempo.
-- Frequenza cardiaca da fascia Bluetooth (app Android, oppure Chrome su Android e computer).
+- Frequenza cardiaca da fascia Bluetooth (app Android, oppure Chrome su Android e computer), o importata da sola dopo l'allenamento con Health Connect.
 - Giorno bonus con gli esercizi saltati durante la settimana.
 
 ### Scheda del coach da Google Sheets
 - Importi la scheda dal foglio che il coach usa già: giorni, esercizi, serie e ripetizioni per settimana, carichi, recuperi e note.
 - Carichi e misure tornano nel foglio. **Le serie e le ripetizioni scritte dal coach restano come sono.**
 - Se il coach cambia la scheda, Ferro mostra le differenze prima di aggiornarla.
+- Mandi al coach le **foto dei progressi** dal tuo Google Drive, e gli togli l'accesso quando vuoi.
+- Riconosce anche i fogli in inglese, per esempio la colonna `Day` o le colonne `Set 1, Set 2, Set 3`.
 - Il coach può mandare un link o un codice QR che apre la scheda già collegata.
 
 ### Libreria di esercizi
 - Oltre 800 esercizi con foto e mappa dei muscoli, da [free-exercise-db](https://github.com/yuhonas/free-exercise-db).
-- 85 schede di esecuzione animate in italiano, dalla libreria aperta [ferro-esercizi](https://github.com/JackMagna/ferro-esercizi).
+- 111 schede di esecuzione animate in italiano, dalla libreria aperta [ferro-esercizi](https://github.com/JackMagna/ferro-esercizi).
 
 ### Dieta, calorie e macro
-- Diario alimentare con calorie, macro e acqua, e **lettore di codici a barre** con i dati di [Open Food Facts](https://world.openfoodfacts.org).
+- Diario alimentare con calorie, macro e acqua, e **lettore di codici a barre** con i dati di [Open Food Facts](https://world.openfoodfacts.org), anche su iPhone, con i grammi di ogni prodotto.
 - La dieta della nutrizionista diventa un elenco di pasti da spuntare. Nell'app non c'è IA: ti dà un prompt da usare con il servizio che preferisci.
 
 ### Collegamenti con salute e fitness

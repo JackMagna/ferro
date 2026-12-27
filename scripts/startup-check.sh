@@ -46,6 +46,8 @@ run fresh-new apk/new.apk
 run up260-new apk/v2.6.0.apk apk/new.apk
 run up261-new apk/v2.6.1.apk apk/new.apk
 for f in $OUT/*-new-b.xml; do echo "== testi $f"; grep -o 'text="[^"]\{3,40\}"' $f | head -12; done
+# peso delle schermate: una pagina rimasta vuota (solo il fondo) pesa pochi KB, una disegnata molto di più
+echo "== schermate"; wc -c $OUT/*.png
 # i link della scheda devono poter aprire Ferro, dal dominio nuovo e da quello vecchio
 for h in ferroworkout.com palestra-kohl.vercel.app; do
   echo "== link $h"; adb shell cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "https://$h/scheda/?id=prova" | grep irontrack || echo "MANCA $h"

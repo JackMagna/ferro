@@ -41,6 +41,9 @@ export async function loginAs(page: Page, user: TestUser) {
 /** Notifiche attive dell'app (testo grezzo di dumpsys). */
 export const notifications = () => adb('shell', 'dumpsys', 'notification', '--noredact').split('NotificationRecord').filter((r) => r.includes(`pkg=${PKG}`));
 
+/** Finestra che riceve i tasti (app, tastiera, avviso del sistema). */
+export const focusedWindow = () => adb('shell', 'dumpsys', 'window').match(/mCurrentFocus=.*/g)?.join(' ') ?? '';
+
 /**
  * Tocca un pulsante della notifica di Ferro, come farebbe chi si allena: apre la tendina e, se la notifica è chiusa,
  * la allarga con la freccia. Sull'emulatore la tendina a volte non si apre al primo colpo: si riprova.

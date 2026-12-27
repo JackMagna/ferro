@@ -449,7 +449,8 @@ html[data-theme="caselle"] .dock-sticky {
   .cell-dock,
   html[data-theme="caselle"] .dock-sticky { bottom: env(safe-area-inset-bottom); }
 }
-@media (max-height: 500px) {
+/* schermo basso, o contenuto tutto nella metà sotto la cerniera: non c'è posto per tenerla ferma */
+@media (max-height: 500px), (vertical-viewport-segments: 2) {
   .cell-dock,
   html[data-theme="caselle"] .dock-sticky { position: static; }
 }

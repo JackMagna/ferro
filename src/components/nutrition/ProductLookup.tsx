@@ -5,7 +5,9 @@ import type { OffProduct } from '../../lib/offMap';
 import { FOODS_SOURCE, foodAsProduct, isCommonFoodCode, searchFoods } from '../../lib/foods';
 import { parseNumber } from '../../lib/measuresSheet';
 import { Button } from '../ui/Button';
-import { BarcodeScanner, canScanBarcodes } from './BarcodeScanner';
+import { BarcodeScanner } from './BarcodeScanner';
+import { canScanBarcodes } from '../../services/barcodeDetector';
+import { ISSUE_TEXT } from './productIssue';
 import { locale, t } from '../../lib/i18n';
 
 interface Props { onPick: (product: OffProduct, grams: number) => void }
@@ -112,7 +114,7 @@ export function ProductLookup({ onPick }: Props) {
             <li key={r.code}>
               <button type="button" onClick={() => choose(r)} className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left">
                 <span className="min-w-0 flex-1 truncate">{[r.brand, r.name].filter(Boolean).join(' · ')}</span>
-                <span className="shrink-0 tabular-nums text-sm text-muted">{fmt(r.kcal100)} kcal/100 g</span>
+                <span className="shrink-0 tabular-nums text-sm text-muted">{r.issue === 'da-macro' ? '≈ ' : ''}{fmt(r.kcal100)} kcal/100 g</span>
               </button>
             </li>
           ))}
@@ -122,7 +124,8 @@ export function ProductLookup({ onPick }: Props) {
       {product && (
         <div className="space-y-2 rounded-xl bg-ink p-3">
           <p className="font-semibold">{[product.brand, product.name].filter(Boolean).join(' · ')}</p>
-          <p className="text-sm text-muted">{t('Per 100 g: {kcal} kcal · P {p} · C {c} · G {f}', { kcal: fmt(product.kcal100), p: fmt(product.protein100), c: fmt(product.carbs100), f: fmt(product.fat100) })}{product.nutriScore ? ` · Nutri-Score ${product.nutriScore.toUpperCase()}` : ''}</p>
+          <p className="text-sm text-muted">{t('Per 100 g: {kcal} kcal · P {p} · C {c} · G {f}', { kcal: `${product.issue === 'da-macro' ? '≈ ' : ''}${fmt(product.kcal100)}`, p: fmt(product.protein100), c: fmt(product.carbs100), f: fmt(product.fat100) })}{product.nutriScore ? ` · Nutri-Score ${product.nutriScore.toUpperCase()}` : ''}</p>
+          {(product.issue || product.kcal100 === undefined) && <p role="status" className="text-sm text-plate">{ISSUE_TEXT[product.kcal100 === undefined ? 'senza-kcal' : product.issue!]}</p>}
           {fromTable && <p className="text-xs text-faint">{t('Valori medi da {source}.', { source: FOODS_SOURCE })}</p>}
           <div className="flex items-end gap-2">
             <div className="flex-1">

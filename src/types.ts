@@ -209,6 +209,10 @@ export interface FoodEntry {
   mealType: MealType;
   name: string;
   kcal: number;
+  /** quantità mangiata in grammi; i valori sono quelli di questa quantità */
+  grams?: number;
+  /** true se le calorie non erano indicate e sono state calcolate dai macro (si mostrano con «≈») */
+  kcalEstimated?: boolean;
   proteinG?: number;
   carbsG?: number;
   fatG?: number;
@@ -225,7 +229,8 @@ export interface FoodEntry {
   nutriScore?: 'a' | 'b' | 'c' | 'd' | 'e';
   /** gruppo NOVA 1-4 (grado di trasformazione) */
   nova?: 1 | 2 | 3 | 4;
-  source?: 'manuale' | 'piano' | 'openfoodfacts' | 'tabella';
+  /** 'link' = preparato da un assistente (Claude o altri) e confermato dalla persona */
+  source?: 'manuale' | 'piano' | 'openfoodfacts' | 'tabella' | 'link';
   /** false = da inviare a Google Health o Health Connect; true = inviato */
   healthSynced?: boolean;
   /** nome del data point creato in Google Health, serve per modificarlo o eliminarlo; "hc" = già scritto in Health Connect */
@@ -233,7 +238,7 @@ export interface FoodEntry {
 }
 
 /** Un alimento di un pasto salvato: i valori già calcolati per la quantità. */
-export type SavedFood = Pick<FoodEntry, 'name' | 'kcal' | 'proteinG' | 'carbsG' | 'fatG' | 'fiberG' | 'sugarG' | 'saltG'>;
+export type SavedFood = Pick<FoodEntry, 'name' | 'kcal' | 'proteinG' | 'carbsG' | 'fatG' | 'fiberG' | 'sugarG' | 'saltG' | 'grams' | 'kcalEstimated' | 'barcode' | 'nutriScore' | 'nova'>;
 
 /** Pasto ricorrente (es. «colazione solita»), da aggiungere con un tocco. */
 export interface SavedMeal {

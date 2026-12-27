@@ -5,6 +5,7 @@
     { "source": "/sito/", "destination": "/", "permanent": true },
     { "source": "/app", "destination": "/app/", "permanent": true },
     { "source": "/scheda", "destination": "/scheda/", "permanent": true },
+    { "source": "/pasto", "destination": "/pasto/", "permanent": true },
     { "source": "/coach", "destination": "/coach/", "permanent": true },
     { "source": "/:lang(en|es|fr|de)", "destination": "/:lang/", "permanent": true }
   ],

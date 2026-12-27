@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bookmark, Check, ChevronLeft, ChevronRight, Copy, Download, Droplet, Minus, Pencil, Plus, Trash2 } from '../ui/icons';
+import { Bookmark, Check, ChevronLeft, ChevronRight, Copy, Download, Droplet, Link2, Minus, Pencil, Plus, Trash2 } from '../ui/icons';
 import type { DietPlan, FoodEntry, MealType, SavedMeal, WaterLog, WorkoutSession } from '../../types';
 import {
   MEAL_LABEL, MEAL_TYPES, WATER_STEPS, addDays, entriesFor, formatLiters, lastDays, mealKcal, mealKcalComputed, mealNameFrom, planDayFor, planHasTrainingDays,
@@ -12,6 +12,8 @@ import { EmptyState } from '../ui/EmptyState';
 import { Segmented } from '../ui/Segmented';
 import { MealSheet, type MealDraft } from './MealSheet';
 import { DietPlanEditor } from './DietPlanEditor';
+import { AssistantSheet } from './AssistantSheet';
+import type { MealLink } from '../../lib/mealLink';
 import { locale, t } from '../../lib/i18n';
 
 interface Props {
@@ -32,6 +34,11 @@ interface Props {
   onAddWater: (date: string, deltaMl: number) => void;
   /** calorie bruciate con l'attività (Health Connect); assente se la fonte non c'è */
   readActiveCalories?: (date: string) => Promise<number | null>;
+  /** pasto letto dal link di un assistente: si apre la conferma */
+  onMealLink: (link: MealLink) => void;
+  /** giorno da mostrare all'apertura (il pasto appena confermato può essere di ieri) */
+  startDate?: string | null;
+  onStartDateUsed: () => void;
   notify: (message: string, kind?: 'success' | 'error') => void;
 }
 
@@ -45,7 +52,7 @@ function dayLabel(date: string, today: string) {
 }
 
 export function NutritionScreen({
-  meals, plan, sessions, water, savedMeals, athlete, onAddMeal, onAddMeals, onUpdateMeal, onDeleteMeal, onSavePlan, onSaveSavedMeals, onAddWater, readActiveCalories, notify
+  meals, plan, sessions, water, savedMeals, athlete, onAddMeal, onAddMeals, onUpdateMeal, onDeleteMeal, onSavePlan, onSaveSavedMeals, onAddWater, readActiveCalories, onMealLink, startDate, onStartDateUsed, notify
 }: Props) {
   const today = todayISO();
   const [view, setView] = useState<'day' | 'plan'>('day');
@@ -56,6 +63,15 @@ export function NutritionScreen({
   const [trainChoice, setTrainChoice] = useState<Record<string, boolean>>({});
   const [burned, setBurned] = useState<number | null>(null);
   const [report, setReport] = useState('');
+  const [assistantOpen, setAssistantOpen] = useState(false);
+
+  useEffect(() => {
+    if (!startDate) return;
+    setView('day');
+    setDate(startDate);
+    onStartDateUsed();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startDate]);
 
   const trainedDates = useMemo(() => new Set(sessions.map((s) => s.date)), [sessions]);
   const splitDays = planHasTrainingDays(plan);
@@ -218,6 +234,7 @@ export function NutritionScreen({
           </section>
 
           <Button variant="primary" size="lg" block icon={<Plus className="h-5 w-5" />} onClick={() => open(dayEntries.length === 0 ? 'colazione' : 'altro')}>{t('Aggiungi cibo')}</Button>
+          <Button block icon={<Link2 className="h-4 w-4" />} onClick={() => setAssistantOpen(true)}>{t('Da Claude o altri assistenti')}</Button>
 
           <div className="space-y-4">
             {MEAL_TYPES.map((type) => {
@@ -263,9 +280,13 @@ export function NutritionScreen({
                           <button type="button" onClick={() => setSheet({ editing: e, defaults: { mealType: e.mealType } })} className="flex min-h-12 w-full items-center gap-3 py-2 text-left">
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-medium">{e.name}</span>
-                              {(e.proteinG || e.carbsG || e.fatG) && <span className="block truncate text-sm text-muted">{t('P {p} · C {c} · G {f}', { p: fmt(e.proteinG ?? 0), c: fmt(e.carbsG ?? 0), f: fmt(e.fatG ?? 0) })}</span>}
+                              {(e.grams || e.proteinG || e.carbsG || e.fatG) && (
+                                <span className="block truncate text-sm text-muted">
+                                  {[e.grams && `${fmt(e.grams)} g`, (e.proteinG || e.carbsG || e.fatG) && t('P {p} · C {c} · G {f}', { p: fmt(e.proteinG ?? 0), c: fmt(e.carbsG ?? 0), f: fmt(e.fatG ?? 0) })].filter(Boolean).join(' · ')}
+                                </span>
+                              )}
                             </span>
-                            <span className="tabular-nums text-muted">{fmt(e.kcal)} kcal</span>
+                            <span className="tabular-nums text-muted">{e.kcalEstimated ? '≈ ' : ''}{fmt(e.kcal)} kcal</span>
                             <Pencil className="h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
                           </button>
                         </li>
@@ -376,6 +397,7 @@ export function NutritionScreen({
         onAddMany={onAddMeals}
         onDelete={onDeleteMeal}
       />
+      <AssistantSheet open={assistantOpen} onClose={() => setAssistantOpen(false)} onLink={onMealLink} />
       <DietPlanEditor open={planOpen} plan={plan} onClose={() => setPlanOpen(false)} onSave={(p) => { onSavePlan(p); setView('plan'); }} />
     </div>
   );

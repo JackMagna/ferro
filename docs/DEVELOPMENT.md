@@ -77,6 +77,20 @@ Progress photos (*Progress → Measurements → Photos for your coach*): images 
 scope is enough), in a folder shared read-only with the coach; Ferro adds a «Foto app» tab with the links to the sheet.
 `users/{uid}.photos` only holds dates, notes and file ids. The **Google Drive API must be enabled** in the Google Cloud project.
 
+## Meals
+
+- **Product values** (`src/lib/offMap.ts`, `checkNutrition`): Open Food Facts data is entered by people and is sometimes wrong.
+  Missing or zero calories are calculated from the macros (only when all three are there, shown with "≈"); kJ written in place of kcal
+  are converted; anything that doesn't add up is flagged. If calories can't be known, the app asks: never save 0 instead.
+- **Barcodes** (`src/services/barcodeDetector.ts`): the browser's reader if there is one, otherwise ZXing in WebAssembly (iPhone and others).
+  The `.wasm` file (about 1 MB) is served from our site, is not precached, and is downloaded when the camera opens.
+  `zxing-wasm` must stay at the version required by `barcode-detector`.
+- **Meal from an assistant** (`src/lib/mealLink.ts`, `src/hooks/useMealLink.ts`, `site/pasto/`): Claude or another assistant prepares
+  `https://ferroworkout.com/pasto/#pasto=pranzo&cibo=Name;grams;kcal;protein;carbs;fat;fibre;sugar;salt`.
+  The data comes after the `#`, which browsers don't send to the server: don't add counters or external scripts to the `/pasto/` page.
+  Ferro always shows the meal for confirmation. The assistant's instructions are in `MEAL_LINK_PROMPT`: if the format changes, change both.
+  The link opens the Android app only from versions that have the `/pasto` path in the manifest (`scripts/patch-android.mjs`).
+
 ## Firebase
 
 The configuration is in `src/services/firebase.ts`; the API key comes from the `VITE_FIREBASE_API_KEY` variable

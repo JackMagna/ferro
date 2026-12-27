@@ -54,6 +54,14 @@ const sortSessions = (a: WorkoutSession, b: WorkoutSession) => b.startedAt - a.s
 const sortMeasurements = (a: Measurement, b: Measurement) => a.date.localeCompare(b.date);
 const sortMeals = (a: FoodEntry, b: FoodEntry) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
 
+/** Campi di un pasto che si possono svuotare dal modulo. */
+const CLEARABLE = ['grams', 'kcalEstimated', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG', 'saltG', 'notes', 'eatenAt'] as const;
+/** Con `merge` Firestore lascia i campi `undefined` come stavano: quelli svuotati vanno cancellati, altrimenti tornano. */
+const clearing = (patch: Partial<FoodEntry>) => ({
+  ...patch,
+  ...Object.fromEntries(CLEARABLE.filter((k) => k in patch && patch[k] === undefined).map((k) => [k, deleteField()]))
+});
+
 /**
  * Unica fonte dei dati dell'app.
  * - Con account Google: Firestore (con cache offline), condiviso tra dispositivi.
@@ -251,7 +259,7 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
       else updateLocal((d) => ({ ...d, meals: [...d.meals, m].sort(sortMeals) }));
     },
     updateMeal(id, patch) {
-      if (uid) void setDoc(doc(db, 'users', uid, 'meals', id), { ...patch, userId: uid }, { merge: true }).catch(fail(t('Aggiornamento del pasto non riuscito')));
+      if (uid) void setDoc(doc(db, 'users', uid, 'meals', id), { ...clearing(patch), userId: uid }, { merge: true }).catch(fail(t('Aggiornamento del pasto non riuscito')));
       else updateLocal((d) => ({ ...d, meals: d.meals.map((m) => (m.id === id ? { ...m, ...patch } : m)) }));
     },
     deleteMeal(id) {

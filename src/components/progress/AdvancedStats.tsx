@@ -97,7 +97,7 @@ export function AdvancedStats({ program, sessions, exercise }: Props) {
                 <tr>
                   <td />
                   <th scope="col" className="pb-1 text-right font-medium">{t('Prima')}</th>
-                  <th scope="col" className="pb-1 text-right font-medium">{t('Ora')}</th>
+                  <th scope="col" className="pb-1 text-right font-medium">{t('Adesso')}</th>
                   <th scope="col" className="pb-1 text-right font-medium">{t('Differenza')}</th>
                 </tr>
               </thead>

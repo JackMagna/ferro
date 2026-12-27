@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Download, FileText, Plus, Trash2, Upload } from '../ui/icons';
 import type { Measurement, WorkoutProgram, WorkoutSession } from '../../types';
 import { exerciseTrend, personalBest, sessionsThisWeek } from '../../lib/stats';
-import { formatDate, formatKg, newId } from '../../lib/ids';
+import { formatDate, formatKg, newId, setsText } from '../../lib/ids';
 import { sessionToTCX, tcxFilename } from '../../lib/tcx';
 import { formatDistance, formatDuration, isLoadPlan, planFor } from '../../lib/activity';
 import { downloadText } from '../../lib/download';
@@ -192,7 +192,7 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold">{formatDate(s.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {s.dayTitle}</p>
                           <p className="text-sm text-muted">
-                            {s.importedFrom ? t('Da {app}', { app: SOURCE_NAMES[s.importedFrom] }) : t('Settimana {n}', { n: s.weekNumber })} · {t('{n} serie', { n: logicalSetTotal(s) })} · {sessionAmount(s)} · {s.durationMinutes} min
+                            {s.importedFrom ? t('Da {app}', { app: SOURCE_NAMES[s.importedFrom] }) : t('Settimana {n}', { n: s.weekNumber })} · {setsText(logicalSetTotal(s))} · {sessionAmount(s)} · {s.durationMinutes} min
                             {s.avgBpm ? ` · ${t('{n} bpm medi', { n: s.avgBpm })}` : ''}{!s.importedFrom && sessionOnGoogleHealth(s) ? ` · ${t('su Google Health')}` : ''}{!s.importedFrom && sessionInHealthConnect(s) ? ` · ${t('in Health Connect')}` : ''}
                           </p>
                         </div>

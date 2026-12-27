@@ -10,6 +10,7 @@
 import type { ProgramBlock, ProgramExercise } from '../types';
 import { isPrescriptionText, parsePrescription } from './prescription';
 import { t } from './i18n';
+import { decimal } from './ids';
 
 export type Activity = NonNullable<ProgramExercise['activity']>;
 
@@ -243,7 +244,7 @@ export function formatDuration(sec: number): string {
 }
 
 export function formatDistance(m: number): string {
-  return m >= 1000 ? `${String(Math.round((m / 1000) * 100) / 100).replace('.', ',')} km` : `${m} m`;
+  return m >= 1000 ? `${decimal(m / 1000, 2)} km` : `${m} m`;
 }
 
 const STROKE_NAMES: Record<string, string> = { SL: t('stile libero'), DO: t('dorso'), RA: t('rana'), FA: t('delfino'), MX: t('misti') };

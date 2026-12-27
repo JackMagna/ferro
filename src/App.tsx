@@ -32,6 +32,7 @@ import { ProgressScreen } from './components/progress/ProgressScreen';
 import { useToast } from './components/ui/Toast';
 import { Logo } from './components/layout/Logo';
 import { appReady } from './services/look';
+import { onBackHome } from './services/appState';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { parseAppleImport } from './lib/appleHealthBridge';
 import { BadgeCelebration } from './components/goals/BadgeCelebration';
@@ -63,6 +64,15 @@ export default function App() {
   // React la tratta come funzione di pulizia e va in crash al cambio di sezione. Serve il blocco { }.
   useEffect(() => {
     window.scrollTo({ top: 0 });
+  }, [tab]);
+
+  useEffect(() => {
+    const remove = onBackHome(() => {
+      if (tab === 'workout') return false;
+      setTab('workout');
+      return true;
+    });
+    return remove;
   }, [tab]);
 
   usePlusAccess(user, authReady);

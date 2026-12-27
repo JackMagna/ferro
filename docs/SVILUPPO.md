@@ -112,8 +112,11 @@ Android 10) e statistiche avanzate. Si vedono solo con un account acceso a mano:
 - **Vibrazioni**: `haptic('…')` di `src/services/haptics.ts`; i disegni (durata e forza) sono in `src/lib/haptics.ts`. Nell'app
   Android le esegue `native/android/**/haptics`, nel browser resta `navigator.vibrate` senza forza. Serve il permesso
   `VIBRATE`, aggiunto da `scripts/patch-android.mjs`.
+- **Tasto Indietro** (app Android): ogni `Sheet` si iscrive a `src/lib/backStack.ts`; senza pannelli si torna ad Allenamento,
+  poi l'app va in secondo piano (`src/services/appState.ts`).
 - **Avvio Android**: `native/android/**/look` tiene la schermata di avvio finché `appReady()` (al massimo 3 s) e ricorda il
   fondo del tema per l'avvio dopo.
+  Se il telefono è in un'altra modalità (chiaro, con Ferro scuro) `StartScreen` disegna subito una sua schermata con il fondo di Ferro.
 
 ## App Android
 

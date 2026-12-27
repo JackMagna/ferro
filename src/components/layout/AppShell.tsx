@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useRef, useState, type ReactNode } from 'react';
+import { startTransition, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { animate, EFFECTS_EASING, pop } from '../../lib/motion';
 import { haptic } from '../../services/haptics';
 import { BookOpen, ClipboardList, Dumbbell, LineChart, UserRound, Utensils, WifiOff } from '../ui/icons';
@@ -31,12 +31,16 @@ export function AppShell({ tab, onTab, accountLabel, onAccount, children }: Prop
   const first = useRef(true);
   // la voce toccata si accende subito; la sezione, che può essere lunga da disegnare, arriva appena pronta
   const [active, setActive] = useState(tab);
-  useEffect(() => {
+  // prima che la sezione sia disegnata: dopo, si vedrebbe piena per un attimo, poi vuota, poi in dissolvenza
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false; // all'avvio la schermata è già pronta: nessuna dissolvenza
+      return;
+    }
     setActive(tab);
     // solo trasparenza: uno spostamento sposterebbe anche le barre fisse che stanno dentro la sezione
     animate(main.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EFFECTS_EASING });
-    if (!first.current) pop(tabs.current?.querySelector('[aria-current="page"] svg'), 0.7);
-    first.current = false;
+    pop(tabs.current?.querySelector('[aria-current="page"] svg'), 0.7);
   }, [tab]);
   const go = (id: Tab) => {
     if (id !== active) haptic('tick', 0.4);

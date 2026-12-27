@@ -34,6 +34,24 @@ test.describe('App Android', () => {
     await expect.poll(async () => (await listDocs(`users/${uid}/sessions`)).length).toBe(1);
   });
 
+  test('tasto Indietro: chiude il pannello, torna ad Allenamento, poi mette l\'app in secondo piano', async () => {
+    const page = await launchFresh(device);
+    await page.getByText('Usa senza account').click();
+    await page.getByRole('button', { name: 'Account e impostazioni' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await device.shell('input keyevent KEYCODE_BACK');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    const tab = (name: string) => page.locator('nav').last().getByRole('button', { name });
+    await tab('Pasti').click();
+    await expect(tab('Pasti')).toHaveAttribute('aria-current', 'page');
+    await device.shell('input keyevent KEYCODE_BACK');
+    await expect(tab('Allenamento')).toHaveAttribute('aria-current', 'page');
+
+    await device.shell('input keyevent KEYCODE_BACK');
+    await expect.poll(async () => String(await device.shell('dumpsys activity activities')).match(/ResumedActivity.*$/m)?.[0] ?? '').not.toContain(PKG);
+  });
+
   test('notifica dell\'allenamento in corso dopo la prima serie', async () => {
     const page = await launchFresh(device);
     await loginAs(page, LUCIA);

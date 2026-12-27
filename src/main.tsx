@@ -23,12 +23,14 @@ import './index.css';
 import { initTheme } from './lib/theme';
 import { initMotion } from './lib/motion';
 import { initLook } from './services/look';
+import { initAppState } from './services/appState';
 import { installErrorReporting } from './services/errorReports';
 import { installUsageCount } from './services/usage';
 
 initTheme();
 initMotion();
 initLook();
+initAppState();
 // errori anonimi: registro sul dispositivo e, con un account, Firestore (Account e dati → Segnalazioni di errore)
 installErrorReporting();
 // conteggio anonimo delle aperture (Account e dati → Statistiche anonime)

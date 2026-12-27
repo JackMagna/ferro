@@ -6,6 +6,7 @@ import { haptic } from '../../services/haptics';
 import { RollingText } from '../ui/RollingText';
 import { armLockAlarm, disarmLockAlarm, lockAlarmArmed, lockAlarmEnabled } from '../../lib/lockAlarm';
 import { openExactAlarmSettings, workoutNoticeStatus } from '../../services/workoutNotice';
+import { appPaused } from '../../services/appState';
 import { t } from '../../lib/i18n';
 
 interface Props {
@@ -106,7 +107,9 @@ export function RestTimer({ startKey, seconds, until, onClose, onEnd }: Props) {
     if (finished && !done.current) {
       done.current = true;
       // a schermo bloccato la pagina è ferma: allo sblocco non suona in ritardo (ci ha già pensato la notifica)
-      if (Date.now() - endAt < 3000) {
+      // app coperta con lo schermo acceso (schermata di blocco): la pagina gira ancora, ma avvisa la notifica
+      const byNotice = appPaused() && !!notice?.granted && notice.exact;
+      if (Date.now() - endAt < 3000 && !byNotice) {
         // con l'avviso a schermo bloccato il segnale lo suona già il file audio
         if (!lockAlarmArmed()) sound.restOver();
         haptic('restOver');

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { MODES, THEMES, getTheme, resolveMode, setTheme, subscribeTheme, type ThemeName } from '../../lib/theme';
 import { Segmented } from '../ui/Segmented';
 import { Capacitor } from '@capacitor/core';
-import { canVibrate } from '../../services/haptics';
+import { canVibrate, haptic } from '../../services/haptics';
 import { Switch } from '../ui/Switch';
 import { getFeedback, setFeedback, subscribeFeedback } from '../../lib/sound';
 
@@ -72,7 +72,11 @@ export function AppearancePanel() {
         {canVibrate() && (
           <label className="flex min-h-11 items-center justify-between gap-3">
             <span>{t('Vibrazione')}<span className="block text-sm text-muted">{t('Serie registrata, record, fine recupero')}</span></span>
-            <Switch checked={feedback.vibration} onChange={(e) => setFeedback({ vibration: e.target.checked })} />
+            <Switch checked={feedback.vibration} onChange={(e) => {
+              setFeedback({ vibration: e.target.checked });
+              // la levetta vibra prima del cambio, quando la vibrazione è ancora spenta: la conferma si dà qui
+              if (e.target.checked) haptic('on');
+            }} />
           </label>
         )}
       </div>

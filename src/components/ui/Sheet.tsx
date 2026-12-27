@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { createPortal } from 'react-dom';
 import { X } from './icons';
 import { t } from '../../lib/i18n';
+import { pushBack } from '../../lib/backStack';
 import { animate, animateSpring, EFFECTS_EASING } from '../../lib/motion';
 
 interface SheetProps {
@@ -27,11 +28,13 @@ export function Sheet({ open, onClose, title, children, footer, size = 'md' }: S
     const previous = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     document.addEventListener('keydown', onKey);
+    const removeBack = pushBack(() => closeRef.current());
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     panelRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
+      removeBack();
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };

@@ -50,6 +50,8 @@ test.describe('App Android', () => {
 
     await device.shell('input keyevent KEYCODE_BACK');
     await expect.poll(async () => String(await device.shell('dumpsys activity activities')).match(/ResumedActivity.*$/m)?.[0] ?? '').not.toContain(PKG);
+    // chiusa del tutto: il test dopo deve partire da un avvio pulito, non da un'app rimasta in secondo piano
+    await device.shell(`am force-stop ${PKG}`);
   });
 
   test('notifica dell\'allenamento in corso dopo la prima serie', async () => {

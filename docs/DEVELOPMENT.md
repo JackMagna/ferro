@@ -106,6 +106,8 @@ advanced stats. They show only for accounts turned on by hand: no account is wri
 - **Springs**: `src/lib/motion.ts` computes the springs (stiffness and damping, Material 3 Expressive values) and exposes them
   as `linear()` curves in `--spring-fast` and `--spring-normal`; fallbacks are in `src/index.css`. Position and size bounce,
   colours and opacity never do. From code use `animate`, `animateSpring`, `pop`; they honour reduced motion.
+- **Large numbers** (`NumberStepper`): jumps count up to the value (`src/lib/countUp.ts`, 380 ms; the real value changes at
+  once); at the limit the number gives under the finger and springs back.
 - **Button press**: `installPress()` covers every `button`; do not add `active:scale-*`.
 - **Haptics**: `haptic('…')` from `src/services/haptics.ts`; the patterns (duration and strength) are in `src/lib/haptics.ts`. The
   Android app plays them through `native/android/**/haptics`, the browser falls back to `navigator.vibrate` without strength.

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { Minus, Pencil, Plus } from '../ui/icons';
 import { RollingText } from '../ui/RollingText';
 import { decimalText, parseTyped } from '../../lib/weightStep';
-import { animateSpring } from '../../lib/motion';
-import { haptic } from '../../services/haptics';
+import { EFFECTS_EASING, animate, animateSpring, reducedMotion } from '../../lib/motion';
+import { countFrames, type CountFrame } from '../../lib/countUp';
+import { haptic, hapticCount } from '../../services/haptics';
 import { t } from '../../lib/i18n';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
   onChange: (v: number) => void;
   steps: number[];
   min?: number;
+  max?: number;
   decimals?: boolean;
   size?: 'xl' | 'lg';
   /** controllo accanto all'etichetta (es. il passo del carico) */
@@ -25,7 +27,7 @@ const round = (n: number) => Math.round(n * 1000) / 1000;
  * Valore grande con pulsanti rapidi. Toccando il numero (o «Scrivi») lo si scrive con la tastiera.
  * Pensato per l'uso con le mani sudate: bersagli di almeno 48px.
  */
-export function NumberStepper({ label, unit, value, onChange, steps, min = 0, decimals, size = 'xl', extra }: Props) {
+export function NumberStepper({ label, unit, value, onChange, steps, min = 0, max = Infinity, decimals, size = 'xl', extra }: Props) {
   const show = (v: number) => (decimals ? decimalText(v) : String(v));
   const [text, setText] = useState(show(value));
   const [editing, setEditing] = useState(false);
@@ -38,26 +40,34 @@ export function NumberStepper({ label, unit, value, onChange, steps, min = 0, de
   const commit = () => {
     setEditing(false);
     const n = parseTyped(text);
-    if (n !== undefined) onChange(Math.max(min, decimals ? round(n) : Math.round(n)));
+    if (n !== undefined) onChange(Math.min(max, Math.max(min, decimals ? round(n) : Math.round(n))));
     else setText(show(value));
   };
   const number = useRef<HTMLSpanElement>(null);
-  /** Un passo; `false` se il valore è già al minimo (il numero tira e torna indietro). */
-  const bump = (d: number, level = 0) => {
-    const next = Math.max(min, round(value + d));
-    if (next === value) {
+  const { shown, countTo } = useCount(value);
+  const { pull, release, nudge } = useEdge(number);
+  const limit = (d: number) => Math.min(max, Math.max(min, round(value + d))) === value;
+  /** Un passo; `false` se il valore è già al limite (il numero tira e torna indietro). */
+  const bump = (d: number, press: Press = { kind: 'tap' }) => {
+    if (limit(d)) {
       haptic('limit');
-      animateSpring(number.current, [{ transform: 'translateX(-10px)' }, { transform: 'none' }], 'fast');
+      if (press.kind === 'hold') pull(d);
+      else if (press.kind === 'tap') nudge(d);
       return false;
     }
-    haptic('tick', level);
+    const next = Math.min(max, Math.max(min, round(value + d)));
+    const frames = press.kind === 'hold' ? [] : countFrames(shown ?? value, next, steps[0]);
+    if (press.kind === 'hold') haptic('step', press.level);
+    else if (frames.length) hapticCount(frames.map((f) => f.at));
+    else haptic('tick');
+    countTo(frames, next);
     onChange(next);
     return true;
   };
   const latest = useRef(bump);
   latest.current = bump;
-  const holdMinus = useHold((level) => latest.current(-steps[0], level));
-  const holdPlus = useHold((level) => latest.current(steps[0], level));
+  const holdMinus = useHold((press) => latest.current(-steps[0], press), () => limit(-steps[0]) && pull(-1), release);
+  const holdPlus = useHold((press) => latest.current(steps[0], press), () => limit(steps[0]) && pull(1), release);
   const minus = [...steps].reverse();
   const stepText = (s: number) => (decimals ? decimalText(s) : String(s));
 
@@ -98,7 +108,7 @@ export function NumberStepper({ label, unit, value, onChange, steps, min = 0, de
             {/* le cifre che scorrono stanno sopra il campo; mentre si scrive si vede il campo vero */}
             {!editing && (
               <span ref={number} aria-hidden="true" className={`pointer-events-none absolute inset-0 flex items-center justify-center num-live font-display font-bold leading-none text-chalk ${size === 'xl' ? 'text-5xl sm:text-7xl' : 'text-4xl sm:text-5xl'}`}>
-                <RollingText text={show(value)} value={value} />
+                <RollingText text={show(shown ?? value)} value={shown ?? value} still={shown !== null} />
               </span>
             )}
           </span>
@@ -121,31 +131,99 @@ export function NumberStepper({ label, unit, value, onChange, steps, min = 0, de
   );
 }
 
+/** Tocco breve, dito fermo che ripete, o clic che chiude una pressione cominciata al limite (il numero si è già mosso) */
+type Press = { kind: 'tap' } | { kind: 'hold'; level: number } | { kind: 'pulled' };
+
+const PULL_PX = 14;
+const PULL_MS = 160;
+
+/** Il limite cede: il numero segue la pressione di qualche pixel, resta teso finché il dito è giù e torna con una molla. */
+function useEdge(number: RefObject<HTMLSpanElement | null>) {
+  const held = useRef<{ press: Animation; dir: number } | null>(null);
+  const release = () => {
+    if (!held.current) return;
+    const { press, dir } = held.current;
+    held.current = null;
+    // un tocco velocissimo si deve vedere lo stesso
+    const quick = Number(press.currentTime ?? 0) < PULL_MS / 2;
+    const from = number.current ? getComputedStyle(number.current).transform : 'none';
+    press.cancel();
+    if (quick) nudge(dir);
+    else if (from !== 'none') animateSpring(number.current, [{ transform: from }, { transform: 'none' }], 'fast');
+  };
+  const pull = (dir: number) => {
+    if (held.current) return;
+    const press = animate(number.current, [{ transform: 'none' }, { transform: `translateX(${Math.sign(dir) * PULL_PX}px)` }], { duration: PULL_MS, easing: EFFECTS_EASING, fill: 'forwards' });
+    if (press) held.current = { press, dir };
+  };
+  const nudge = (dir: number) => animateSpring(number.current, [{ transform: `translateX(${Math.sign(dir) * 10}px)` }, { transform: 'none' }], 'fast');
+  return { pull, release, nudge };
+}
+
+/** Mentre conta, `shown` è il numero sullo schermo; il valore vero è già quello d'arrivo. */
+function useCount(value: number) {
+  const [shown, setShown] = useState<number | null>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const target = useRef(value);
+  const clear = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  };
+  useEffect(() => {
+    // il valore è cambiato da fuori (altra serie, limite): niente conteggio verso un numero vecchio
+    if (target.current !== value) {
+      clear();
+      setShown(null);
+      target.current = value;
+    }
+  }, [value]);
+  useEffect(() => {
+    return () => timers.current.forEach(clearTimeout);
+  }, []);
+  const countTo = (frames: CountFrame[], to: number) => {
+    clear();
+    target.current = to;
+    if (!frames.length || reducedMotion()) {
+      setShown(null);
+      return;
+    }
+    setShown(frames[0].value);
+    timers.current = frames.slice(1).map((f, i) => setTimeout(() => setShown(i === frames.length - 2 ? null : f.value), f.at));
+  };
+  return { shown, countTo };
+}
+
 const HOLD_MS = 420;
-const REPEAT_MS = 110;
+/** Dito fermo: i primi passi sono distanziati, poi accelerano */
+const repeatMs = (n: number) => Math.max(90, 200 - 22 * n);
 
 /**
- * Tocco = un passo; dito fermo sul pulsante = passi a ripetizione, con scatti via via più forti.
+ * Tocco = un passo; dito fermo sul pulsante = passi a ripetizione, con scatti via via più corti e più netti.
  * Con la tastiera e i lettori di schermo resta un normale clic.
  */
-function useHold(step: (level: number) => boolean) {
+function useHold(step: (press: Press) => boolean, onDown: () => boolean | void, onUp: () => void) {
   const run = useRef(step);
   run.current = step;
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const held = useRef(false);
-  const stop = () => clearTimeout(timer.current);
+  const pulled = useRef(false);
+  const stop = () => {
+    clearTimeout(timer.current);
+    onUp();
+  };
   useEffect(() => {
     return () => clearTimeout(timer.current);
   }, []);
   const again = (n: number) => {
     held.current = true;
-    if (run.current(Math.min(1, n / 12))) timer.current = setTimeout(() => again(n + 1), REPEAT_MS);
+    if (run.current({ kind: 'hold', level: Math.min(1, n / 10) })) timer.current = setTimeout(() => again(n + 1), repeatMs(n));
   };
   return {
     onPointerDown: (e: PointerEvent) => {
       if (e.button !== 0) return;
       stop();
       held.current = false;
+      pulled.current = onDown() !== false;
       timer.current = setTimeout(() => again(1), HOLD_MS);
     },
     onPointerUp: stop,
@@ -154,8 +232,9 @@ function useHold(step: (level: number) => boolean) {
     onContextMenu: (e: MouseEvent) => e.preventDefault(),
     onClick: () => {
       // il clic che chiude una pressione lunga non aggiunge un passo in più
-      if (!held.current) run.current(0);
+      if (!held.current) run.current({ kind: pulled.current ? 'pulled' : 'tap' });
       held.current = false;
+      pulled.current = false;
     }
   };
 }

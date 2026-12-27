@@ -106,6 +106,8 @@ Android 10) e statistiche avanzate. Si vedono solo con un account acceso a mano:
 - **Molle**: `src/lib/motion.ts` calcola le molle (rigidezza e smorzamento, valori Material 3 Expressive) e le mette in
   `--spring-fast` e `--spring-normal` come curve `linear()`; le riserve stanno in `src/index.css`. Rimbalzano posizione e
   misura, mai colori e trasparenze. Per animare da codice: `animate`, `animateSpring`, `pop`; rispettano «riduci movimento».
+- **Numeri grandi** (`NumberStepper`): i salti contano fino al valore (`src/lib/countUp.ts`, 380 ms, il valore vero cambia
+  subito); al limite il numero cede sotto il dito e torna con una molla.
 - **Pressione dei pulsanti**: `installPress()` vale per tutti i `button`; non aggiungere `active:scale-*`.
 - **Vibrazioni**: `haptic('…')` di `src/services/haptics.ts`; i disegni (durata e forza) sono in `src/lib/haptics.ts`. Nell'app
   Android le esegue `native/android/**/haptics`, nel browser resta `navigator.vibrate` senza forza. Serve il permesso

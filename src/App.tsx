@@ -31,6 +31,7 @@ import { NutritionScreen } from './components/nutrition/NutritionScreen';
 import { ProgressScreen } from './components/progress/ProgressScreen';
 import { useToast } from './components/ui/Toast';
 import { Logo } from './components/layout/Logo';
+import { appReady } from './services/look';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { parseAppleImport } from './lib/appleHealthBridge';
 import { BadgeCelebration } from './components/goals/BadgeCelebration';
@@ -234,10 +235,15 @@ export default function App() {
   };
 
   const authPending = !authReady && (!waitedTooLong || (storedUser !== false && !gaveUp));
-  if (authPending || (!waitedTooLong && user && !data.ready)) {
+  const starting = authPending || (!waitedTooLong && !!user && !data.ready);
+  useEffect(() => {
+    if (!starting) appReady();
+  }, [starting]);
+  if (starting) {
+    // stesso logo, stessa misura e stesso posto della schermata di avvio di Android: se la rete è lenta non salta niente
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center" aria-busy="true">
-        <Logo className="h-12 w-12 animate-pulse" />
+        <Logo className="h-24 w-24 animate-pulse" />
         {waitedTooLong ? <p className="text-sm text-muted">{t('Accesso in corso: la connessione è lenta.')}</p> : <span className="sr-only">{t('Caricamento')}</span>}
       </div>
     );

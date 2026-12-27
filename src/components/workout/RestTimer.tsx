@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Minus, Plus, X } from '../ui/icons';
-import { sound, vibrate } from '../../lib/sound';
+import { sound } from '../../lib/sound';
+import { animate, animateSpring, EFFECTS_EASING, reducedMotion } from '../../lib/motion';
+import { haptic } from '../../services/haptics';
+import { RollingText } from '../ui/RollingText';
 import { armLockAlarm, disarmLockAlarm, lockAlarmArmed, lockAlarmEnabled } from '../../lib/lockAlarm';
 import { openExactAlarmSettings, workoutNoticeStatus } from '../../services/workoutNotice';
 import { t } from '../../lib/i18n';
@@ -46,10 +49,19 @@ export function RestTimer({ startKey, seconds, until, onClose, onEnd }: Props) {
     done.current = false;
   }, [startKey, seconds, until]);
 
+  // le cifre cambiano allo scoccare del secondo, non a un controllo ogni tanto: il conto è regolare
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(t);
-  }, []);
+    let timer: ReturnType<typeof setTimeout>;
+    const beat = () => {
+      const t = Date.now();
+      setNow(t);
+      if (t < endAt) timer = setTimeout(beat, ((endAt - t) % 1000) || 1000);
+    };
+    beat();
+    const onVisible = () => { if (document.visibilityState === 'visible') { clearTimeout(timer); beat(); } };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible); };
+  }, [endAt]);
 
   // timer chiuso o allenamento finito: l'avviso a schermo bloccato non deve più suonare
   useEffect(() => {
@@ -60,7 +72,9 @@ export function RestTimer({ startKey, seconds, until, onClose, onEnd }: Props) {
   /** +30 s / −15 s: nuova ora di fine, e l'avviso a schermo bloccato si rifà (siamo dentro il tocco) */
   const moveEnd = (next: (e: number) => number) => {
     const e = next(endAt);
+    haptic('tick', 0.5);
     setEndAt(e);
+    setNow(Date.now());
     if (lockAlarmEnabled()) armLockAlarm(e);
   };
 
@@ -95,28 +109,65 @@ export function RestTimer({ startKey, seconds, until, onClose, onEnd }: Props) {
       if (Date.now() - endAt < 3000) {
         // con l'avviso a schermo bloccato il segnale lo suona già il file audio
         if (!lockAlarmArmed()) sound.restOver();
-        vibrate([300, 150, 300]);
+        haptic('restOver');
+        animateSpring(card.current, [{ scale: '0.94' }, { scale: '1' }], 'fast');
       }
     } else if (!finished && left <= 3 && lastTick.current !== left) {
       lastTick.current = left;
       if (!lockAlarmArmed()) sound.tick();
+      haptic('countdown', (3 - left) / 2);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished, left]);
 
-  const span = endAt - startAt;
-  const progress = span > 0 ? Math.min(1, Math.max(0, (now - startAt) / span)) : 1;
+  // La barra è una sola animazione fino alla fine del recupero, non uno scatto a ogni controllo.
+  // Dopo +30 s / −15 s scivola al nuovo punto e riparte da lì.
+  const card = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const shownAt = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const span = endAt - startAt;
+    const at = (time: number) => (span > 0 ? Math.min(1, Math.max(0, (time - startAt) / span)) : 1);
+    const t = Date.now();
+    const remaining = Math.max(0, endAt - t);
+    const from = shownAt.current ?? at(t);
+    const slide = reducedMotion() ? 0 : Math.min(260, remaining);
+    el.style.transform = 'scaleX(1)';
+    const run = remaining > 0
+      ? el.animate?.([
+          { transform: `scaleX(${from})`, easing: EFFECTS_EASING },
+          { transform: `scaleX(${at(t + slide)})`, offset: slide / remaining },
+          { transform: 'scaleX(1)' }
+        ], { duration: remaining })
+      : undefined;
+    return () => {
+      const box = el.parentElement!.getBoundingClientRect().width;
+      shownAt.current = box ? el.getBoundingClientRect().width / box : null;
+      run?.cancel();
+    };
+  }, [startAt, endAt]);
+
+  useLayoutEffect(() => {
+    animateSpring(card.current, [{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }]);
+  }, []);
+  const close = () => {
+    const out = animate(card.current, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(16px)', opacity: 0 }], { duration: 140, easing: EFFECTS_EASING, fill: 'forwards' });
+    if (out) out.onfinish = onClose;
+    else onClose();
+  };
 
   return (
     <div role="timer" aria-live={finished ? 'assertive' : 'off'} className="mb-2">
-      <div className={`overflow-hidden rounded-2xl border shadow-2xl ${finished ? 'border-plate bg-plate-soft' : 'border-line bg-raised'}`}>
+      <div ref={card} className={`overflow-hidden rounded-2xl border shadow-2xl transition-colors duration-200 ${finished ? 'border-plate bg-plate-soft' : 'border-line bg-raised'}`}>
         <div className="h-1 bg-ink">
-          <div className="h-full bg-plate transition-[width] duration-300" style={{ width: `${progress * 100}%` }} />
+          <div ref={bar} className="h-full origin-left bg-plate" />
         </div>
         <div className="flex items-center gap-2 p-2 pl-4">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">{finished ? t('Recupero finito. Torna sotto.') : left <= 10 ? t('Preparati') : t('Recupero')}</p>
-            <p className={`num-live font-display text-4xl font-bold leading-none ${finished || left <= 10 ? 'text-plate' : ''}`}>{fmt(left)}</p>
+            <p className={`num-live font-display text-4xl font-bold leading-none ${finished || left <= 10 ? 'text-plate' : ''}`}><RollingText text={fmt(left)} value={left} /></p>
           </div>
           <button type="button" onClick={() => moveEnd((e) => Math.max(Date.now(), e - 15000))} aria-label={t('Togli 15 secondi')} className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-ink text-chalk">
             <Minus className="h-5 w-5" />
@@ -124,7 +175,7 @@ export function RestTimer({ startKey, seconds, until, onClose, onEnd }: Props) {
           <button type="button" onClick={() => moveEnd((e) => Math.max(Date.now(), e) + 30000)} aria-label={t('Aggiungi 30 secondi')} className="inline-flex h-12 items-center gap-1 rounded-xl bg-ink px-3 font-semibold text-chalk">
             <Plus className="h-4 w-4" />30s
           </button>
-          <button type="button" onClick={onClose} aria-label={t('Chiudi timer')} className="inline-flex h-12 w-12 items-center justify-center rounded-xl text-muted hover:text-chalk">
+          <button type="button" onClick={close} aria-label={t('Chiudi timer')} className="inline-flex h-12 w-12 items-center justify-center rounded-xl text-muted hover:text-chalk">
             <X className="h-5 w-5" />
           </button>
         </div>

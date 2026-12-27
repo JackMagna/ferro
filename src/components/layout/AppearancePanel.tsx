@@ -2,7 +2,9 @@ import { useSyncExternalStore } from 'react';
 import { MODES, THEMES, getTheme, resolveMode, setTheme, subscribeTheme, type ThemeName } from '../../lib/theme';
 import { Segmented } from '../ui/Segmented';
 import { Capacitor } from '@capacitor/core';
-import { canVibrate, getFeedback, setFeedback, subscribeFeedback } from '../../lib/sound';
+import { canVibrate } from '../../services/haptics';
+import { Switch } from '../ui/Switch';
+import { getFeedback, setFeedback, subscribeFeedback } from '../../lib/sound';
 
 /** Nell'app Android la fine del recupero a schermo bloccato la fa la notifica nativa */
 const isNativeApp = Capacitor.isNativePlatform();
@@ -59,18 +61,18 @@ export function AppearancePanel() {
       <div className="space-y-2 pt-1">
         <label className="flex min-h-11 items-center justify-between gap-3">
           <span>{t('Suoni')}<span className="block text-sm text-muted">{t('Fine recupero e ultimi secondi')}</span></span>
-          <input type="checkbox" className="h-5 w-5 accent-plate" checked={feedback.sound} onChange={(e) => setFeedback({ sound: e.target.checked })} />
+          <Switch checked={feedback.sound} onChange={(e) => setFeedback({ sound: e.target.checked })} />
         </label>
         {!isNativeApp && (
           <label className="flex min-h-11 items-center justify-between gap-3">
             <span>{t('Avviso a schermo bloccato')}<span className="block text-sm text-muted">{t('La fine del recupero suona anche col telefono bloccato. Mette in pausa la musica di altre app.')}</span></span>
-            <input type="checkbox" className="h-5 w-5 shrink-0 accent-plate" checked={feedback.lockAlarm} disabled={!feedback.sound} onChange={(e) => setFeedback({ lockAlarm: e.target.checked })} />
+            <Switch checked={feedback.lockAlarm} disabled={!feedback.sound} onChange={(e) => setFeedback({ lockAlarm: e.target.checked })} />
           </label>
         )}
         {canVibrate() && (
           <label className="flex min-h-11 items-center justify-between gap-3">
             <span>{t('Vibrazione')}<span className="block text-sm text-muted">{t('Serie registrata, record, fine recupero')}</span></span>
-            <input type="checkbox" className="h-5 w-5 accent-plate" checked={feedback.vibration} onChange={(e) => setFeedback({ vibration: e.target.checked })} />
+            <Switch checked={feedback.vibration} onChange={(e) => setFeedback({ vibration: e.target.checked })} />
           </label>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { Switch } from '../ui/Switch';
 import { useState } from 'react';
 import { ExternalLink, RefreshCw, Scale } from '../ui/icons';
 import { ConsentCheckbox, useHealthConsent } from '../privacy/HealthConsent';
@@ -177,7 +178,7 @@ export function HealthPanel({ health }: { health: HealthApi }) {
             </div>
           )}
           <label className="flex items-start gap-3 rounded-xl bg-ink p-3">
-            <input type="checkbox" className="mt-1 h-5 w-5 accent-plate" checked={health.autoLog} onChange={(e) => health.setAutoLog(e.target.checked)} />
+            <Switch className="mt-0.5" checked={health.autoLog} onChange={(e) => health.setAutoLog(e.target.checked)} />
             <span>
               <span className="block font-semibold">{health.source === 'googlehealth' ? t('Registra gli allenamenti su Google Health') : t('Salva gli allenamenti in Health Connect')}</span>
               <span className="block text-sm text-muted">
@@ -188,7 +189,7 @@ export function HealthPanel({ health }: { health: HealthApi }) {
             </span>
           </label>
           <label className="flex items-start gap-3 rounded-xl bg-ink p-3">
-            <input type="checkbox" className="mt-1 h-5 w-5 accent-plate" checked={health.autoHr} onChange={(e) => health.setAutoHr(e.target.checked)} />
+            <Switch className="mt-0.5" checked={health.autoHr} onChange={(e) => health.setAutoHr(e.target.checked)} />
             <span>
               <span className="block font-semibold">{t('Importa il battito dopo ogni allenamento')}</span>
               <span className="block text-sm text-muted">{t("Media e massimo, letti da soli quando apri Ferro e l'orologio ha già sincronizzato. Vale per gli allenamenti degli ultimi 7 giorni.")}</span>
@@ -203,7 +204,7 @@ export function HealthPanel({ health }: { health: HealthApi }) {
           )}
           {health.source === 'googlehealth' && (
             <label className="flex items-start gap-3 rounded-xl bg-ink p-3">
-              <input type="checkbox" className="mt-1 h-5 w-5 accent-plate" checked={health.autoMeals} onChange={(e) => health.setAutoMeals(e.target.checked)} />
+              <Switch className="mt-0.5" checked={health.autoMeals} onChange={(e) => health.setAutoMeals(e.target.checked)} />
               <span>
                 <span className="block font-semibold">{t('Invia i pasti a Google Health')}</span>
                 <span className="block text-sm text-muted">{t("Calorie e macro di ogni pasto che salvi. Serve un permesso in più: dopo averlo attivato tocca «Ricollega Google Health» per accettarlo. Fibre e zuccheri restano solo nell'app.")}</span>
@@ -213,7 +214,7 @@ export function HealthPanel({ health }: { health: HealthApi }) {
           {health.source === 'googlehealth' && health.autoMeals && <div className="text-muted"><GoogleHealthDisclosure short /></div>}
           {health.source === 'healthconnect' && (
             <label className="flex items-start gap-3 rounded-xl bg-ink p-3">
-              <input type="checkbox" className="mt-1 h-5 w-5 accent-plate" checked={health.autoMeals} onChange={(e) => health.setAutoMeals(e.target.checked)} />
+              <Switch className="mt-0.5" checked={health.autoMeals} onChange={(e) => health.setAutoMeals(e.target.checked)} />
               <span>
                 <span className="block font-semibold">{t('Invia pasti e acqua a Health Connect')}</span>
                 <span className="block text-sm text-muted">{t("Le calorie di ogni pasto e l'acqua che segni. Health Connect ti chiede i nuovi permessi. Le modifiche e le cancellazioni fatte dopo l'invio restano solo in Ferro; macro, fibre e zuccheri restano solo nell'app.")}</span>

@@ -101,6 +101,18 @@ advanced stats. They show only for accounts turned on by hand: no account is wri
   Do Not Disturb in `src/services/dnd.ts` and `native/android/**/dnd`.
 - It only gates the interface: the code is public, and anyone who modifies the app can turn it on on their own device.
 
+## Animations and haptics
+
+- **Springs**: `src/lib/motion.ts` computes the springs (stiffness and damping, Material 3 Expressive values) and exposes them
+  as `linear()` curves in `--spring-fast` and `--spring-normal`; fallbacks are in `src/index.css`. Position and size bounce,
+  colours and opacity never do. From code use `animate`, `animateSpring`, `pop`; they honour reduced motion.
+- **Button press**: `installPress()` covers every `button`; do not add `active:scale-*`.
+- **Haptics**: `haptic('…')` from `src/services/haptics.ts`; the patterns (duration and strength) are in `src/lib/haptics.ts`. The
+  Android app plays them through `native/android/**/haptics`, the browser falls back to `navigator.vibrate` without strength.
+  They need the `VIBRATE` permission, added by `scripts/patch-android.mjs`.
+- **Android start-up**: `native/android/**/look` keeps the splash screen until `appReady()` (3 s at most) and remembers the theme
+  background for the next launch.
+
 ## Android app
 
 The same code as the website, packaged with Capacitor (`capacitor.config.json`, `scripts/patch-android.mjs`, native

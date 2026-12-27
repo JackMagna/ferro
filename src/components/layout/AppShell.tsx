@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { animate, EFFECTS_EASING, pop } from '../../lib/motion';
+import { haptic } from '../../services/haptics';
 import { BookOpen, ClipboardList, Dumbbell, LineChart, UserRound, Utensils, WifiOff } from '../ui/icons';
 import { Logo } from './Logo';
 import { useOnline } from '../../hooks/usePWA';
@@ -24,6 +26,19 @@ interface Props {
 
 export function AppShell({ tab, onTab, accountLabel, onAccount, children }: Props) {
   const online = useOnline();
+  const main = useRef<HTMLElement>(null);
+  const tabs = useRef<HTMLUListElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    // solo trasparenza: uno spostamento sposterebbe anche le barre fisse che stanno dentro la sezione
+    animate(main.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EFFECTS_EASING });
+    if (!first.current) pop(tabs.current?.querySelector('[aria-current="page"] svg'), 0.7);
+    first.current = false;
+  }, [tab]);
+  const go = (id: Tab) => {
+    if (id !== tab) haptic('tick', 0.4);
+    onTab(id);
+  };
 
   return (
     <div className="min-h-dvh">
@@ -39,7 +54,7 @@ export function AppShell({ tab, onTab, accountLabel, onAccount, children }: Prop
               <li key={id}>
                 <button
                   type="button"
-                  onClick={() => onTab(id)}
+                  onClick={() => go(id)}
                 data-tour={`tab-${id}`}
                   aria-current={tab === id ? 'page' : undefined}
                   className={`flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition ${tab === id ? 'bg-raised text-chalk' : 'text-muted hover:text-chalk'}`}
@@ -80,20 +95,20 @@ export function AppShell({ tab, onTab, accountLabel, onAccount, children }: Prop
       )}
 
       <div className="dual-pane-right px-safe side:pl-56">
-        <main className="mx-auto max-w-6xl px-4 pb-24 pt-5 sm:px-6 side:pb-10 side:pt-6 lg:px-8">{children}</main>
+        <main ref={main} className="mx-auto max-w-6xl px-4 pb-24 pt-5 sm:px-6 side:pb-10 side:pt-6 lg:px-8">{children}</main>
       </div>
 
       {/* Barra in basso da telefono e tablet */}
       <nav aria-label={t('Sezioni')} className="pb-safe px-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel side:hidden">
-        <ul className="mx-auto grid h-16 max-w-xl grid-cols-5">
+        <ul ref={tabs} className="mx-auto grid h-16 max-w-xl grid-cols-5">
           {TABS.map(({ id, label, icon: Icon }) => (
             <li key={id}>
               <button
                 type="button"
-                onClick={() => onTab(id)}
+                onClick={() => go(id)}
                 data-tour={`tab-${id}`}
                 aria-current={tab === id ? 'page' : undefined}
-                className={`flex h-full w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold ${tab === id ? 'text-chalk' : 'text-faint'}`}
+                className={`flex h-full w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors duration-200 ${tab === id ? 'text-chalk' : 'text-faint'}`}
               >
                 <Icon className={`h-6 w-6 ${tab === id ? 'text-plate' : ''}`} />
                 {label}

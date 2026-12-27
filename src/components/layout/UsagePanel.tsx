@@ -1,3 +1,4 @@
+import { Switch } from '../ui/Switch';
 import { useState } from 'react';
 import { setUsageEnabled, usageEnabled } from '../../lib/usage';
 import { sendUsage } from '../../services/usage';
@@ -17,9 +18,7 @@ export function UsagePanel() {
             {t('Al massimo una volta al giorno partono il tipo di dispositivo e se è la prima apertura della settimana, del mese o in assoluto: niente account, nome, dati di allenamento o di salute.')}
           </span>
         </span>
-        <input
-          type="checkbox"
-          className="h-5 w-5 accent-plate"
+        <Switch
           checked={on}
           onChange={(e) => {
             setUsageEnabled(e.target.checked);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#F0C33C</color>
-    <!-- sfondo della schermata di avvio: lo stesso dell'app (tema scuro) -->
-    <color name="ferro_splash_background">#1A1C1F</color>
+    <!-- sfondo della schermata di avvio: il tema Classico chiaro; lo scuro è in values-night/ferro_splash.xml -->
+    <color name="ferro_splash_background">#F3F0E8</color>
 </resources>

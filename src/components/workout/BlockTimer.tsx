@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BlockResult, ProgramBlock } from '../../types';
 import { formatClock, plannedSec, timerPlan, timerState, type TimerPhase } from '../../lib/blockTimer';
-import { sound, unlockAudio, vibrate } from '../../lib/sound';
+import { sound, unlockAudio } from '../../lib/sound';
+import { haptic } from '../../services/haptics';
 import { Button } from '../ui/Button';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { t } from '../../lib/i18n';
@@ -51,7 +52,7 @@ export function BlockTimer({ block, onResult, onClose }: Props) {
       if (!l.ended) {
         l.ended = true;
         sound.restOver();
-        vibrate([300, 150, 300]);
+        haptic('blockOver');
         if (block.format === 'amrap') onResult({ rounds: laps });
         if (plan?.countUp && plan.capSec) onResult({ timeSec: plan.capSec });
       }
@@ -59,7 +60,7 @@ export function BlockTimer({ block, onResult, onClose }: Props) {
     }
     if (state.index !== l.index) {
       if (l.index >= 0) {
-        if (state.phase === 'recupero') { sound.setDone(); vibrate(200); } else { sound.restOver(); vibrate([200, 100, 200]); }
+        if (state.phase === 'recupero') { sound.setDone(); haptic('phaseRest'); } else { sound.restOver(); haptic('phaseWork'); }
       }
       l.index = state.index;
     } else if (state.left !== undefined && state.left <= 3 && state.left !== l.left && running) {

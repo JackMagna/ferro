@@ -1,6 +1,7 @@
 package it.irontrack.app;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 
 import com.getcapacitor.BridgeActivity;
@@ -15,6 +16,9 @@ import it.irontrack.app.calendar.FerroCalendarPlugin;
 import it.irontrack.app.crash.CrashLog;
 import it.irontrack.app.crash.FerroCrashPlugin;
 import it.irontrack.app.dnd.FerroDndPlugin;
+import it.irontrack.app.haptics.FerroHapticsPlugin;
+import it.irontrack.app.look.FerroLookPlugin;
+import it.irontrack.app.look.StartScreen;
 import it.irontrack.app.update.FerroUpdatePlugin;
 import it.irontrack.app.widgets.FerroWidgetsPlugin;
 import it.irontrack.app.widgets.WidgetData;
@@ -25,6 +29,7 @@ import it.irontrack.app.workout.FerroWorkoutPlugin;
  * (la copia scripts/patch-android.mjs):
  * - registra i plugin dei widget, della notifica dell'allenamento, del calendario (modulo «Nuovo evento»)
  *   dell'aggiornamento dell'APK del sito, del Non disturbare durante l'allenamento e dell'ultimo arresto anomalo (segnalazioni di errore anonime);
+ * - registra le vibrazioni graduate (haptics) e tiene la schermata di avvio finché la pagina è pronta (look);
  * - ricorda quale sezione aprire quando l'app parte da un widget;
  * - passa al plugin di accesso Google la risposta della richiesta dei permessi
  *   (senza questo l'accesso con permessi extra, come Google Sheets, viene rifiutato).
@@ -41,8 +46,19 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         registerPlugin(FerroUpdatePlugin.class);
         registerPlugin(FerroCrashPlugin.class);
         registerPlugin(FerroDndPlugin.class);
+        registerPlugin(FerroHapticsPlugin.class);
+        registerPlugin(FerroLookPlugin.class);
         super.onCreate(savedInstanceState);
+        if (getBridge() != null) StartScreen.hold(this, getBridge().getWebView());
         WidgetData.rememberLaunch(this, getIntent());
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // Capacitor rimette il fondo e le icone delle barre del telefono: devono restare quelli del tema di Ferro
+        if (getBridge() == null) return;
+        getWindow().getDecorView().post(() -> StartScreen.applySaved(this, getBridge().getWebView()));
     }
 
     @Override

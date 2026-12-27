@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import type { WorkoutProgram, WorkoutSession } from '../../types';
 import { markSeen, newBadges, seenBadges, type Badge } from '../../lib/goals';
 import { useGoals } from '../../hooks/useGoals';
-import { sound, vibrate } from '../../lib/sound';
+import { sound } from '../../lib/sound';
+import { haptic } from '../../services/haptics';
 import { Button } from '../ui/Button';
 import { Sheet } from '../ui/Sheet';
 import { BadgeTile } from './BadgeTile';
@@ -24,7 +25,7 @@ export function BadgeCelebration({ program, sessions, onOpenGoals }: { program: 
   useEffect(() => {
     if (!current) return;
     sound.badge();
-    vibrate([30, 60, 30, 60, 80]);
+    haptic('badge');
   }, [current]);
 
   if (!current) return null;

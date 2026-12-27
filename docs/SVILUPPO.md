@@ -64,6 +64,10 @@ Il permesso dura circa un'ora: poi compare "Ricollega Google Health". L'invio de
 (dopo averlo attivato serve ricollegare per accettare il nuovo permesso). Tutto il codice sta in `src/services/googleHealth.ts`
 e `src/lib/healthNutrition.ts`.
 
+Battito automatico (`src/lib/autoHeartRate.ts`, ciclo in `useHealthSync`): con Google Health o Health Connect collegati, Ferro cerca da solo
+il battito degli allenamenti degli ultimi 7 giorni quando si apre, quando si torna nell'app e ogni 5 minuti finché è aperta. Salva media e massimo
+solo quando i battiti arrivano fino alla fine dell'allenamento (dopo 12 ore accetta anche una parte). Si spegne da *Dati salute*.
+
 ## Google Sheets e scheda del coach
 
 Il foglio deve essere condiviso con il tuo account come **Editor**. Nell'app: *Scheda → Collega la scheda del coach*.

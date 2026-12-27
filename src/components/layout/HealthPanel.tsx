@@ -21,7 +21,7 @@ function GoogleHealthDisclosure({ short = false }: { short?: boolean }) {
       <p className="font-semibold text-chalk">{t('Cosa fa Ferro con Google Health')}</p>
       {!short && <p>{t('Quando colleghi Google Health, Ferro:')}</p>}
       <ul className="space-y-1 pl-5 [list-style:disc]">
-        {!short && <li>{bold(t('**legge** il tuo peso, la massa grassa e la frequenza cardiaca (negli ultimi 30 giorni, quando importi);'))}</li>}
+        {!short && <li>{bold(t('**legge** il tuo peso e la massa grassa (negli ultimi 30 giorni, quando importi) e la frequenza cardiaca dei tuoi allenamenti (da solo, se lo lasci attivo, o quando importi);'))}</li>}
         <li>{bold(short ? t('**scrive** le calorie e i macronutrienti di ogni pasto che salvi, solo se attivi questa opzione.') : t('**scrive** le tue pesate, i tuoi allenamenti e, solo se lo attivi, i pasti (calorie e macronutrienti).'))}</li>
       </ul>
       <p>{bold(t("**Come li usa.** Solo per mostrarti i tuoi progressi nell'app e tenere i dati allineati. Non li usa per pubblicità, non li vende e non li condivide con altri. I dati letti restano nel tuo spazio privato di Ferro e sul tuo dispositivo."))}</p>
@@ -185,6 +185,13 @@ export function HealthPanel({ health }: { health: HealthApi }) {
                   ? t("Compaiono come “allenamento di forza” con durata e calorie stimate; importo la frequenza se l'orologio ha già sincronizzato.")
                   : t('Con il loro tipo (forza, corsa, bici, nuoto, pilates…), durata, serie, volume e distanza. Health Connect ti chiede il permesso.')}
               </span>
+            </span>
+          </label>
+          <label className="flex items-start gap-3 rounded-xl bg-ink p-3">
+            <input type="checkbox" className="mt-1 h-5 w-5 accent-plate" checked={health.autoHr} onChange={(e) => health.setAutoHr(e.target.checked)} />
+            <span>
+              <span className="block font-semibold">{t('Importa il battito dopo ogni allenamento')}</span>
+              <span className="block text-sm text-muted">{t("Media e massimo, letti da soli quando apri Ferro e l'orologio ha già sincronizzato. Vale per gli allenamenti degli ultimi 7 giorni.")}</span>
             </span>
           </label>
           {health.source === 'healthconnect' && <HealthConnectStatusBox health={health} />}

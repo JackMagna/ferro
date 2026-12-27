@@ -57,7 +57,7 @@ describe('lettura', () => {
       return { json: page === 1 ? { dataPoints: pts([90, 100]), nextPageToken: 'p2' } : { dataPoints: pts([110, 120, 130]) } };
     });
     const hr = await gh.fetchHeartRate('tok', { startedAt: Date.UTC(2026, 9, 19, 9), endedAt: Date.UTC(2026, 9, 19, 10) });
-    expect(hr).toEqual({ avg: 110, max: 130 });
+    expect(hr).toMatchObject({ avg: 110, max: 130 });
     expect(calls[0].url.searchParams.get('pageSize')).toBe('10000');
     expect(calls[1].url.searchParams.get('pageToken')).toBe('p2');
     expect(calls[0].url.pathname).toContain('/dataTypes/heart-rate/dataPoints');

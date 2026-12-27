@@ -27,12 +27,21 @@ export function stem(w: string): string {
   return s;
 }
 
+/** Sigle e forme dei fogli in inglese. */
+const SHORT: Record<string, string[]> = {
+  db: ['dumbbell'], dbs: ['dumbbell'], bb: ['barbell'], kb: ['kettlebell'], ups: ['up'], dec: ['deck'],
+  rdl: ['romanian', 'deadlift'], rdls: ['romanian', 'deadlift'], sldl: ['stiff', 'leg', 'deadlift'], ohp: ['overhead', 'press'], bss: ['bulgarian', 'split', 'squat']
+};
+/** «Pressa» (la leg press) non deve perdere la vocale: diventerebbe «press», cioè qualunque spinta in inglese. */
+const PRESSA = 'pressa';
+
 /** Parole utili del nome, nell'ordine in cui compaiono. */
 export function nameTokens(name: string): string[] {
   return normalize(name)
     .split(' ')
     .filter((w) => w && !NOISE.has(w) && !/^\d+$/.test(w))
-    .map(stem);
+    .flatMap((w) => SHORT[w] ?? [w])
+    .map((w) => (w === PRESSA || w === 'presse' ? PRESSA : stem(w)));
 }
 
 /* ---------- 1. Tabella delle espressioni italiane ---------- */
@@ -259,7 +268,84 @@ const ALIASES: Alias[] = [
   ['russian twist', 'Russian_Twist'],
   ['mountain climber', 'Mountain_Climbers'],
   ['kettlebell swing', 'One-Arm_Kettlebell_Swings'],
-  ['swing', 'One-Arm_Kettlebell_Swings']
+  ['swing', 'One-Arm_Kettlebell_Swings'],
+  // nomi in inglese, come li scrivono i coach fuori dall'Italia
+  ['bench press', 'Barbell_Bench_Press_-_Medium_Grip'],
+  ['dumbbell bench press', 'Dumbbell_Bench_Press'],
+  ['dumbbell press', 'Dumbbell_Bench_Press', 'shoulder overhead arnold military french push floor'],
+  ['seated dumbbell press', 'Seated_Dumbbell_Press'],
+  ['incline press', 'Barbell_Incline_Bench_Press_-_Medium_Grip'],
+  ['incline bench press', 'Barbell_Incline_Bench_Press_-_Medium_Grip'],
+  ['incline dumbbell press', 'Incline_Dumbbell_Press'],
+  ['incline dumbbell bench press', 'Incline_Dumbbell_Press'],
+  ['decline press', 'Decline_Barbell_Bench_Press'],
+  ['decline bench press', 'Decline_Barbell_Bench_Press'],
+  ['decline dumbbell press', 'Decline_Dumbbell_Bench_Press'],
+  ['decline dumbbell bench press', 'Decline_Dumbbell_Bench_Press'],
+  ['close grip bench press', 'Close-Grip_Barbell_Bench_Press'],
+  ['smith bench press', 'Smith_Machine_Bench_Press'],
+  ['smith incline press', 'Smith_Machine_Incline_Bench_Press'],
+  ['smith incline bench press', 'Smith_Machine_Incline_Bench_Press'],
+  ['incline chest press', 'Leverage_Incline_Chest_Press'],
+  ['floor press', 'Floor_Press'],
+  ['dumbbell floor press', 'Dumbbell_Floor_Press'],
+  ['overhead press', 'Standing_Military_Press'],
+  ['dumbbell overhead press', 'Dumbbell_Shoulder_Press'],
+  ['barbell shoulder press', 'Barbell_Shoulder_Press'],
+  ['smith shoulder press', 'Smith_Machine_Overhead_Shoulder_Press'],
+  ['push press', 'Push_Press'],
+  ['cable fly', 'Cable_Crossover'],
+  ['dumbbell fly', 'Dumbbell_Flyes'],
+  ['incline dumbbell fly', 'Incline_Dumbbell_Flyes'],
+  ['reverse pec deck', 'Reverse_Machine_Flyes'],
+  ['rear delt fly', 'Reverse_Flyes'],
+  ['dumbbell rear delt fly', 'Reverse_Flyes'],
+  ['cable rear delt fly', 'Cable_Rear_Delt_Fly'],
+  ['tricep dips', 'Dips_-_Triceps_Version'],
+  ['chest dips', 'Dips_-_Chest_Version'],
+  ['bench dips', 'Bench_Dips'],
+  ['assisted pull up', 'Band_Assisted_Pull-Up'],
+  ['close grip lat pulldown', 'Close-Grip_Front_Lat_Pulldown'],
+  ['close grip pulldown', 'Close-Grip_Front_Lat_Pulldown'],
+  ['reverse grip lat pulldown', 'Underhand_Cable_Pulldowns'],
+  ['straight arm pulldown', 'Straight-Arm_Pulldown'],
+  ['cable row', 'Seated_Cable_Rows'],
+  ['dumbbell row', 'One-Arm_Dumbbell_Row'],
+  ['t bar row', 'T-Bar_Row_with_Handle'],
+  ['chest supported row', 'Dumbbell_Incline_Row'],
+  ['machine row', 'Leverage_Iso_Row'],
+  ['stiff leg deadlift', 'Stiff-Legged_Barbell_Deadlift'],
+  ['stiff legged deadlift', 'Stiff-Legged_Barbell_Deadlift'],
+  ['lateral raise', 'Side_Lateral_Raise'],
+  ['dumbbell lateral raise', 'Side_Lateral_Raise'],
+  ['seated lateral raise', 'Seated_Side_Lateral_Raise'],
+  ['cable lateral raise', 'Cable_Seated_Lateral_Raise'],
+  ['front raise', 'Front_Dumbbell_Raise'],
+  ['dumbbell shrug', 'Dumbbell_Shrug'],
+  ['dumbbell curl', 'Dumbbell_Bicep_Curl'],
+  ['incline dumbbell curl', 'Incline_Dumbbell_Curl'],
+  ['incline curl', 'Incline_Dumbbell_Curl'],
+  ['concentration curl', 'Concentration_Curls'],
+  ['cable curl', 'Standing_Biceps_Cable_Curl'],
+  ['rope pushdown', 'Triceps_Pushdown_-_Rope_Attachment'],
+  ['overhead tricep extension', 'Standing_Dumbbell_Triceps_Extension'],
+  ['cable overhead tricep extension', 'Cable_Rope_Overhead_Triceps_Extension'],
+  ['rope overhead tricep extension', 'Cable_Rope_Overhead_Triceps_Extension'],
+  ['cable kickback', 'One-Legged_Cable_Kickback'],
+  ['leg press calf', 'Calf_Press_On_The_Leg_Press_Machine'],
+  ['calf press', 'Calf_Press_On_The_Leg_Press_Machine'],
+  ['lunge', 'Dumbbell_Lunges'],
+  ['barbell lunge', 'Barbell_Lunge'],
+  ['reverse lunge', 'Dumbbell_Rear_Lunge'],
+  ['seated leg curl', 'Seated_Leg_Curl'],
+  ['hamstring curl', 'Lying_Leg_Curls'],
+  ['seated hamstring curl', 'Seated_Leg_Curl'],
+  ['nordic curl', 'Natural_Glute_Ham_Raise'],
+  ['hip abduction', 'Thigh_Abductor'],
+  ['hip adduction', 'Thigh_Adductor'],
+  ['seated calf raise', 'Seated_Calf_Raise'],
+  ['cable crunch', 'Cable_Crunch'],
+  ['bicycle crunch', 'Air_Bike']
 ];
 
 const ALIAS_TOKENS = ALIASES.map(([phrase, id, not]) => ({ tokens: nameTokens(phrase), id, not: not ? nameTokens(not) : [] }));
@@ -289,7 +375,7 @@ const IT_EN: Record<string, string[]> = {
   martello: ['hammer'], concentrato: ['concentration'], scrollate: ['shrug'], addominali: ['ab'], obliqui: ['oblique'], gambe: ['leg'],
   parallele: ['dip'], iperestensioni: ['hyperextension'], revers: ['reverse'], singolo: ['one', 'arm'], singola: ['one', 'arm']
 };
-const IT_EN_STEMMED = new Map(Object.entries(IT_EN).map(([k, v]) => [stem(k), v.map(stem)]));
+const IT_EN_STEMMED = new Map([...Object.entries(IT_EN).map(([k, v]) => [stem(k), v.map(stem)] as const), [PRESSA, ['leg', 'press']] as const]);
 /** Varianti particolari: un esercizio che le ha non va bene se il nome in scheda non le nomina. */
 const VARIANT = new Set(['revers', 'single', 'one', 'alternat', 'smith', 'weight', 'band', 'ball', 'suspend', 'upright', 'rear', 'lying', 'guillotin', 'kettlebell', 'chain', 'decline', 'incline', 'close', 'wide', 'leverag', 'machin'].map(stem));
 

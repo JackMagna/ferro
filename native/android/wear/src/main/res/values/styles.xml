@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Ferro" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:windowSwipeToDismiss">false</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+
+    <style name="Line" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/name</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="Line.Muted">
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">@dimen/small</item>
+    </style>
+    <!-- Il numero grande si stringe da sé: «102,5 kg» deve stare nel cerchio. -->
+    <style name="Line.Number">
+        <item name="android:layout_height">@dimen/number</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">16sp</item>
+        <item name="android:autoSizeMaxTextSize">46sp</item>
+        <item name="android:ellipsize">none</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="Key" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">@dimen/key</item>
+        <item name="android:minWidth">56dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/name</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:background">@drawable/key</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+    <style name="Key.Accent">
+        <item name="android:background">@drawable/key_accent</item>
+        <item name="android:textColor">@color/on_accent</item>
+    </style>
+</resources>

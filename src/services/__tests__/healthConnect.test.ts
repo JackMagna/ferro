@@ -13,7 +13,7 @@ describe('conversione dati di Health Connect', () => {
   });
   it('calcola frequenza media e massima, ignorando valori impossibili', () => {
     const hr = samplesToHeartRate([60, 90, 120, 150, 0, 400].map((value, i) => ({ value, startDate: at(2026, 10, 12, 8 + i) })));
-    expect(hr).toEqual({ avg: 105, max: 150 });
+    expect(hr).toMatchObject({ avg: 105, max: 150 });
     expect(samplesToHeartRate([])).toBeNull();
   });
 });

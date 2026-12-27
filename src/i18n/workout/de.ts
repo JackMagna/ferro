@@ -185,5 +185,20 @@ const x: Record<string, string> = {
   "corpo libero": "Körpergewicht",
   "corpo libero + {kg}": "Körpergewicht + {kg}",
   "posizione {n}": "Position {n}",
+  // notifica con i pulsanti e app per l'orologio
+  "serie {n} di {total}": "Satz {n} von {total}",
+  "Serie fatta": "Satz fertig",
+  "+30 s": "+30 s",
+  "Poi {next}": "Dann {next}",
+  "Carico": "Gewicht",
+  "battiti al minuto": "Schläge pro Minute",
+  "Termina": "Beenden",
+  "Salvare l'allenamento?": "Training speichern?",
+  "Allenamento completato": "Training abgeschlossen",
+  "Allenamento inviato al telefono": "Training ans Handy gesendet",
+  "Se non lo vedi tra i progressi, apri Allenamento in Ferro sul telefono.": "Falls es nicht im Fortschritt steht, öffne Training in Ferro auf dem Handy.",
+  "Orologio": "Uhr",
+  "Usa il battito dell'orologio": "Puls der Uhr verwenden",
+  "Apri Ferro sull'orologio e consenti la lettura del battito.": "Öffne Ferro auf der Uhr und erlaube das Lesen des Pulses.",
 };
 export default x;

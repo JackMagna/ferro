@@ -64,6 +64,10 @@ Il permesso dura circa un'ora: poi compare "Ricollega Google Health". L'invio de
 (dopo averlo attivato serve ricollegare per accettare il nuovo permesso). Tutto il codice sta in `src/services/googleHealth.ts`
 e `src/lib/healthNutrition.ts`.
 
+Battito automatico (`src/lib/autoHeartRate.ts`, ciclo in `useHealthSync`): con Google Health o Health Connect collegati, Ferro cerca da solo
+il battito degli allenamenti degli ultimi 7 giorni quando si apre, quando si torna nell'app e ogni 5 minuti finché è aperta. Salva media e massimo
+solo quando i battiti arrivano fino alla fine dell'allenamento (dopo 12 ore accetta anche una parte). Si spegne da *Dati salute*.
+
 ## Google Sheets e scheda del coach
 
 Il foglio deve essere condiviso con il tuo account come **Editor**. Nell'app: *Scheda → Collega la scheda del coach*.
@@ -109,6 +113,26 @@ nativo in `native/android`). Non è su Google Play: l'APK si scarica dal sito, c
   (`src/lib/appUpdate.ts`, `src/components/layout/UpdateBanner.tsx`). Le build di prova (ramo `android-build`) non controllano.
 - **Firma**: senza i segreti `ANDROID_KEYSTORE_*` l'APK è firmato con una chiave di debug e non si installa sopra la
   versione ufficiale. Chi pubblica una sua versione deve cambiare `appId` e nome.
+
+### Notifica con i pulsanti e app per l'orologio
+
+L'allenamento in corso si può seguire dalla notifica («Serie fatta», «+30 s», «Salta») e da un orologio Wear OS 3 o successivo
+(Pixel Watch, Galaxy Watch 4 e successivi). Una sola regola: **decide la pagina web**, notifica e orologio mandano comandi.
+
+- `src/lib/workoutModel.ts`: il modello che la pagina manda (`workoutModel`) e i comandi che riceve (`applyCommands`).
+- `native/android/shared/…/WorkoutModel.java`: la stessa logica in Java, per quando la pagina è sospesa o l'app è chiusa.
+  Le due versioni devono dare lo stesso risultato: lo controllano gli stessi casi, `shared/src/test/resources/workout-cases.json`,
+  in vitest e in JUnit. Chi cambia una versione aggiunge un caso e cambia anche l'altra.
+- `native/android/app/…/workout/`: `WorkoutStore` (modello salvato e coda dei comandi non ancora confermati dalla pagina),
+  `WorkoutNotice` e `WorkoutActionReceiver` (notifica), `WatchLink` e `WatchListener` (orologio).
+- `native/android/wear/`: l'app dell'orologio, modulo `:wear` dello stesso progetto. Deve avere **lo stesso pacchetto e la stessa
+  firma** dell'app sul telefono, altrimenti i due non si vedono. I dati passano dal Data Layer di Google Play Services
+  (`/ferro/state`, `/ferro/cmds`, `/ferro/hr`), senza server di Ferro.
+- Il battito dell'orologio si legge solo se scelto in *Allenamento → cuore → Usa il battito dell'orologio*, con il consenso ai dati sanitari.
+- Prove: workflow «Test orologio» (emulatore Wear OS, con le schermate negli artifact). Vibrazione, battito, batteria e
+  collegamento Bluetooth si provano solo su un orologio vero.
+- `android.yml` mette l'APK dell'orologio negli Artifacts (`ferro-wear-release.apk`) ma non nelle Release. Si installa con
+  `adb install` dopo aver attivato il debug Wi-Fi sull'orologio.
 
 ## Struttura
 

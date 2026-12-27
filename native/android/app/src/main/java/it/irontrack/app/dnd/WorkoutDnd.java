@@ -134,7 +134,7 @@ public final class WorkoutDnd {
     }
 
     /** Spegne tutte le modalità di Ferro. Se non ne ha mai accesa una non fa niente. */
-    static synchronized void stop(Context c) {
+    public static synchronized void stop(Context c) {
         if (!supported() || !prefs(c).getBoolean(KEY_ACTIVE, false)) return;
         AlarmManager am = c.getSystemService(AlarmManager.class);
         if (am != null) am.cancel(offIntent(c));

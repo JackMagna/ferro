@@ -1,7 +1,7 @@
 import type { FoodEntry, WorkoutSession } from '../types';
 import { workoutNotes } from '../lib/workoutKind';
 import { nutritionDataPoint } from '../lib/healthNutrition';
-import { estimateCalories, isoDay, mergeBody, summarizeHeartRate, type BodyEntry } from '../lib/healthMath';
+import { estimateCalories, isoDay, mergeBody, summarizeHeartRate, type BodyEntry, type HeartRateSummary } from '../lib/healthMath';
 import { GoogleTokenExpiredError } from './firebase';
 import { t } from '../lib/i18n';
 
@@ -95,7 +95,7 @@ export async function fetchBody(token: string, days = 30): Promise<BodyEntry[]> 
 }
 
 /** Frequenza cardiaca media e massima nella finestra dell'allenamento. */
-export async function fetchHeartRate(token: string, session: Pick<WorkoutSession, 'startedAt' | 'endedAt'>): Promise<{ avg: number; max: number } | null> {
+export async function fetchHeartRate(token: string, session: Pick<WorkoutSession, 'startedAt' | 'endedAt'>): Promise<HeartRateSummary | null> {
   const points = await listAll<{ heartRate?: { sampleTime?: SampleTime; beatsPerMinute?: string } }>(
     token, 'heart-rate', window('heartRate', session.startedAt, session.endedAt), 10_000, 3
   );

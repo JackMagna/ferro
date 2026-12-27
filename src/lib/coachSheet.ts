@@ -96,12 +96,37 @@ const isSectionLabel = (c0: string) =>
   (/^(serie|series|sets?|jump\s*set)(\s|$)/i.test(c0) && /(rip|rep|rec)/i.test(c0));
 const isBareLabel = (c0: string) => /^(progressione|cedimento)\s*:?$/i.test(c0);
 
+const isWeekHeader = (c: string, j: number) => j > 0 && weekOf(clean(c)) !== null && !LOAD_HEADER_RE.test(clean(c));
+
+/**
+ * Settimane scritte una volta in alto («  | WEEK 1 | WEEK 2») e sotto i giorni («DAY 1»), senza ripeterle: quella
+ * riga vale come intestazione di ogni giorno. Righe e colonne restano al loro posto, così i carichi tornano nella
+ * cella giusta. null se non è questo formato (anche con più blocchi di settimane, uno sotto l'altro).
+ * `sure`: più settimane con le prescrizioni sotto, quindi non può essere la tabella di una settimana sola.
+ */
+function withTopWeeks(rows: string[][], dayStarts: number[]): { rows: string[][]; sure: boolean } | null {
+  const headers = rows.flatMap((r, i) => (r.some(isWeekHeader) && !r.some(hasSetsTimesReps) ? [i] : []));
+  if (headers.length !== 1 || !dayStarts.length || headers[0] >= dayStarts[0]) return null;
+  const top = rows[headers[0]];
+  const cols = top.flatMap((c, j) => (isWeekHeader(c, j) ? [j] : []));
+  return {
+    sure: cols.length > 1 && rows.slice(dayStarts[0]).some((r) => cols.slice(1).some((j) => hasSetsTimesReps(clean(r[j])))),
+    rows: rows.map((r, i) => {
+      // l'intestazione è già servita; «Exercise | Sets x Reps» ripetuta sotto il giorno non è un esercizio
+      if (i === headers[0] || /^(?:esercizi[oi]?|exercises?)$/i.test(clean(r[0]))) return [];
+      if (!dayStarts.includes(i)) return r;
+      return Array.from({ length: Math.max(r.length, top.length) }, (_, j) => (j === 0 ? r[0] : clean(top[j]) || (r[j] ?? '')));
+    })
+  };
+}
+
 /**
  * Trasforma le celle del foglio del coach in una scheda.
  * Riconosce righe "GIORNO n" con colonne "n SETT.", intestazioni di sezione
  * ("PROGRESSIONE SERIE X REP RIP. 2'"), gli esercizi e le indicazioni finali.
  */
-export function parseCoachSheet(rows: string[][], tab = ''): ParsedSheet {
+export function parseCoachSheet(sheet: string[][], tab = ''): ParsedSheet {
+  let rows = sheet;
   const warnings: string[] = [];
   const cell = (r: string[] | undefined, i: number) => clean(r?.[i]);
   const filled = (r: string[] | undefined) => (r ?? []).some((c) => clean(c) !== '');
@@ -110,12 +135,14 @@ export function parseCoachSheet(rows: string[][], tab = ''): ParsedSheet {
   rows.forEach((r, i) => {
     if (DAY_RE.test(cell(r, 0))) dayStarts.push(i);
   });
+  const topWeeks = withTopWeeks(rows, dayStarts);
   // senza le colonne delle settimane può essere una tabella «Esercizio | Serie | Ripetizioni | Carico»
-  const weekGrid = dayStarts.some((i) => (rows[i] ?? []).some((c, j) => j > 0 && weekOf(clean(c)) !== null && !LOAD_HEADER_RE.test(clean(c))));
-  if (!weekGrid) {
+  const weekGrid = dayStarts.some((i) => (rows[i] ?? []).some(isWeekHeader));
+  if (!weekGrid && !topWeeks?.sure) {
     const table = parseTableSheet(rows, tab);
     if (table) return table;
   }
+  if (topWeeks) rows = topWeeks.rows;
   if (dayStarts.length === 0) {
     throw new Error('Non trovo nessuna riga "GIORNO 1", "GIORNO 2"… in questo foglio. Controlla di aver scelto la scheda giusta.');
   }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="idle_title">Öffne Ferro auf dem Handy</string>
+    <string name="idle_hint">Das heutige Training erscheint hier.</string>
+    <string name="channel">Training läuft</string>
+    <string name="menu">Mehr</string>
+    <string name="less">Verringern</string>
+    <string name="plus">Erhöhen</string>
+</resources>

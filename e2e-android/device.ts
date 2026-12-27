@@ -28,11 +28,7 @@ export async function launchFresh(device: AndroidDevice): Promise<Page> {
   // pm clear toglie anche i permessi: notifiche (Android 13+) e fotocamera si concedono in anticipo,
   // così il test non si ferma sulla richiesta del sistema
   for (const p of ['POST_NOTIFICATIONS', 'CAMERA']) await device.shell(`pm grant ${PKG} android.permission.${p}`).catch(() => undefined);
-  await device.shell(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
-  const webview = await device.webView({ pkg: PKG });
-  const page = await webview.page();
-  await page.waitForLoadState('domcontentloaded');
-  return page;
+  return relaunch(device);
 }
 
 /** Accesso Google nell'app: nella build di prova è un token finto per l'emulatore, l'utente lo sceglie il test. */
@@ -44,3 +40,48 @@ export async function loginAs(page: Page, user: TestUser) {
 
 /** Notifiche attive dell'app (testo grezzo di dumpsys). */
 export const notifications = () => adb('shell', 'dumpsys', 'notification', '--noredact').split('NotificationRecord').filter((r) => r.includes(`pkg=${PKG}`));
+
+/**
+ * Tocca un pulsante della notifica di Ferro, come farebbe chi si allena: apre la tendina e, se la notifica è chiusa,
+ * la allarga con la freccia. Sull'emulatore la tendina a volte non si apre al primo colpo: si riprova.
+ */
+export async function tapNotice(device: AndroidDevice, label: string) {
+  for (let attempt = 1; ; attempt++) {
+    await device.shell('cmd statusbar expand-notifications');
+    await new Promise((r) => setTimeout(r, 1500));
+    const tapped = await device.tap({ text: label }, { timeout: 3000 }).then(() => true, () => false);
+    if (tapped) break;
+    try {
+      // La freccia è sulla riga del titolo, a destra; anche le altre notifiche ne hanno una, quindi si parte dal titolo.
+      // Il testo va descritto per intero: Android confronta tutta la riga, non un pezzo.
+      const { bounds } = await device.info({ res: 'android:id/title', text: /.*(serie \d+ di|fatto).*/ });
+      const width = Number(String(await device.shell('wm size')).match(/(\d+)x\d+\s*$/)?.[1] ?? 1080);
+      await device.input.tap({ x: Math.round(width * 0.893), y: Math.round(bounds.y + bounds.height / 2) });
+      await device.tap({ text: label }, { timeout: 5000 });
+      break;
+    } catch (e) {
+      if (attempt === 3) throw e;
+      await device.shell('cmd statusbar collapse');
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
+  await device.shell('cmd statusbar collapse');
+  await new Promise((r) => setTimeout(r, 800));
+}
+
+/** Apre l'app tenendo i dati. A volte Playwright non vede la WebView di un avvio: si riprova una volta da capo. */
+export async function relaunch(device: AndroidDevice): Promise<Page> {
+  // la WebView dell'avvio precedente resta in elenco per un attimo: agganciarla darebbe una pagina già chiusa
+  await expect.poll(() => device.webViews().filter((w) => w.pkg() === PKG).length, { timeout: 15_000 }).toBe(0);
+  const open = async (timeout: number) => {
+    await device.shell(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
+    return device.webView({ pkg: PKG }, { timeout });
+  };
+  const webview = await open(15_000).catch(async () => {
+    await device.shell(`am force-stop ${PKG}`);
+    return open(30_000);
+  });
+  const page = await webview.page();
+  await page.waitForLoadState('domcontentloaded');
+  return page;
+}

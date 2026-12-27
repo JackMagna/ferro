@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="name">14sp</dimen>
+    <dimen name="small">12sp</dimen>
+    <dimen name="body">15sp</dimen>
+    <dimen name="number">38dp</dimen>
+    <dimen name="time">46dp</dimen>
+    <dimen name="key">42dp</dimen>
+    <dimen name="menu">24dp</dimen>
+    <dimen name="side">22dp</dimen>
+</resources>

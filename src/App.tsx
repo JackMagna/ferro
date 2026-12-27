@@ -285,6 +285,7 @@ export default function App() {
           />
         </div>
         <WorkoutScreen
+          visible={tab === 'workout'}
           program={data.program}
           sessions={data.sessions}
           onFinish={(s) => {

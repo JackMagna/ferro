@@ -72,7 +72,7 @@ export function NumberStepper({ label, unit, value, onChange, steps, min = 0, ma
   const stepText = (s: number) => (decimals ? decimalText(s) : String(s));
 
   return (
-    <div className="rounded-2xl bg-ink p-2.5 sm:p-4">
+    <div className="tile stepper rounded-2xl bg-ink p-2.5 sm:p-4">
       <div className="flex min-h-8 items-center justify-between gap-2">
         <span className="text-sm font-medium text-muted">{label}</span>
         <span className="flex items-center gap-1">
@@ -87,7 +87,7 @@ export function NumberStepper({ label, unit, value, onChange, steps, min = 0, ma
         </span>
       </div>
       <div className="mt-1.5 flex items-center justify-between gap-2">
-        <button type="button" {...holdMinus} aria-label={t('Togli {n} {unit}', { n: stepText(steps[0]), unit })} className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-raised text-chalk">
+        <button type="button" {...holdMinus} aria-label={t('Togli {n} {unit}', { n: stepText(steps[0]), unit })} className="key inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-raised text-chalk">
           <Minus className="h-6 w-6" />
         </button>
         <label className="relative flex min-w-0 flex-1 items-baseline justify-center gap-1">
@@ -114,14 +114,14 @@ export function NumberStepper({ label, unit, value, onChange, steps, min = 0, ma
           </span>
           <span className="font-display text-xl font-semibold text-muted">{unit}</span>
         </label>
-        <button type="button" {...holdPlus} aria-label={t('Aggiungi {n} {unit}', { n: stepText(steps[0]), unit })} className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-raised text-chalk">
+        <button type="button" {...holdPlus} aria-label={t('Aggiungi {n} {unit}', { n: stepText(steps[0]), unit })} className="key inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-raised text-chalk">
           <Plus className="h-6 w-6" />
         </button>
       </div>
       {steps.length > 1 && (
         <div className="mt-2 grid grid-cols-4 gap-2">
           {[...minus.slice(0, -1).map((s) => -s), ...steps.slice(1)].map((d) => (
-            <button key={d} type="button" onClick={() => bump(d)} className="h-12 rounded-xl border border-line text-[15px] font-semibold tabular-nums text-muted hover:text-chalk">
+            <button key={d} type="button" onClick={() => bump(d)} className="key h-12 rounded-xl border border-line text-[15px] font-semibold tabular-nums text-muted hover:text-chalk">
               {d > 0 ? `+${stepText(d)}` : `−${stepText(-d)}`}
             </button>
           ))}

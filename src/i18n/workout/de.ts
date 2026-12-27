@@ -200,5 +200,14 @@ const x: Record<string, string> = {
   "Orologio": "Uhr",
   "Usa il battito dell'orologio": "Puls der Uhr verwenden",
   "Apri Ferro sull'orologio e consenti la lettura del battito.": "Öffne Ferro auf der Uhr und erlaube das Lesen des Pulses.",
+  // tema Caselle
+  "Nuovo record, {load} kg × {reps}": "Neuer Rekord, {load} kg × {reps}",
+  "Nuovo record": "Neuer Rekord",
+  "Prossimo esercizio": "Nächste Übung",
+  "Cambia giorno, settimana o esercizio": "Tag, Woche oder Übung wechseln",
+  "{day}, sett. {week}": "{day}, Woche {week}",
+  "Carico in kg, {serie}": "Gewicht in kg, {serie}",
+  "Caselle": "Kacheln",
+  "La scheda che si riempie, una casella per serie": "Der Plan füllt sich, eine Kachel pro Satz",
 };
 export default x;

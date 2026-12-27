@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { Heart } from '../ui/icons';
+import { ChevronDown, Heart } from '../ui/icons';
 import { applyCommands, workoutModel, type RestChange } from '../../lib/workoutModel';
 import { askWorkoutNotice, clearWorkoutNotice, onWorkoutRemote, pendingRemote, showWorkoutNotice } from '../../services/workoutNotice';
 import { isWatchHeartRateOn, setWatchHeartRate, watchHeartRate } from '../../services/watch';
@@ -15,15 +15,19 @@ import { haptic } from '../../services/haptics';
 import type { HeartRateConnection } from '../../services/heartRate';
 import { BONUS_DAY_ID, computeBonusDay } from '../../lib/bonusDay';
 import { buildDraft, clearDraft, completeSet, draftHasProgress, firstOpen, loadDraft, patchSet, saveDraft, suggestNext, withSwap, type ExerciseSwap, type WorkoutDraft } from './draft';
-import { isUnilateral, lastNoteFor, logicalIndexes, logicalSetCount, mergeSides, sessionNotes, splitSides, substituteId, swapOptions } from '../../lib/setDetails';
+import { isUnilateral, setLabel, lastNoteFor, logicalIndexes, logicalSetCount, mergeSides, sessionNotes, splitSides, substituteId, swapOptions } from '../../lib/setDetails';
 import { suggestLibraryId } from '../../lib/exerciseMatch';
 import { normalize } from '../../lib/exerciseLibrary';
 import { ExerciseNote } from './ExerciseNote';
 import { SwapPicker, type SwapOption } from './SwapPicker';
 import { ExerciseList } from './ExerciseList';
 import { SetLogger } from './SetLogger';
+import { CellSetLogger } from './CellSetLogger';
+import { CellPanel, type CellPanelHandle, type CellRecord } from './CellPanel';
+import { cellClock, cellNumber } from '../../lib/cells';
+import { useCells } from '../../hooks/useCells';
 import { ActivityLogger, BlockResultCard } from './ActivityLogger';
-import { describePlan, planFor } from '../../lib/activity';
+import { describePlan, planFor, type ActivityPlan } from '../../lib/activity';
 import { ExerciseAside } from './ExerciseAside';
 import { RestTimer } from './RestTimer';
 import { armLockAlarm, lockAlarmEnabled } from '../../lib/lockAlarm';
@@ -40,6 +44,8 @@ import { setWorkoutDnd } from '../../services/dnd';
 import { Metronome } from './Metronome';
 
 interface Props {
+  /** la sezione è quella aperta: resta montata anche quando non si vede */
+  visible?: boolean;
   program: WorkoutProgram;
   sessions: WorkoutSession[];
   onFinish: (s: WorkoutSession) => void;
@@ -48,7 +54,7 @@ interface Props {
   onLinkExercise?: (name: string, libraryId: string | undefined, previous: string | undefined) => void;
 }
 
-export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLinkExercise }: Props) {
+export function WorkoutScreen({ visible = true, program, sessions, onFinish, onEditProgram, onLinkExercise }: Props) {
   const toast = useToast();
   const plus = usePlus();
   const { byId, list: library } = useLibrary();
@@ -61,6 +67,21 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
   useEffect(() => {
     setLeftPane(dual ? document.getElementById('pane-left') : null);
   }, [dual]);
+  // tema Caselle: riquadro in alto con carico, recupero e scheda di oggi; giorno, settimana ed esercizi in un pannello
+  const cells = useCells();
+  const sidebar = useMediaQuery('(min-width: 44rem) and (min-height: 30rem)');
+  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setHeaderSlot(cells && !sidebar && visible ? document.getElementById('header-slot') : null);
+  }, [cells, sidebar, visible]);
+  const panel = useRef<CellPanelHandle>(null);
+  const [planOpen, setPlanOpen] = useState(false);
+  const [record, setRecord] = useState<CellRecord | null>(null);
+  useEffect(() => {
+    if (!record) return;
+    const timer = setTimeout(() => setRecord(null), 2300);
+    return () => clearTimeout(timer);
+  }, [record]);
 
   // giorno bonus: esercizi saltati nei giorni precedenti della settimana (compare solo se ce ne sono)
   const bonus = useMemo(() => computeBonusDay(program, sessions), [program, sessions]);
@@ -118,6 +139,9 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
     setDraft((d) => (d ? { ...d, sets: { ...fresh.sets, ...d.sets } } : d));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day]);
+
+  /** una riga di caselle per esercizio (tema Caselle) */
+  const cellGroups = useMemo(() => (day?.exercises ?? []).map((e) => (draft?.sets[e.id] ?? []).map((x) => x.completed)), [draft?.sets, day]);
 
   const totals = useMemo(() => {
     const all = Object.entries(draft?.sets ?? {}).filter(([id]) => day?.exercises.some((e) => e.id === id));
@@ -350,10 +374,11 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
     const current = sets[setIndex];
     if (!current) return;
     const wasDone = current.completed;
-    const record = !wasDone && plan.kind === 'carico' && isPersonalRecord(sessions, shown.id, shown.name, current.weightKg, current.reps);
-    if (record) toast(t('Record su {name}: {load} × {reps}', { name: shown.name, load: `${formatLoad(current.weightKg)}\u00a0kg`, reps: current.reps }), 'record');
+    const isRecord = !wasDone && plan.kind === 'carico' && isPersonalRecord(sessions, shown.id, shown.name, current.weightKg, current.reps);
+    if (isRecord && cells) setRecord({ key: Date.now(), weightKg: current.weightKg, reps: current.reps });
+    else if (isRecord) toast(t('Record su {name}: {load} × {reps}', { name: shown.name, load: `${formatLoad(current.weightKg)}\u00a0kg`, reps: current.reps }), 'record');
     sound.setDone();
-    haptic(record ? 'record' : 'setDone');
+    haptic(isRecord ? 'record' : 'setDone');
     setDraft((d) => (d ? completeSet(d, day, exIndex, setIndex, Date.now()) : d));
     const withRest = plan.kind === 'carico' || plan.kind === 'tenuta';
     if (!wasDone && withRest && exercise.restTimeSec > 0) {
@@ -382,19 +407,46 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
   );
   const canSwap = !exercise.blockId && day.id !== BONUS_DAY_ID && !sets.some((s) => s.completed);
 
+  const logger = {
+    holds: plan.kind === 'tenuta',
+    description: plan.kind === 'tenuta' ? describePlan(plan) : undefined,
+    exercise: shown,
+    week: draft.week,
+    sets,
+    setIndex,
+    lastTime,
+    position: t('{n} di {total}', { n: exIndex + 1, total: day.exercises.length }),
+    onSelectSet: (i: number) => setDraft((d) => (d ? { ...d, setIndex: i } : d)),
+    onChange: updateSet,
+    onComplete: complete,
+    onAddSet: addSet,
+    onPrev: exIndex > 0 ? () => goTo(exIndex - 1) : undefined,
+    onNext: exIndex < day.exercises.length - 1 ? () => goTo(exIndex + 1) : undefined,
+    onToggleSides: plan.kind === 'carico' ? toggleSides : undefined,
+    noteSlot,
+    onSwap: canSwap ? () => setSwapOpen(true) : undefined,
+    swappedFrom: swap ? exercise.name : undefined,
+    onUndoSwap: swap && !sets.some((s) => s.completed) ? () => applySwap(null) : undefined
+  };
+  const dayPicker = <Segmented label={t('Giorno')} value={draft.dayId} onChange={(id) => select(id, draft.week)} options={days.map((d) => ({ value: d.id, label: d.title }))} />;
+  const weekPicker = <Segmented label={t('Settimana')} value={draft.week} onChange={(w) => select(draft.dayId, w)} options={weekOptions} />;
+  const restTimer = rest ? (
+    <RestTimer controlsOnly={cells} startKey={rest.key} seconds={rest.seconds} until={rest.endAt} onEnd={(endAt) => setMoved({ key: rest.key, endAt })} onClose={() => setRest(null)} />
+  ) : undefined;
+
   return (
-    <div className="space-y-4 pb-28 sm:space-y-5 side:pb-24">
+    <div className={cells ? 'space-y-3 pb-4' : 'space-y-4 pb-28 sm:space-y-5 side:pb-24'}>
       {/* Giorno, settimana, cardio */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      {!cells && <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-2">
           <h1 className="sr-only">{t('Allenamento')}</h1>
-          <Segmented label={t('Giorno')} value={draft.dayId} onChange={(id) => select(id, draft.week)} options={days.map((d) => ({ value: d.id, label: d.title }))} />
+          {dayPicker}
           {day.subtitle && <p className={day.id === BONUS_DAY_ID ? 'text-sm text-muted' : 'hidden text-sm text-muted sm:block'}>{day.subtitle}</p>}
         </div>
         <div className="flex items-center gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
             <span className="shrink-0 text-sm text-muted">{t('Sett.')}</span>
-            <Segmented label={t('Settimana')} value={draft.week} onChange={(w) => select(draft.dayId, w)} options={weekOptions} />
+            {weekPicker}
           </div>
           <button
             type="button"
@@ -406,35 +458,49 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
             {hr ? <span className="tabular-nums">{bpm ?? '–'}</span> : <span className="hidden sm:inline">{t('Battito')}</span>}
           </button>
         </div>
-      </div>
+      </div>}
 
-      {!xl && <ExerciseList layout="row" exercises={shownExercises} sets={draft.sets} activeIndex={exIndex} onSelect={goTo} />}
+      {cells && (() => {
+        const bar = (
+          <div className="flex items-center gap-1.5">
+            <button type="button" onClick={() => setPlanOpen(true)} className="key inline-flex h-11 min-w-0 flex-1 items-center gap-1.5 px-4 text-[15px]" aria-label={t('Cambia giorno, settimana o esercizio')}>
+              <span className="min-w-0 truncate">{t('{day}, sett. {week}', { day: day.title, week: draft.week })}</span>
+              <ChevronDown className="ml-auto h-4 w-4 shrink-0" />
+            </button>
+            {hr && (
+              <button type="button" onClick={() => setHrOpen(true)} className="key inline-flex h-11 shrink-0 items-center gap-1 px-3 text-[15px] tabular-nums" aria-label={t('Frequenza cardiaca {bpm} battiti al minuto', { bpm: bpm ?? '' })}>
+                <Heart className="h-4 w-4 text-stop" />{bpm ?? '–'}
+              </button>
+            )}
+            {totals.anyDone && <Button variant="success" onClick={() => setFinishOpen(true)}>{t('Concludi')}</Button>}
+          </div>
+        );
+        return headerSlot ? createPortal(bar, headerSlot) : bar;
+      })()}
+      {cells && (
+        <CellPanel
+          ref={panel}
+          value={panelValue(plan, sets[setIndex])}
+          caption={plan.kind === 'carico' || plan.kind === 'tenuta' ? t('Carico in kg, {serie}', { serie: setLabel(sets, setIndex, true) }) : describePlan(plan) || shown.name}
+          short={plan.kind === 'carico' || plan.kind === 'tenuta' ? setLabel(sets, setIndex) : t('{n} di {total}', { n: exIndex + 1, total: day.exercises.length })}
+          exerciseName={shown.name}
+          groups={cellGroups}
+          activeGroup={exIndex}
+          activeCell={setIndex}
+          done={totals.done}
+          total={totals.total}
+          rest={rest && { key: rest.key, endAt: restEndAt, total: Math.max(rest.seconds, (restEndAt - rest.key) / 1000) }}
+          record={record}
+        />
+      )}
+      {cells && restTimer}
+
+      {!xl && !cells && <ExerciseList layout="row" exercises={shownExercises} sets={draft.sets} activeIndex={exIndex} onSelect={goTo} />}
 
       <div className={`grid gap-6 ${xl ? 'grid-cols-[15rem_minmax(0,1fr)_22rem]' : wide ? 'grid-cols-[minmax(0,1fr)_minmax(0,16rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]' : 'grid-cols-1'}`}>
         {xl && <ExerciseList layout="column" exercises={shownExercises} sets={draft.sets} activeIndex={exIndex} onSelect={goTo} />}
         {plan.kind === 'carico' || plan.kind === 'tenuta' ? (
-        <SetLogger
-          holds={plan.kind === 'tenuta'}
-          description={plan.kind === 'tenuta' ? describePlan(plan) : undefined}
-          exercise={shown}
-          week={draft.week}
-          sets={sets}
-          setIndex={setIndex}
-          lastTime={lastTime}
-          position={t('{n} di {total}', { n: exIndex + 1, total: day.exercises.length })}
-          restSlot={rest ? <RestTimer startKey={rest.key} seconds={rest.seconds} until={rest.endAt} onEnd={(endAt) => setMoved({ key: rest.key, endAt })} onClose={() => setRest(null)} /> : undefined}
-          onSelectSet={(i) => setDraft((d) => (d ? { ...d, setIndex: i } : d))}
-          onChange={updateSet}
-          onComplete={complete}
-          onAddSet={addSet}
-          onPrev={exIndex > 0 ? () => goTo(exIndex - 1) : undefined}
-          onNext={exIndex < day.exercises.length - 1 ? () => goTo(exIndex + 1) : undefined}
-          onToggleSides={plan.kind === 'carico' ? toggleSides : undefined}
-          noteSlot={noteSlot}
-          onSwap={canSwap ? () => setSwapOpen(true) : undefined}
-          swappedFrom={swap ? exercise.name : undefined}
-          onUndoSwap={swap && !sets.some((s) => s.completed) ? () => applySwap(null) : undefined}
-        />
+          cells ? <CellSetLogger {...logger} onLiveLoad={(kg) => panel.current?.live(kg)} /> : <SetLogger {...logger} restSlot={restTimer} />
         ) : (
           <ActivityLogger
             exercise={exercise}
@@ -464,7 +530,7 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
       </div>
 
       {/* Barra di fine allenamento */}
-      <div className="px-safe dual-fixed-right fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink side:bottom-0 side:left-56 side:pb-[env(safe-area-inset-bottom)]">
+      {!cells && <div className="px-safe dual-fixed-right fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink side:bottom-0 side:left-56 side:pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">{t('{done} di {total} serie', { done: totals.done, total: totals.total })}</p>
@@ -476,7 +542,16 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
             {t('Concludi')}
           </Button>
         </div>
-      </div>
+      </div>}
+
+      <Sheet open={cells && planOpen} onClose={() => setPlanOpen(false)} title={t('Allenamento')}>
+        <div className="space-y-4">
+          <div className="space-y-1.5"><p className="text-sm text-muted">{t('Giorno')}</p>{dayPicker}{day.subtitle && <p className="text-sm text-muted">{day.subtitle}</p>}</div>
+          <div className="space-y-1.5"><p className="text-sm text-muted">{t('Settimana')}</p>{weekPicker}</div>
+          <ExerciseList layout="column" exercises={shownExercises} sets={draft.sets} activeIndex={exIndex} onSelect={(i) => { goTo(i); setPlanOpen(false); }} />
+          <Button block icon={<Heart className={`h-5 w-5 ${hr ? 'text-stop' : ''}`} />} onClick={() => { setPlanOpen(false); setHrOpen(true); }}>{t('Collega sensore cardio')}</Button>
+        </div>
+      </Sheet>
 
       <SwapPicker
         open={swapOpen}
@@ -547,3 +622,13 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
 
 /** Recupero deciso dalla notifica o dall'orologio; null se è già finito o saltato. */
 const restFrom = (r: RestChange) => (r.endAt > Date.now() ? { key: Date.now(), seconds: r.seconds, endAt: r.endAt } : null);
+
+/** Il numero grande del tema Caselle: carico, secondi della tenuta, durata o distanza. */
+function panelValue(plan: ActivityPlan, set: SetLog | undefined): string {
+  if (!set) return '-';
+  if (plan.kind === 'carico' || (plan.kind === 'tenuta' && set.weightKg)) return cellNumber(set.weightKg);
+  if (plan.kind === 'tenuta') return String(set.durationSec ?? 0);
+  if (set.durationSec) return cellClock(set.durationSec);
+  if (set.distanceM) return plan.kind === 'nuoto' ? String(set.distanceM) : cellNumber(set.distanceM / 1000);
+  return '-';
+}

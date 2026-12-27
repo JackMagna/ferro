@@ -17,7 +17,10 @@ import android.view.Window;
 import android.webkit.WebView;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import it.irontrack.app.R;
@@ -76,14 +79,28 @@ public final class StartScreen {
         int size = Math.round(96 * activity.getResources().getDisplayMetrics().density);
         cover.setLayerSize(1, size, size);
         cover.setLayerGravity(1, Gravity.CENTER);
+        centerLogo(decor, cover);
         cover.setBounds(0, 0, decor.getWidth(), decor.getHeight());
-        View.OnLayoutChangeListener fit = (v, l, t, r, b, ol, ot, or, ob) -> cover.setBounds(0, 0, r - l, b - t);
+        View.OnLayoutChangeListener fit = (v, l, t, r, b, ol, ot, or, ob) -> {
+            centerLogo(decor, cover);
+            cover.setBounds(0, 0, r - l, b - t);
+        };
         decor.addOnLayoutChangeListener(fit);
         decor.getOverlay().add(cover);
         removeCover = () -> {
             decor.removeOnLayoutChangeListener(fit);
             decor.getOverlay().remove(cover);
         };
+    }
+
+    /** Fino ad Android 11 il sistema centra il logo tra le due barre, non su tutto lo schermo: senza questo il logo salterebbe. */
+    private static void centerLogo(View decor, LayerDrawable cover) {
+        if (Build.VERSION.SDK_INT >= 31) return;
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(decor);
+        if (insets == null) return;
+        Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+        cover.setLayerInsetTop(1, bars.top);
+        cover.setLayerInsetBottom(1, bars.bottom);
     }
 
     /** La pagina è pronta: si aspetta solo che la WebView abbia qualcosa da disegnare. */

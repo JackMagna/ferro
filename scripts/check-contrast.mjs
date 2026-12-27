@@ -10,6 +10,8 @@ const override = (sel) => {
   return m ? vars(m[1]) : {};
 };
 const combos = {
+  'caselle scuro': { ...base, ...override('html[data-theme="caselle"][data-mode="dark"]') },
+  'caselle chiaro': { ...base, ...override('html[data-theme="caselle"][data-mode="light"]') },
   'classico scuro': base,
   'classico chiaro': { ...base, ...override('html[data-theme="classico"][data-mode="light"]') },
   'grafite scuro': { ...base, ...override('html[data-theme="grafite"][data-mode="dark"]') },
@@ -20,7 +22,7 @@ const combos = {
 
 // Ferro Plus: ogni colore d'accento sopra ogni tema
 for (const accent of ['oceano', 'viola', 'rosa', 'turchese']) {
-  for (const name of ['classico', 'grafite', 'brace']) {
+  for (const name of ['caselle', 'classico', 'grafite', 'brace']) {
     for (const [mode, label] of [['dark', 'scuro'], ['light', 'chiaro']]) {
       const own = override(`html[data-accent="${accent}"][data-mode="${mode}"]`);
       if (!Object.keys(own).length) throw new Error(`Colore ${accent} mancante in index.css`);

@@ -83,13 +83,15 @@ export function AppShell({ tab, onTab, accountLabel, onAccount, children }: Prop
       </aside>
 
       {/* Testata da telefono e tablet */}
-      <header className="pt-safe px-safe sticky top-0 z-30 border-b border-line bg-ink side:hidden">
+      <header className="app-header pt-safe px-safe sticky top-0 z-30 border-b border-line bg-ink side:hidden">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <div className="flex items-center gap-2">
-            <Logo className="h-7 w-7" />
-            <span className="font-display text-xl font-bold">Ferro</span>
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <Logo className="h-7 w-7 shrink-0" />
+            {/* nel tema Caselle qui Allenamento mette giorno, settimana e Concludi (WorkoutScreen), al posto del nome */}
+            <div id="header-slot" className="peer hidden min-w-0 flex-1 has-[*]:block" />
+            <span className="font-display text-xl font-bold peer-has-[*]:hidden">Ferro</span>
           </div>
-          <button type="button" data-tour="account" onClick={onAccount} className="inline-flex h-11 max-w-[55%] items-center gap-2 rounded-xl px-3 text-sm text-muted hover:text-chalk" aria-label={t('Account e impostazioni')}>
+          <button type="button" data-tour="account" onClick={onAccount} className="header-account inline-flex h-11 max-w-[55%] shrink-0 items-center gap-2 rounded-xl px-3 text-sm text-muted hover:text-chalk" aria-label={t('Account e impostazioni')}>
             <span className="truncate">{accountLabel}</span>
             <UserRound className="h-5 w-5 shrink-0" />
           </button>
@@ -107,7 +109,7 @@ export function AppShell({ tab, onTab, accountLabel, onAccount, children }: Prop
       </div>
 
       {/* Barra in basso da telefono e tablet */}
-      <nav aria-label={t('Sezioni')} className="pb-safe px-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel side:hidden">
+      <nav aria-label={t('Sezioni')} className="app-nav pb-safe px-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel side:hidden">
         <ul ref={tabs} className="mx-auto grid h-16 max-w-xl grid-cols-5">
           {TABS.map(({ id, label, icon: Icon }) => (
             <li key={id}>
@@ -118,7 +120,7 @@ export function AppShell({ tab, onTab, accountLabel, onAccount, children }: Prop
                 aria-current={active === id ? 'page' : undefined}
                 className={`flex h-full w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors duration-200 ${active === id ? 'text-chalk' : 'text-faint'}`}
               >
-                <Icon className={`h-6 w-6 ${active === id ? 'text-plate' : ''}`} />
+                <span className="nav-mark"><Icon className={`h-6 w-6 ${active === id ? 'text-plate' : ''}`} /></span>
                 {label}
               </button>
             </li>

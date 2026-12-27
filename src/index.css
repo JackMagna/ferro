@@ -149,6 +149,56 @@ html[data-theme="brace"][data-mode="light"] {
   --color-body: #cfccc4;
 }
 
+/* Caselle: grigi caldi, superfici piene senza bordi; l'arancione solo per la serie da fare, i record e la fine del recupero */
+html[data-theme="caselle"] {
+  --font-sans: "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-sans);
+  --font-num: var(--font-sans);
+  --font-live: var(--font-sans);
+  --font-label: var(--font-sans);
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+  --radius-card: 28px;
+}
+html[data-theme="caselle"][data-mode="dark"] {
+  --color-ink: #0f0e0d;
+  --color-panel: #1b1917;
+  --color-raised: #2c2926;
+  --color-line: #2c2926;
+  --color-chalk: #f5f2ed;
+  --color-muted: #aca59c;
+  --color-faint: #958e85;
+  --color-plate: #ff5a1f;
+  --color-plate-ink: #1c0e07;
+  --color-plate-text: #ff7d4c;
+  --color-go: #f5f2ed;
+  --color-go-ink: #1b1917;
+  --color-stop: #ff8f80;
+  --color-body: #3b3632;
+  --cell-display: #1b1917;
+  --cell-spent: #3b3632;
+}
+html[data-theme="caselle"][data-mode="light"] {
+  --color-ink: #dcd8d2;
+  --color-panel: #e9e6e1;
+  --color-raised: #cfcac3;
+  --color-line: #cfcac3;
+  --color-chalk: #2a2522;
+  --color-muted: #4f4841;
+  --color-faint: #5a534c;
+  --color-plate: #ff5a1f;
+  --color-plate-ink: #1c0e07;
+  --color-plate-text: #8f2e08;
+  --color-go: #2a2522;
+  --color-go-ink: #f9f8f6;
+  --color-stop: #9c2418;
+  --color-body: #bdb6ac;
+  --cell-display: #f9f8f6;
+  --cell-spent: #d3cec6;
+}
+
 /* ---------- Ferro Plus: colore d'accento e cifre a scelta, sopra ogni tema (src/lib/theme.ts) ---------- */
 html[data-accent="oceano"][data-mode="dark"] {
   --color-plate: #5ab0ff;
@@ -298,6 +348,123 @@ html[data-theme="brace"] [class*="shadow-2xl"] {
   box-shadow: 0 2px 4px color-mix(in srgb, var(--color-plate) 12%, transparent), 0 18px 40px -16px color-mix(in srgb, var(--color-plate) 35%, transparent);
 }
 
+/* ---------- Caselle: forme e movimenti (Material 3 Expressive), vedi anche components/workout/Cell*.tsx ---------- */
+html[data-theme="caselle"] .font-display { letter-spacing: -0.015em; }
+html[data-theme="caselle"] .card { border-color: transparent; }
+html[data-theme="caselle"] .field { border-color: transparent; background: var(--cell-display); border-radius: 16px; }
+html[data-theme="caselle"] .field:focus { border-color: var(--color-chalk); }
+html[data-theme="caselle"] [class*="shadow-"] { box-shadow: none; }
+html[data-theme="caselle"] .app-header,
+html[data-theme="caselle"] .app-nav { background: var(--color-ink); border-color: transparent; }
+html[data-theme="caselle"] #header-slot:not(:empty) ~ * { display: none; }
+html[data-theme="caselle"] .app-header:has(#header-slot > *) .header-account { padding: 0 6px; }
+html[data-theme="caselle"] .app-header:has(#header-slot > *) .header-account > span {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* pulsanti a pastiglia che, sotto il dito, diventano più squadrati */
+html[data-theme="caselle"] .btn { border-radius: 28px; border-color: transparent; }
+html[data-theme="caselle"] .btn,
+html[data-theme="caselle"] .key { transition: border-radius var(--spring-fast-ms) var(--spring-fast), background-color 180ms var(--ease-effects), color 180ms var(--ease-effects); }
+html[data-theme="caselle"] .btn:active,
+html[data-theme="caselle"] .key:active { border-radius: 12px; }
+html[data-theme="caselle"] .key { border-radius: 24px; border-color: transparent; background: var(--color-raised); color: var(--color-chalk); font-weight: 600; }
+html[data-theme="caselle"] #header-slot .key { background: var(--color-panel); }
+html[data-theme="caselle"] .tile { border-radius: 28px; background: var(--color-panel); }
+html[data-theme="caselle"] .stepper .key:not(.h-12) { width: 34%; }
+html[data-theme="caselle"] .segmented-pill { border-radius: 999px; }
+html[data-theme="caselle"] .segmented { border-radius: 999px; background: var(--color-raised); }
+html[data-theme="caselle"] .segmented > button { border-radius: 999px; }
+
+/* sezione aperta: pastiglia dietro l'icona */
+html[data-theme="caselle"] .app-nav button { font-size: 11.5px; font-weight: 500; }
+html[data-theme="caselle"] .app-nav [aria-current="page"] { font-weight: 600; }
+html[data-theme="caselle"] .nav-mark { display: grid; place-items: center; width: 52px; height: 28px; border-radius: 14px; transition: background-color 200ms var(--ease-effects); }
+html[data-theme="caselle"] .nav-mark svg { width: 21px; height: 21px; color: inherit; }
+html[data-theme="caselle"] [aria-current="page"] .nav-mark { background: var(--color-raised); }
+
+/* riquadro in alto: una casella per serie, che si uniscono quando l'esercizio è finito */
+.cell-group { display: flex; flex: 1 1 0; gap: 2px; transition: gap var(--spring-normal-ms) var(--spring-normal); }
+.cell-group i { flex: 1; border-radius: 2.5px; background: var(--cell-spent); transition: background-color 180ms var(--ease-effects); }
+.cell-group i[data-state="done"] { background: var(--color-chalk); }
+.cell-group i[data-state="now"] { background: var(--color-plate); }
+.cell-group[data-full] { gap: 0; }
+.cell-group[data-full] i { border-radius: 0; }
+.cell-group[data-full] i:first-child { border-radius: 4px 0 0 4px; }
+.cell-group[data-full] i:last-child { border-radius: 0 4px 4px 0; }
+.cell-group[data-full] i:only-child { border-radius: 4px; }
+.cell-fly { position: fixed; left: 0; top: 0; z-index: 45; width: 18px; height: 18px; border-radius: 4px; background: var(--color-plate); pointer-events: none; will-change: transform; }
+
+/* gruppo di tasti: chi è premuto si allarga e i vicini cedono spazio */
+.cell-keys { display: flex; gap: 8px; }
+.cell-keys > button {
+  flex: 1 1 0; height: 56px; border-radius: 28px; display: grid; place-items: center; font-weight: 600;
+  background: var(--color-raised); color: var(--color-chalk);
+  transition: flex-grow var(--spring-fast-ms) var(--spring-fast), border-radius var(--spring-fast-ms) var(--spring-fast);
+}
+.cell-keys > button:active { flex-grow: 1.22; border-radius: 14px; }
+
+.cell-sets { display: flex; flex: 1; gap: 4px; min-width: 0; overflow-x: auto; }
+.cell-sets > button {
+  flex: 1 0 4.1rem; height: 64px; padding: 0 6px; border-radius: 12px; font-size: 15px; font-weight: 600; line-height: 1.25;
+  background: var(--color-panel); color: var(--color-chalk);
+  transition: flex-grow var(--spring-fast-ms) var(--spring-fast), border-radius var(--spring-fast-ms) var(--spring-fast), background-color 180ms var(--ease-effects), color 180ms var(--ease-effects);
+}
+.cell-sets > button:first-child { border-radius: 28px 12px 12px 28px; }
+.cell-sets > button:last-child { border-radius: 12px 28px 28px 12px; }
+.cell-sets > button[aria-selected="true"] { border-radius: 28px; flex-grow: 1.25; }
+.cell-sets > button:active { border-radius: 10px; }
+.cell-sets small { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--color-muted); }
+.cell-sets > [data-state] small { color: inherit; }
+.cell-sets > [data-state="done"] { background: var(--color-chalk); color: var(--color-panel); }
+.cell-sets > [data-state="active"] { background: var(--color-plate); color: var(--color-plate-ink); }
+.cell-sets > [data-state="done"][aria-selected="true"] { box-shadow: inset 0 0 0 3px var(--color-plate); }
+.cell-sets svg { width: 0; height: 15px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; stroke-dashoffset: 22; transition: width var(--spring-normal-ms) var(--spring-normal), stroke-dashoffset 260ms 90ms cubic-bezier(0.3, 0, 0.2, 1); }
+.cell-sets [data-state="done"] svg { width: 15px; margin-right: 3px; stroke-dashoffset: 0; }
+
+/* striscia del carico */
+.cell-wheel { position: relative; height: 76px; overflow: hidden; touch-action: pan-y; cursor: grab; outline-offset: -4px; border-radius: 8px; user-select: none; }
+.cell-wheel:active { cursor: grabbing; }
+.cell-wheel > span {
+  position: absolute; left: 50%; top: 6px; width: 70px; height: 64px; margin-left: -35px; border-radius: 10px;
+  display: grid; place-items: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; will-change: transform;
+  background: var(--cell-display); color: color-mix(in srgb, var(--color-chalk) var(--near, 0%), var(--color-muted));
+}
+html[data-mode="dark"] .cell-wheel > span { background: var(--color-raised); }
+.cell-wheel::after { content: ""; position: absolute; left: 50%; top: 2px; width: 80px; height: 72px; margin-left: -40px; border: 3px solid var(--color-chalk); border-radius: 16px; pointer-events: none; }
+.cell-wheel-input {
+  position: absolute; left: 50%; top: 2px; width: 112px; height: 72px; margin-left: -56px; border: 3px solid var(--color-chalk); border-radius: 16px;
+  background: var(--color-panel); color: var(--color-chalk); text-align: center; font-size: 24px; font-weight: 700; outline: none; opacity: 0; pointer-events: none;
+}
+.cell-wheel-input:focus { opacity: 1; pointer-events: auto; }
+
+/* azione principale, sempre in vista sopra la barra delle sezioni */
+.cell-dock,
+html[data-theme="caselle"] .dock-sticky {
+  position: sticky; z-index: 25; bottom: calc(env(safe-area-inset-bottom) + 4rem); margin-inline: -1rem; padding: 10px 12px 6px; background: linear-gradient(to top, var(--color-ink) 82%, transparent);
+}
+@media (min-width: 44rem) and (min-height: 30rem) {
+  .cell-dock,
+  html[data-theme="caselle"] .dock-sticky { bottom: env(safe-area-inset-bottom); }
+}
+@media (max-height: 500px) {
+  .cell-dock,
+  html[data-theme="caselle"] .dock-sticky { position: static; }
+}
+.cell-go,
+html[data-theme="caselle"] .dock-sticky .btn {
+  display: flex; width: 100%; height: 72px; align-items: center; justify-content: center; gap: 8px; border-radius: 36px; font-size: 20px; font-weight: 700;
+  transition: border-radius var(--spring-fast-ms) var(--spring-fast), background-color 180ms var(--ease-effects), color 180ms var(--ease-effects);
+}
+.cell-go { background: var(--color-plate); color: var(--color-plate-ink); }
+.cell-go[data-state="next"] { background: var(--color-chalk); color: var(--color-panel); }
+.cell-go:active,
+html[data-theme="caselle"] .dock-sticky .btn:active { border-radius: 18px; }
+@media (max-height: 740px) {
+  .cell-go,
+  html[data-theme="caselle"] .dock-sticky .btn { height: 60px; }
+}
+
 /* Cifre di Ferro Plus: ogni carattere ha il suo peso (Doto esiste solo a 800) */
 html[data-digits] .num,
 html[data-digits] .num-live { font-weight: 700; letter-spacing: 0; }
@@ -312,7 +479,8 @@ html[data-digits="led"] .num-live { font-weight: 800; letter-spacing: 0.02em; }
 }
 /* Icone: Classico tratto pieno e spigoli vivi; Grafite tratto sottile come un display; Brace tratto pieno e arrotondato */
 html[data-theme="grafite"] { --icon-stroke: 1.5; }
-html[data-theme="brace"] { --icon-cap: round; --icon-join: round; }
+html[data-theme="brace"],
+html[data-theme="caselle"] { --icon-cap: round; --icon-join: round; }
 .fi,
 .lucide {
   stroke-width: var(--icon-stroke);

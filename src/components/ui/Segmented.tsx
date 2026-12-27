@@ -30,7 +30,7 @@ export function Segmented<T extends string | number>({
     return () => watch.disconnect();
   }, [row, value, options.length]);
   return (
-    <div ref={row} role="radiogroup" aria-label={label} className={`no-scrollbar relative flex gap-1 overflow-x-auto rounded-xl bg-ink p-1 ${className}`}>
+    <div ref={row} role="radiogroup" aria-label={label} className={`segmented no-scrollbar relative flex gap-1 overflow-x-auto rounded-xl bg-ink p-1 ${className}`}>
       <span ref={pill} aria-hidden="true" className="segmented-pill absolute bottom-1 left-0 top-1 rounded-lg bg-chalk opacity-0" />
       {options.map((o) => {
         const active = o.value === value;

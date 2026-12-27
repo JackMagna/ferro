@@ -13,15 +13,15 @@
           var p = JSON.parse(localStorage.getItem('irontrack:theme') || '{}');
           var old = { attuale: 'classico', nothing: 'grafite', ibrido: 'brace' };
           var t = old[p.theme] || p.theme;
-          t = ['classico', 'grafite', 'brace'].indexOf(t) >= 0 ? t : 'classico';
+          t = ['caselle', 'classico', 'grafite', 'brace'].indexOf(t) >= 0 ? t : 'caselle';
           var m = p.mode === 'dark' || p.mode === 'light' ? p.mode : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-          var bar = { classico: ['#1a1c1f', '#f3f0e8'], grafite: ['#000000', '#ffffff'], brace: ['#0e0e10', '#f1f0ec'] };
+          var bar = { caselle: ['#0f0e0d', '#dcd8d2'], classico: ['#1a1c1f', '#f3f0e8'], grafite: ['#000000', '#ffffff'], brace: ['#0e0e10', '#f1f0ec'] };
           document.documentElement.setAttribute('data-theme', t);
           document.documentElement.setAttribute('data-mode', m);
           // il fondo del tema c'è già mentre si scarica il CSS: niente lampo bianco
           document.documentElement.style.backgroundColor = bar[t][m === 'dark' ? 0 : 1];
           document.querySelector('meta[name="theme-color"]').setAttribute('content', bar[t][m === 'dark' ? 0 : 1]);
-          var v = t === 'grafite' ? 'grafite-' + m : t;
+          var v = t === 'grafite' ? 'grafite-' + m : t === 'caselle' ? 'brace' : t;
           // Ferro Plus: colore e cifre scelti
           if (localStorage.getItem('irontrack:plus') === 'true') {
             var s = JSON.parse(localStorage.getItem('irontrack:plus-style') || '{}');

@@ -4,9 +4,15 @@ import type { WorkoutSession } from '../../types';
 // Come i plugin di Capacitor sul telefono: un Proxy che risponde a qualsiasi nome, anche «then».
 const calls = vi.hoisted(() => [] as string[]);
 const beats = vi.hoisted(() => ({ list: [] as { value: number; startDate: string }[] }));
+vi.mock('@capacitor/core', async (original) => ({
+  ...(await original<typeof import('@capacitor/core')>()),
+  Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }
+}));
 vi.mock('@capgo/capacitor-health', () => {
   const methods: Record<string, (o?: { dataType?: string; limit?: number }) => unknown> = {
     openHealthConnectSettings: () => undefined,
+    // su Android 11 senza Health Connect il plugin risponde così, in inglese
+    isAvailable: () => ({ available: false, reason: 'Health Connect needs an update.' }),
     saveSample: () => undefined,
     // come il plugin vero: dal più recente, tagliati a `limit` (0 = tutti)
     readSamples: (o) => o?.dataType === 'heartRate'
@@ -24,7 +30,7 @@ vi.mock('@capgo/capacitor-health', () => {
   return { Health };
 });
 
-import { openHealthConnectSettings, readActiveCalories, readBody, readHeartRate, writeWater } from '../../services/healthConnect';
+import { connectHealthConnect, openHealthConnectSettings, readActiveCalories, readBody, readHeartRate, writeWater } from '../../services/healthConnect';
 
 describe('plugin Health Connect', () => {
   beforeEach(() => { calls.length = 0; });
@@ -44,5 +50,10 @@ describe('plugin Health Connect', () => {
     beats.list = Array.from({ length: 3600 }, (_, i) => ({ value: i < 1800 ? 100 : 140, startDate: new Date(startedAt + i * 1000).toISOString() }));
     const hr = await readHeartRate({ startedAt, endedAt: startedAt + 3_600_000 } as WorkoutSession);
     expect(hr).toEqual({ avg: 120, max: 140, last: startedAt + 3_599_000 });
+  });
+
+  it('senza Health Connect spiega cosa fare, nella lingua dell\'app', async () => {
+    await expect(connectHealthConnect()).rejects.toThrow('Installalo o aggiornalo dal Play Store');
+    expect(calls).not.toContain('requestAuthorization');
   });
 });

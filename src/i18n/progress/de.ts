@@ -280,7 +280,7 @@ const de: Record<string, string> = {
   "Foglio non trovato. Controlla il link o l'ID del foglio.": "Blatt nicht gefunden. Prüfe den Link oder die ID des Blatts.",
   "Errore Google Sheets ({stato}): {motivo}": "Google-Sheets-Fehler ({stato}): {motivo}",
   "Health Connect è disponibile solo nell'app Android, non dal sito.": "Health Connect gibt es nur in der Android-App, nicht auf der Website.",
-  "Health Connect non è disponibile. Installalo dal Play Store (“Health Connect by Android”).": "Health Connect ist nicht verfügbar. Installiere es aus dem Play Store („Health Connect by Android“).",
+  "Health Connect manca o va aggiornato. Installalo o aggiornalo dal Play Store (“Health Connect by Android”).": "Health Connect fehlt oder muss aktualisiert werden. Installiere oder aktualisiere es über den Play Store („Health Connect by Android“).",
   "Non hai concesso nessun permesso di lettura. Riprova e consenti l'accesso a peso e frequenza cardiaca.": "Du hast keine Leseberechtigung erteilt. Versuche es erneut und erlaube den Zugriff auf Gewicht und Herzfrequenz.",
   "Aggiorna l'app Android di Ferro per salvare gli allenamenti in Health Connect.": "Aktualisiere die Ferro-Android-App, um Trainings in Health Connect zu speichern.",
   "L'import dall'orologio funziona solo nell'app Android, con Health Connect.": "Der Import von der Uhr funktioniert nur in der Android-App, mit Health Connect.",

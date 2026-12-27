@@ -28,12 +28,9 @@ public class FerroLookPlugin extends Plugin {
         });
     }
 
-    /** Prima schermata pronta: si toglie quella di avvio. */
+    /** Prima schermata pronta: si toglie quella di avvio, e si risponde quando è tolta. */
     @PluginMethod
     public void ready(PluginCall call) {
-        getActivity().runOnUiThread(() -> {
-            StartScreen.ready(getActivity(), getBridge().getWebView());
-            call.resolve();
-        });
+        getActivity().runOnUiThread(() -> StartScreen.ready(getActivity(), getBridge().getWebView(), call::resolve));
     }
 }

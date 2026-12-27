@@ -1,5 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { hapticDuration, hapticSteps, isAlert, isLight, webPattern, type HapticName } from '../lib/haptics';
+import { countSteps, hapticDuration, hapticSteps, isAlert, isLight, webPattern, type HapticName, type HapticStep } from '../lib/haptics';
 import { getFeedback } from '../lib/sound';
 
 /** Plugin nativo scritto in native/android (haptics/FerroHapticsPlugin.java), presente solo nell'app Android. */
@@ -31,8 +31,18 @@ export function haptic(name: HapticName, level = 0) {
   if (isLight(name) && now < busyUntil) return;
   const steps = hapticSteps(name, level);
   if (!isLight(name)) busyUntil = now + hapticDuration(steps);
+  play(steps, isAlert(name));
+}
+
+/** Gli scatti di un numero che conta: un solo disegno, così restano a tempo. `at` = ms di ogni numero. */
+export function hapticCount(at: readonly number[]) {
+  if (!at.length || !getFeedback().vibration || Date.now() < busyUntil) return;
+  play(countSteps(at), false);
+}
+
+function play(steps: readonly HapticStep[], alert: boolean) {
   if (hasNative()) {
-    void plugin.play({ timings: steps.map(([ms]) => ms), amplitudes: steps.map(([, a]) => a), alert: isAlert(name) }).catch(() => undefined);
+    void plugin.play({ timings: steps.map(([ms]) => ms), amplitudes: steps.map(([, a]) => a), alert: alert }).catch(() => undefined);
     return;
   }
   try {

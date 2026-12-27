@@ -117,8 +117,6 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
         {lastSummary && <p className="text-sm text-muted">{t('Ultima volta:')} <span className="tabular-nums text-chalk/80">{lastSummary}</span></p>}
       </header>
 
-      {noteSlot}
-
       <div ref={tabs} role="tablist" aria-label={t('Serie')} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {sets.map((s, i) => (
           <button
@@ -154,6 +152,9 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
           {t('Per lato (sinistro e destro)')}
         </button>
       )}
+
+      {/* dopo le serie: sui telefoni bassi il pulsante fisso, all'apertura, copriva le caselle */}
+      {noteSlot}
 
       {current && (
         <div className="contents space-y-3">

@@ -7,6 +7,7 @@ import { LICENSES_URL, PRIVACY_URL } from '../../lib/links';
 import { authLog, authLogText } from '../../lib/authProbe';
 import { t } from '../../lib/i18n';
 import { animateSpring } from '../../lib/motion';
+import { shown } from '../../services/look';
 
 interface Props {
   onLogin: () => void;
@@ -26,7 +27,10 @@ export function Welcome({ onLogin, onGuest, onEmailDone, busy }: Props) {
     const r = el.getBoundingClientRect();
     const x = window.innerWidth / 2 - (r.left + r.width / 2);
     const y = window.innerHeight / 2 - (r.top + r.height / 2);
-    animateSpring(el, [{ transform: `translate(${x}px, ${y}px) scale(${96 / r.width})` }, { transform: 'none' }], 'normal', { duration: 620, delay: 80 });
+    const flight = animateSpring(el, [{ transform: `translate(${x}px, ${y}px) scale(${96 / r.width})` }, { transform: 'none' }], 'normal', { duration: 620, delay: 80 });
+    flight?.pause();
+    void shown.then(() => flight?.play());
+    return () => flight?.cancel();
   }, []);
   return (
     <div className="pt-safe pb-safe flex min-h-dvh items-center justify-center px-5 py-10">

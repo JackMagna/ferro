@@ -142,7 +142,7 @@ export function BlockResultCard({ block, result, onChange }: { block: ProgramBlo
       {kind === 'tempo' && (
         <div className="space-y-3">
           <NumberStepper label={t('Tempo')} unit="min" value={minutes} steps={[1]} size="lg" onChange={(v) => set({ timeSec: v * 60 + seconds })} />
-          <NumberStepper label={t('Secondi')} unit="s" value={seconds} steps={[1, 10]} size="lg" onChange={(v) => set({ timeSec: minutes * 60 + Math.min(59, v) })} />
+          <NumberStepper label={t('Secondi')} unit="s" value={seconds} max={59} steps={[1, 10]} size="lg" onChange={(v) => set({ timeSec: minutes * 60 + Math.min(59, v) })} />
         </div>
       )}
       {kind === 'rip' && <NumberStepper label={t('Ripetizioni totali')} unit={t('rip')} value={r.reps ?? 0} steps={[1, 5]} size="lg" onChange={(v) => set({ reps: v })} />}

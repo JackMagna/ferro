@@ -367,6 +367,8 @@ html[data-theme="brace"] { --icon-cap: round; --icon-join: round; }
 .roll-up { animation: roll-up var(--spring-normal-ms) var(--spring-normal); }
 .roll-down { animation: roll-down var(--spring-normal-ms) var(--spring-normal); }
 
+html[data-hold] *, html[data-hold] *::before, html[data-hold] *::after { animation-play-state: paused !important; }
+
 /* Avvisi in alto e prima schermata */
 @keyframes toast-in { from { transform: translateY(-130%); opacity: 0; } }
 @keyframes toast-out { to { transform: translateY(-40%); opacity: 0; } }

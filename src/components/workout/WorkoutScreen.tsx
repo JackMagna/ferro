@@ -464,7 +464,7 @@ export function WorkoutScreen({ program, sessions, onFinish, onEditProgram, onLi
       </div>
 
       {/* Barra di fine allenamento */}
-      <div className="px-safe dual-fixed-right fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink/95 backdrop-blur side:bottom-0 side:left-56 side:pb-[env(safe-area-inset-bottom)]">
+      <div className="px-safe dual-fixed-right fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-30 border-t border-line bg-ink side:bottom-0 side:left-56 side:pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">{t('{done} di {total} serie', { done: totals.done, total: totals.total })}</p>

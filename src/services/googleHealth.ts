@@ -136,7 +136,7 @@ export function exerciseDataPoint(session: WorkoutSession, weightKg?: number) {
     exercise: {
       interval: { startTime: new Date(start).toISOString(), startUtcOffset: offsetSeconds(start), endTime: new Date(end).toISOString(), endUtcOffset: offsetSeconds(end) },
       exerciseType: 'STRENGTH_TRAINING',
-      displayName: session.dayTitle || 'Allenamento',
+      displayName: session.dayTitle || t('Allenamento'),
       activeDuration: `${seconds}s`,
       notes: workoutNotes(session),
       metricsSummary: {

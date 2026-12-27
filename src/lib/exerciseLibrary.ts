@@ -36,7 +36,7 @@ export function loadLibrary(): Promise<LibraryExercise[]> {
   if (!loading) {
     loading = fetch(`${import.meta.env.BASE_URL}data/exercises.json`)
       .then((r) => {
-        if (!r.ok) throw new Error(`Libreria esercizi non disponibile (${r.status})`);
+        if (!r.ok) throw new Error(t('Libreria esercizi non disponibile ({stato})', { stato: r.status }));
         return r.json() as Promise<LibraryExercise[]>;
       })
       .catch((err) => {

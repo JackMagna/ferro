@@ -148,8 +148,8 @@ export function parsePrescription(raw: string | undefined | null): Prescription 
   const text = raw.trim().toUpperCase().replace(/×/g, 'X').replace(/\s+/g, ' ');
   // i carichi si tolgono per primi: «10-12 kg» non sono ripetizioni, «3x10x40» ha tre numeri
   const { rest: noLoad, load } = extractLoad(text);
-  const increaseWeight = /AUMENT|\+\s*PESO|(?:^|[^A-Z])UP(?![A-Z])/.test(text) || (load?.addKg ?? 0) > 0;
-  const { rest, extras } = extractExtras(noLoad.replace(/AUMENT[A-Z]*(?:\s*(?:DI\s*)?(?:PESO|CARICO))?|\+\s*PESO/g, ' '));
+  const increaseWeight = /AUMENT|(?:ADD|INCREASE)\s*(?:THE\s*)?(?:WEIGHT|LOAD)|SUBIR\s*PESO|AUGMENTER|GEWICHT\s*STEIGERN|\+\s*PESO|(?:^|[^A-Z])UP(?![A-Z])/.test(text) || (load?.addKg ?? 0) > 0;
+  const { rest, extras } = extractExtras(noLoad.replace(/AUMENT[A-Z]*(?:\s*(?:DI\s*)?(?:PESO|CARICO))?|(?:ADD|INCREASE)\s*(?:THE\s*)?(?:WEIGHT|LOAD)|SUBIR\s*PESO|AUGMENTER(?:\s*LA\s*CHARGE)?|GEWICHT\s*STEIGERN|\+\s*PESO/g, ' '));
   if (load) extras.load = load;
 
   // le parti si sommano: «2x15 + 1xMAX»; il «+» dentro «4x6+6» o «3x(10+10)» resta nella serie

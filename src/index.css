@@ -410,6 +410,7 @@ html[data-theme="caselle"] [aria-current="page"] .nav-mark { background: var(--c
   background: var(--color-raised); color: var(--color-chalk);
   transition: flex-grow var(--spring-fast-ms) var(--spring-fast), border-radius var(--spring-fast-ms) var(--spring-fast);
 }
+.cell-keys-low > button { height: 48px; }
 .cell-keys > button:active { flex-grow: 1.22; border-radius: 14px; }
 
 .cell-sets { display: flex; flex: 1; gap: 4px; min-width: 0; overflow-x: auto; }

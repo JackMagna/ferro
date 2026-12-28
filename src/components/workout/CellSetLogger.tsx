@@ -16,10 +16,12 @@ import { DropSets, SidesSwitch, lastTimeText, setAmount, type SetLoggerProps } f
 
 interface Props extends Omit<SetLoggerProps, 'restSlot'> {
   onLiveLoad: (kg: number | null) => void;
+  /** recupero in corso: i suoi tasti occupano una riga sopra l'esercizio */
+  resting: boolean;
 }
 
 /** Serie e carico nel tema Caselle: carico della serie e recupero stanno nel riquadro in alto (CellPanel). */
-export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, holds, description, onToggleSides, noteSlot, proposalSlot, onSwap, swappedFrom, onUndoSwap, onLiveLoad }: Props) {
+export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, holds, description, onToggleSides, noteSlot, proposalSlot, onSwap, swappedFrom, onUndoSwap, onLiveLoad, resting }: Props) {
   const current = sets[setIndex];
   const [step, setStep] = useState(() => getWeightStep(exercise.name));
   useEffect(() => {
@@ -28,6 +30,10 @@ export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSele
   const prescription = exercise.weeks[week];
   const p = exercisePrescription(exercise, week);
   const last = lastTimeText(lastTime, !!holds);
+  // Con i tasti del recupero resta una riga sola sotto la prescrizione, altrimenti «Completa serie» coprirebbe la striscia
+  // del carico. Fatta la prima serie il riscaldamento non serve più.
+  const showNote = !!exercise.note && !(resting && last);
+  const showWarmup = !!exercise.warmupNote && !sets.some((s) => s.completed) && !resting;
   const allDone = sets.length > 0 && sets.every((s) => s.completed);
   const tabs = useReveal<HTMLDivElement>('[aria-selected="true"]', `${exercise.id}|${setIndex}`);
 
@@ -78,8 +84,8 @@ export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSele
             {t('Recupero {time}', { time: exercise.restTimeSec >= 60 ? `${Math.round((exercise.restTimeSec / 60) * 10) / 10} min` : `${exercise.restTimeSec} s` })}
           </span>
         </p>
-        {exercise.note && <p className="mt-0.5 text-[15px] text-muted">{exercise.note}</p>}
-        {exercise.warmupNote && <p className="mt-0.5 text-[15px] text-muted">{t('Prima: {note}', { note: exercise.warmupNote })}</p>}
+        {showNote && <p className={`mt-0.5 text-[15px] text-muted ${resting ? 'truncate' : ''}`}>{exercise.note}</p>}
+        {showWarmup && <p className="mt-0.5 text-[15px] text-muted">{t('Prima: {note}', { note: exercise.warmupNote ?? '' })}</p>}
         {last && <p className="mt-0.5 text-[15px] text-muted">{t('Ultima volta:')} <span className="tabular-nums text-chalk">{last}</span></p>}
       </header>
 

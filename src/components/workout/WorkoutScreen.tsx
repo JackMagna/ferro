@@ -450,7 +450,7 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
   ) : undefined;
 
   return (
-    <div className={cells ? 'space-y-3 pb-4' : 'space-y-4 pb-28 sm:space-y-5 side:pb-24'}>
+    <div className={cells ? `space-y-3 pb-4 ${sidebar ? '' : '-mt-3'}` : 'space-y-4 pb-28 sm:space-y-5 side:pb-24'}>
       {/* Giorno, settimana, cardio */}
       {!cells && <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-2">
@@ -515,7 +515,7 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
       <div className={`grid gap-6 ${xl ? 'grid-cols-[15rem_minmax(0,1fr)_22rem]' : wide ? 'grid-cols-[minmax(0,1fr)_minmax(0,16rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]' : 'grid-cols-1'}`}>
         {xl && <ExerciseList layout="column" exercises={shownExercises} sets={draft.sets} activeIndex={exIndex} onSelect={goTo} />}
         {plan.kind === 'carico' || plan.kind === 'tenuta' ? (
-          cells ? <CellSetLogger {...logger} onLiveLoad={(kg) => panel.current?.live(kg)} /> : <SetLogger {...logger} restSlot={restTimer} />
+          cells ? <CellSetLogger {...logger} resting={!!rest} onLiveLoad={(kg) => panel.current?.live(kg)} /> : <SetLogger {...logger} restSlot={restTimer} />
         ) : (
           <ActivityLogger
             exercise={exercise}

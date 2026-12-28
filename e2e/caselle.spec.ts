@@ -143,3 +143,14 @@ test('mentre si scrivono le ripetizioni il campo resta in vista', async ({ page 
   expect(box.y + box.height).toBeLessThanOrEqual(dock.y + 12);
   await page.setViewportSize(size);
 });
+
+test('durante il recupero la striscia del carico resta sopra «Completa serie»', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 800 });
+  await openGuest(page);
+  await page.getByRole('button', { name: 'Completa serie 1' }).click();
+  await expect(caption(page)).toHaveText('Recupero');
+  await page.waitForTimeout(800);
+  const strip = (await load(page).boundingBox())!;
+  const go = (await page.locator('.cell-go').boundingBox())!;
+  expect(strip.y + strip.height).toBeLessThanOrEqual(go.y);
+});

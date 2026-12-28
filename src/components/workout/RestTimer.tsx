@@ -181,7 +181,7 @@ export function RestTimer({ startKey, seconds, until, onClose, onEnd, controlsOn
     return (
       <div role="timer" aria-label={t('Recupero')}>
         <div ref={card}>
-          <div className="cell-keys">
+          <div className="cell-keys cell-keys-low">
             <button type="button" onClick={() => moveEnd((e) => Math.max(Date.now(), e - 15000))} aria-label={t('Togli 15 secondi')}>−15 s</button>
             <button type="button" onClick={() => moveEnd((e) => Math.max(Date.now(), e) + 30000)} aria-label={t('Aggiungi 30 secondi')}>+30 s</button>
             <button type="button" onClick={close} aria-label={t('Chiudi timer')}>{finished ? t('Chiudi') : t('Salta')}</button>

@@ -45,6 +45,11 @@ public final class StartScreen {
 
     /** Da chiamare in onCreate, dopo che la WebView esiste. */
     public static void hold(Activity activity, WebView web) {
+        // niente scurimento automatico del telefono: Ferro ha già i suoi temi chiaro e scuro
+        if (Build.VERSION.SDK_INT >= 29) {
+            activity.getWindow().getDecorView().setForceDarkAllowed(false);
+            if (web != null) web.setForceDarkAllowed(false);
+        }
         applySaved(activity, web);
         // Capacitor (SystemBars) mette in coda il fondo e le icone delle barre secondo il telefono: subito dopo si rimettono i nostri
         main.post(() -> applySaved(activity, web));

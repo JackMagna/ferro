@@ -71,6 +71,12 @@ if (!st.includes('android:windowBackground')) {
     '$1\n        <item name="android:windowBackground">@color/ferro_splash_background</item>'
   );
 }
+// Telefono in modalità scura e Ferro chiaro: alcuni telefoni (Xiaomi) scuriscono da soli l'app e rovinano i colori.
+// Ferro ha già i suoi temi; per la pagina lo dice anche StartScreen.
+if (!st.includes('forceDarkAllowed')) {
+  if (!st.includes('xmlns:tools=')) st = st.replace(/<resources\b/, '<resources xmlns:tools="http://schemas.android.com/tools"');
+  st = st.replace(/(<style name="AppTheme\.NoActionBar(?:Launch)?"[^>]*>)/g, '$1\n        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>');
+}
 writeFileSync(stylesPath, st);
 const widgets = [
   ['WorkoutWidget', 'ferro_widget_workout'],

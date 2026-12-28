@@ -602,9 +602,9 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
             [t('Volume'), `${formatKg(totals.volume)} kg`],
             [t('Durata'), draft.startedAt ? `${Math.max(1, Math.round((Date.now() - draft.startedAt) / 60000))} min` : '—']
           ].map(([k, v]) => (
-            <div key={k} className="rounded-2xl bg-ink p-3">
+            <div key={k} className="rounded-2xl bg-ink px-2.5 py-3">
               <dt className="text-sm text-muted">{k}</dt>
-              <dd className="num font-display text-2xl font-bold">{v}</dd>
+              <dd className="num whitespace-nowrap font-display text-xl font-bold">{v}</dd>
             </div>
           ))}
         </dl>

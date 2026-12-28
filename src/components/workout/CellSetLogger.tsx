@@ -11,6 +11,7 @@ import { Button } from '../ui/Button';
 import { Segmented } from '../ui/Segmented';
 import { NumberStepper } from './NumberStepper';
 import { LoadWheel } from './LoadWheel';
+import { CLOSED } from './CellPanel';
 import { DropSets, SidesSwitch, lastTimeText, setAmount, type SetLoggerProps } from './SetLogger';
 
 interface Props extends Omit<SetLoggerProps, 'restSlot'> {
@@ -37,6 +38,11 @@ export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSele
     const before = seen.current;
     seen.current = { position, id: exercise.id };
     if (before.id === exercise.id) return;
+    // pagina già scorsa: il titolo dell'esercizio nuovo resterebbe sotto il riquadro ristretto
+    const title = section.current?.getBoundingClientRect().top ?? 0;
+    const stick = document.querySelector<HTMLElement>('.cell-panel');
+    const room = stick && getComputedStyle(stick).position === 'sticky' ? (parseFloat(getComputedStyle(stick).top) || 0) + CLOSED + 28 : 0;
+    if (section.current?.offsetParent && title < room) window.scrollBy({ top: title - room });
     const from = parseInt(position, 10) < parseInt(before.position, 10) ? -30 : 30;
     // non l'intera sezione: dentro c'è il pulsante fisso
     section.current?.querySelectorAll('[data-turn]').forEach((el, i) => {

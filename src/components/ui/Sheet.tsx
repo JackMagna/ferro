@@ -15,6 +15,8 @@ interface SheetProps {
 }
 
 const CLOSE_MS = 180;
+/** Dopo la chiusura il secondo colpo di un doppio tocco non deve finire su ciò che sta sotto. */
+const SHIELD_MS = 300;
 
 /** Pannello dal basso su telefono, finestra centrata su schermi grandi. Entra con una molla, esce in fretta. */
 export function Sheet({ open, onClose, title, children, footer, size = 'md' }: SheetProps) {
@@ -59,13 +61,15 @@ export function Sheet({ open, onClose, title, children, footer, size = 'md' }: S
     }
     const fade = animate(backdropRef.current, [{ opacity: 1 }, { opacity: 0 }], { duration: CLOSE_MS, easing: 'linear', fill: 'forwards' });
     const exit = animate(panel, [{ transform: 'none', opacity: 1 }, { transform: away, opacity: phone ? 1 : 0 }], { duration: CLOSE_MS, easing: 'cubic-bezier(0.3, 0, 0.8, 0.15)', fill: 'forwards' });
-    const timer = setTimeout(() => setPresent(false), exit ? CLOSE_MS : 0);
+    const timer = setTimeout(() => setPresent(false), exit ? SHIELD_MS : 0);
     return () => { clearTimeout(timer); fade?.cancel(); exit?.cancel(); };
   }, [open, present]);
 
   if (!open && !present) return null;
 
   return createPortal(
+    <>
+    {!open && <div className="fixed inset-0 z-50" aria-hidden="true" />}
     <div inert={!open} aria-hidden={!open || undefined} className="px-safe dual-pane-right fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       <div ref={backdropRef} className="absolute inset-0 bg-black/60" onClick={onClose} aria-hidden="true" />
       <div
@@ -88,7 +92,8 @@ export function Sheet({ open, onClose, title, children, footer, size = 'md' }: S
         {shown.footer && <div className="pb-safe border-t border-line px-5 py-3">{shown.footer}</div>}
         {!shown.footer && <div className="pb-safe" />}
       </div>
-    </div>,
+    </div>
+    </>,
     document.body
   );
 }

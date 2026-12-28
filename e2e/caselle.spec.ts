@@ -96,3 +96,50 @@ test('chi preferisce un altro tema ritrova la schermata di prima', async ({ page
   await page.getByRole('button', { name: 'Completa serie 1' }).click();
   await expect(page.getByRole('timer')).toContainText('Recupero');
 });
+
+test('dito fermo sul +, tastiera chiusa con Indietro, titolo in vista cambiando esercizio', async ({ page }) => {
+  await openGuest(page);
+  const start = await kg(page);
+  const plus = page.getByRole('button', { name: 'Aggiungi 2,5 kg' });
+  await plus.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, 260));
+  await page.waitForTimeout(700);
+  const box = (await plus.boundingBox())!;
+  await page.mouse.move(box.x + 20, box.y + 20);
+  await page.mouse.down();
+  await expect.poll(() => kg(page)).toBeGreaterThanOrEqual(start + 7.5);
+  await page.mouse.up();
+
+  // la tastiera restringe la pagina; quando sparisce il numero scritto vale subito
+  const size = page.viewportSize()!;
+  await page.getByRole('button', { name: 'Scrivi' }).first().click();
+  await page.keyboard.type('57,5');
+  await page.setViewportSize({ ...size, height: size.height - 300 });
+  await page.waitForTimeout(200);
+  await page.setViewportSize(size);
+  await expect.poll(() => kg(page)).toBe(57.5);
+
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Successivo' }).click();
+  await page.waitForTimeout(700);
+  const title = (await page.locator('#exercise-title').boundingBox())!;
+  const dock = await page.locator('.app-header').evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(title.y).toBeGreaterThanOrEqual(dock + 64);
+});
+
+test('mentre si scrivono le ripetizioni il campo resta in vista', async ({ page }) => {
+  await openGuest(page);
+  const reps = page.locator('.stepper input').first();
+  // come sul telefono: la tastiera restringe la pagina con il campo appena sopra il bordo
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await page.waitForTimeout(700);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ ...size, height: size.height - 300 });
+  await page.locator('.stepper').first().getByRole('button', { name: 'Scrivi' }).click();
+  await page.waitForTimeout(600);
+  const box = (await reps.boundingBox())!;
+  const dock = (await page.locator('.cell-dock').boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(dock.y + 12);
+  await page.setViewportSize(size);
+});

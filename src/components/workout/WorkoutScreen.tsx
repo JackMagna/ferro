@@ -22,6 +22,9 @@ import { ExerciseNote } from './ExerciseNote';
 import { SwapPicker, type SwapOption } from './SwapPicker';
 import { ExerciseList } from './ExerciseList';
 import { SetLogger } from './SetLogger';
+import { LoadProposalCard } from './LoadProposalCard';
+import { proposeLoad } from '../../lib/progression';
+import { getWeightStep } from '../../lib/weightStep';
 import { CellSetLogger } from './CellSetLogger';
 import { CellPanel, type CellPanelHandle, type CellRecord } from './CellPanel';
 import { cellClock, cellNumber } from '../../lib/cells';
@@ -393,6 +396,17 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
   const weekOptions = Array.from({ length: program.totalWeeks }, (_, i) => ({ value: i + 1, label: String(i + 1) }));
   const libraryEx = shown.libraryId ? byId.get(shown.libraryId) : undefined;
   const lastTime = lastSetsFor(sessions, shown.id, shown.name);
+  // carico proposto: solo prima di iniziare l'esercizio, mai su un sostituto o nel giorno bonus
+  const proposal = !swap && day.id !== BONUS_DAY_ID && !sets.some((s) => s.completed) ? proposeLoad(exercise, draft.week, sessions, getWeightStep(exercise.name)) : null;
+  const loadsOf = (list: number[]) => logicalIndexes(sets).map((n) => list[Math.min(n, list.length - 1)]);
+  const sameLoads = (list: number[]) => loadsOf(list).every((kg, i) => kg === sets[i].weightKg);
+  const applyLoads = (list: number[]) => setDraft((d) => (d ? { ...d, sets: { ...d.sets, [exercise.id]: sets.map((s, i) => ({ ...s, weightKg: loadsOf(list)[i] })) } } : d));
+  const applied = !!proposal && sameLoads(proposal.to);
+  // nel tema Caselle i tasti del recupero occupano già una riga: la proposta torna quando il recupero si chiude,
+  // altrimenti «Completa serie» coprirebbe la striscia del carico
+  const proposalSlot = proposal && !(cells && rest) && (applied || sameLoads(proposal.from)) ? (
+    <LoadProposalCard key={`carico|${exercise.id}`} proposal={proposal} applied={applied} onApply={() => applyLoads(proposal.to)} onUndo={() => applyLoads(proposal.from)} />
+  ) : undefined;
   const noteSlot = (
     <>
       <ExerciseNote
@@ -424,6 +438,7 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
     onNext: exIndex < day.exercises.length - 1 ? () => goTo(exIndex + 1) : undefined,
     onToggleSides: plan.kind === 'carico' ? toggleSides : undefined,
     noteSlot,
+    proposalSlot,
     onSwap: canSwap ? () => setSwapOpen(true) : undefined,
     swappedFrom: swap ? exercise.name : undefined,
     onUndoSwap: swap && !sets.some((s) => s.completed) ? () => applySwap(null) : undefined

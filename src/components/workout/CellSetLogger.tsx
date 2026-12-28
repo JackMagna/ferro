@@ -21,7 +21,7 @@ interface Props extends Omit<SetLoggerProps, 'restSlot'> {
 }
 
 /** Serie e carico nel tema Caselle: carico della serie e recupero stanno nel riquadro in alto (CellPanel). */
-export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, holds, description, onToggleSides, noteSlot, onSwap, swappedFrom, onUndoSwap, onLiveLoad, resting }: Props) {
+export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, holds, description, onToggleSides, noteSlot, proposalSlot, onSwap, swappedFrom, onUndoSwap, onLiveLoad, resting }: Props) {
   const current = sets[setIndex];
   const [step, setStep] = useState(() => getWeightStep(exercise.name));
   useEffect(() => {
@@ -88,6 +88,8 @@ export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSele
         {showWarmup && <p className="mt-0.5 text-[15px] text-muted">{t('Prima: {note}', { note: exercise.warmupNote ?? '' })}</p>}
         {last && <p className="mt-0.5 text-[15px] text-muted">{t('Ultima volta:')} <span className="tabular-nums text-chalk">{last}</span></p>}
       </header>
+
+      {proposalSlot}
 
       <div data-turn className="flex items-center gap-1">
         <div ref={tabs} role="tablist" aria-label={t('Serie')} className="cell-sets no-scrollbar">

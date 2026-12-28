@@ -37,6 +37,8 @@ export interface SetLoggerProps {
   onToggleSides?: () => void;
   /** nota della seduta e nota della volta scorsa */
   noteSlot?: ReactNode;
+  /** carico proposto per oggi, sopra le serie */
+  proposalSlot?: ReactNode;
   /** apre la scelta dell'esercizio da fare al posto di questo */
   onSwap?: () => void;
   /** nome dell'esercizio della scheda, se questo lo sostituisce */
@@ -44,7 +46,7 @@ export interface SetLoggerProps {
   onUndoSwap?: () => void;
 }
 
-export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, restSlot, holds, description, onToggleSides, noteSlot, onSwap, swappedFrom, onUndoSwap }: SetLoggerProps) {
+export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, restSlot, holds, description, onToggleSides, noteSlot, proposalSlot, onSwap, swappedFrom, onUndoSwap }: SetLoggerProps) {
   const current = sets[setIndex];
   // passo del carico di questo esercizio, ricordato sul dispositivo
   const [step, setStep] = useState(() => getWeightStep(exercise.name));
@@ -110,6 +112,8 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
         {exercise.warmupNote && <p className="text-sm text-muted">{t('Prima: {note}', { note: exercise.warmupNote })}</p>}
         {lastSummary && <p className="text-sm text-muted">{t('Ultima volta:')} <span className="tabular-nums text-chalk/80">{lastSummary}</span></p>}
       </header>
+
+      {proposalSlot}
 
       <div ref={tabs} role="tablist" aria-label={t('Serie')} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {sets.map((s, i) => (

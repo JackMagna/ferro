@@ -400,10 +400,10 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
   const proposal = !swap && day.id !== BONUS_DAY_ID && !sets.some((s) => s.completed) ? proposeLoad(exercise, draft.week, sessions, getWeightStep(exercise.name)) : null;
   const loadsOf = (list: number[]) => logicalIndexes(sets).map((n) => list[Math.min(n, list.length - 1)]);
   const sameLoads = (list: number[]) => loadsOf(list).every((kg, i) => kg === sets[i].weightKg);
-  const useLoads = (list: number[]) => setDraft((d) => (d ? { ...d, sets: { ...d.sets, [exercise.id]: sets.map((s, i) => ({ ...s, weightKg: loadsOf(list)[i] })) } } : d));
+  const applyLoads = (list: number[]) => setDraft((d) => (d ? { ...d, sets: { ...d.sets, [exercise.id]: sets.map((s, i) => ({ ...s, weightKg: loadsOf(list)[i] })) } } : d));
   const applied = !!proposal && sameLoads(proposal.to);
   const proposalSlot = proposal && (applied || sameLoads(proposal.from)) ? (
-    <LoadProposalCard key={`carico|${exercise.id}`} proposal={proposal} applied={applied} onApply={() => useLoads(proposal.to)} onUndo={() => useLoads(proposal.from)} />
+    <LoadProposalCard key={`carico|${exercise.id}`} proposal={proposal} applied={applied} onApply={() => applyLoads(proposal.to)} onUndo={() => applyLoads(proposal.from)} />
   ) : undefined;
   const noteSlot = (
     <>

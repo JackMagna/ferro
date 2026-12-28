@@ -144,6 +144,13 @@ Android 10) e statistiche avanzate. Si vedono solo con un account acceso a mano:
   Non disturbare in `src/services/dnd.ts` e `native/android/**/dnd`.
 - È un blocco dell'interfaccia: il codice è pubblico e chi modifica l'app può accenderlo sul proprio dispositivo.
 
+## Proposta del carico
+
+`src/lib/progression.ts` (`proposeLoad`) confronta l'ultima seduta di un esercizio con la prescrizione della settimana in cui è stata fatta
+e propone un passo in più (`lib/weightStep.ts`) o circa il 10% in meno dopo due sedute mancate con lo stesso carico. Il riquadro
+(`LoadProposalCard`) sta sopra le serie finché non se ne completa una: **i pesi cambiano solo toccando «Usa»**.
+Carichi e percentuali del coach, cedimento, serie al massimo, corpo libero, blocchi, giorno bonus e sedute importate non ricevono proposte.
+
 ## Animazioni e vibrazioni
 
 - **Molle**: `src/lib/motion.ts` calcola le molle (rigidezza e smorzamento, valori Material 3 Expressive) e le mette in

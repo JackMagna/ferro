@@ -402,7 +402,9 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
   const sameLoads = (list: number[]) => loadsOf(list).every((kg, i) => kg === sets[i].weightKg);
   const applyLoads = (list: number[]) => setDraft((d) => (d ? { ...d, sets: { ...d.sets, [exercise.id]: sets.map((s, i) => ({ ...s, weightKg: loadsOf(list)[i] })) } } : d));
   const applied = !!proposal && sameLoads(proposal.to);
-  const proposalSlot = proposal && (applied || sameLoads(proposal.from)) ? (
+  // nel tema Caselle i tasti del recupero occupano già una riga: la proposta torna quando il recupero si chiude,
+  // altrimenti «Completa serie» coprirebbe la striscia del carico
+  const proposalSlot = proposal && !(cells && rest) && (applied || sameLoads(proposal.from)) ? (
     <LoadProposalCard key={`carico|${exercise.id}`} proposal={proposal} applied={applied} onApply={() => applyLoads(proposal.to)} onUndo={() => applyLoads(proposal.from)} />
   ) : undefined;
   const noteSlot = (

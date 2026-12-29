@@ -6,6 +6,7 @@ import {
   type LibraryExercise, type LibraryMuscle
 } from '../../lib/exerciseLibrary';
 import { Button } from '../ui/Button';
+import { BodyPicker } from './BodyPicker';
 import { SafeImg } from './SafeImg';
 import { t } from '../../lib/i18n';
 
@@ -22,14 +23,14 @@ interface Props {
 export function LibraryBrowser({ onSelect, selectedId, initialQuery = '', dense }: Props) {
   const { list, status, retry } = useLibrary();
   const [query, setQuery] = useState(initialQuery);
-  const [muscle, setMuscle] = useState<LibraryMuscle | ''>('');
+  const [muscles, setMuscles] = useState<LibraryMuscle[]>([]);
   const [equipment, setEquipment] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const deferredQuery = useDeferredValue(query);
 
   const results = useMemo(
-    () => filterLibrary(list, { query: deferredQuery, muscle, equipment, category: '' }),
-    [list, deferredQuery, muscle, equipment]
+    () => filterLibrary(list, { query: deferredQuery, muscles, equipment, category: '' }),
+    [list, deferredQuery, muscles, equipment]
   );
 
   if (status === 'error') {
@@ -41,8 +42,11 @@ export function LibraryBrowser({ onSelect, selectedId, initialQuery = '', dense 
     );
   }
 
+  const chooseMuscles = (next: LibraryMuscle[]) => { setMuscles(next); setLimit(PAGE); };
+
   return (
     <div className="space-y-4">
+      <BodyPicker value={muscles} onChange={chooseMuscles} />
       <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
         <label className="relative block">
           <span className="sr-only">{t('Cerca esercizio')}</span>
@@ -57,8 +61,9 @@ export function LibraryBrowser({ onSelect, selectedId, initialQuery = '', dense 
         </label>
         <label>
           <span className="sr-only">{t('Muscolo')}</span>
-          <select value={muscle} onChange={(e) => { setMuscle(e.target.value as LibraryMuscle | ''); setLimit(PAGE); }} className="field sm:w-44">
+          <select value={muscles.join()} onChange={(e) => chooseMuscles(e.target.value ? [e.target.value as LibraryMuscle] : [])} className="field sm:w-44">
             <option value="">{t('Tutti i muscoli')}</option>
+            {muscles.length > 1 && <option value={muscles.join()}>{muscles.map(muscleLabel).join(', ')}</option>}
             {(Object.keys(MUSCLE_LABELS) as LibraryMuscle[])
               .sort((a, b) => MUSCLE_LABELS[a].localeCompare(MUSCLE_LABELS[b]))
               .map((m) => <option key={m} value={m}>{MUSCLE_LABELS[m]}</option>)}

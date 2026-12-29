@@ -8,6 +8,7 @@ import { sessionToTCX, tcxFilename } from '../../lib/tcx';
 import { formatDistance, formatDuration, isLoadPlan, planFor } from '../../lib/activity';
 import { downloadText } from '../../lib/download';
 import { LineChart } from './LineChart';
+import { TrainingCalendar } from './TrainingCalendar';
 import { PhotoSection } from './PhotoSection';
 import type { PhotoShareApi } from '../../hooks/usePhotoShare';
 import { GoalsView } from '../goals/GoalsView';
@@ -61,6 +62,16 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
   const consent = useHealthConsent();
   const plus = usePlus();
   const [openSession, setOpenSession] = useState<string | null>(null);
+
+  // dal calendario: la seduta si apre nello storico, più in basso nella pagina
+  const showSession = (id: string) => {
+    setOpenSession(id);
+    requestAnimationFrame(() => {
+      const row = document.getElementById(`seduta-${id}`);
+      row?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      row?.querySelector('button')?.focus({ preventScroll: true });
+    });
+  };
 
   // l'andamento (massimale stimato) ha senso solo per gli esercizi a carico, non per corsa, nuoto o tenute
   const loadDays = useMemo(() => program.days.map((d) => ({ ...d, exercises: d.exercises.filter((e) => isLoadPlan(planFor(e, 1))) })).filter((d) => d.exercises.length), [program]);
@@ -131,6 +142,8 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
               ))}
             </dl>
 
+            <TrainingCalendar sessions={sessions} onOpen={showSession} />
+
             <div className="grid gap-6 lg:grid-cols-2">
               <section className="card min-w-0 p-4">
                 <h2 className="font-display text-xl font-semibold">{t('Volume per allenamento')}</h2>
@@ -187,7 +200,7 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
                   const open = openSession === s.id;
                   const byExercise = groupSets(s);
                   return (
-                    <li key={s.id} className="card">
+                    <li key={s.id} id={`seduta-${s.id}`} className="card scroll-mt-20">
                       <button type="button" onClick={() => setOpenSession(open ? null : s.id)} aria-expanded={open} className="flex w-full items-center gap-3 p-4 text-left">
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold">{formatDate(s.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {s.dayTitle}</p>

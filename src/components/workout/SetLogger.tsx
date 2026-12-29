@@ -39,6 +39,8 @@ export interface SetLoggerProps {
   noteSlot?: ReactNode;
   /** carico proposto per oggi, sopra le serie */
   proposalSlot?: ReactNode;
+  /** dischi per lato e riscaldamento, per gli esercizi con il bilanciere */
+  platesSlot?: ReactNode;
   /** apre la scelta dell'esercizio da fare al posto di questo */
   onSwap?: () => void;
   /** nome dell'esercizio della scheda, se questo lo sostituisce */
@@ -46,7 +48,7 @@ export interface SetLoggerProps {
   onUndoSwap?: () => void;
 }
 
-export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, restSlot, holds, description, onToggleSides, noteSlot, proposalSlot, onSwap, swappedFrom, onUndoSwap }: SetLoggerProps) {
+export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, restSlot, holds, description, onToggleSides, noteSlot, proposalSlot, platesSlot, onSwap, swappedFrom, onUndoSwap }: SetLoggerProps) {
   const current = sets[setIndex];
   // passo del carico di questo esercizio, ricordato sul dispositivo
   const [step, setStep] = useState(() => getWeightStep(exercise.name));
@@ -172,6 +174,7 @@ export function SetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSe
           ) : (
             <NumberStepper label={p.isMax ? t('Ripetizioni (al massimo)') : t('Ripetizioni')} unit={t('rip')} value={current.reps} min={1} steps={[1]} size="lg" onChange={(v) => onChange(setIndex, { reps: v })} />
           )}
+          {platesSlot}
           {!holds && <DropSets current={current} step={step} onChange={(drops) => onChange(setIndex, { drops })} />}
           {/* Resta sempre visibile sopra le barre in basso mentre si scorre */}
           <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+8.25rem)] z-20 -mx-4 bg-gradient-to-t from-ink from-70% to-transparent px-4 pb-1 pt-4 side:bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] [@media(max-height:500px)]:static">

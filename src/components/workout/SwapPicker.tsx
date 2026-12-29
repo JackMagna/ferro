@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search } from '../ui/icons';
-import { normalize } from '../../lib/exerciseLibrary';
+import { normalize, type LibraryExercise, type LibraryMuscle } from '../../lib/exerciseLibrary';
+import { sameMuscle, withGuides } from '../../lib/swapByMuscle';
+import { guidesAvailable, loadGuides, type ExerciseGuide } from '../../lib/exerciseGuides';
+import { suggestLibraryId } from '../../lib/exerciseMatch';
+import { BodyPicker } from '../exercise/BodyPicker';
+import type { ProgramDay } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { t } from '../../lib/i18n';
 
@@ -18,6 +23,11 @@ interface Props {
   onClose: () => void;
   /** esercizio della scheda da sostituire */
   original: string;
+  /** suo esercizio nella libreria: dà il muscolo da cui partire */
+  originalId?: string;
+  /** giorno in corso: i suoi esercizi non si propongono */
+  day: ProgramDay;
+  library: LibraryExercise[];
   options: SwapOption[];
   onPick: (o: SwapOption) => void;
 }
@@ -26,14 +36,30 @@ interface Props {
  * Sostituzione al volo (macchina occupata, dolore…): si sceglie un esercizio della scheda o già fatto,
  * oppure se ne scrive il nome. Le serie si salvano con il nuovo esercizio, la scheda non cambia.
  */
-export function SwapPicker({ open, onClose, original, options, onPick }: Props) {
+export function SwapPicker({ open, onClose, original, originalId, day, library, options: current, onPick }: Props) {
   const [query, setQuery] = useState('');
+  // l'elenco non cambia mentre il pannello è aperto: la schermata sotto si ridisegna a ogni battito o recupero
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const options = useMemo(() => current, [open, original]);
+  const [picked, setPicked] = useState<LibraryMuscle[] | null>(null);
+  const [guides, setGuides] = useState<ExerciseGuide[]>([]);
   useEffect(() => {
-    if (open) setQuery('');
+    if (!open) return;
+    setQuery('');
+    setPicked(null);
+    loadGuides().then((b) => setGuides(b.guides)).catch(() => { /* restano gli esercizi della scheda e quelli già fatti */ });
   }, [open]);
 
+  // si parte dal muscolo principale dell'esercizio da sostituire; la figura lo cambia
+  const own = useMemo(() => {
+    const id = originalId ?? (library.length ? suggestLibraryId(original, library) : undefined);
+    return library.find((e) => e.id === id)?.primaryMuscles.slice(0, 1) ?? [];
+  }, [library, original, originalId]);
+  const muscles = picked ?? own;
+  const all = useMemo(() => (open ? withGuides(options, guides, library, [{ name: original, libraryId: originalId }, ...day.exercises], guidesAvailable) : []), [open, options, guides, library, original, originalId, day]);
+
   const q = normalize(query);
-  const shown = useMemo(() => (q ? options.filter((o) => normalize(o.name).includes(q)) : options).slice(0, 30), [options, q]);
+  const shown = useMemo(() => (q ? all.filter((o) => normalize(o.name).includes(q)) : muscles.length ? sameMuscle(all, muscles, library) : options).slice(0, 30), [all, library, muscles, options, q]);
   const exact = shown.some((o) => normalize(o.name) === q);
   const pick = (o: SwapOption) => { onPick(o); onClose(); };
 
@@ -53,6 +79,7 @@ export function SwapPicker({ open, onClose, original, options, onPick }: Props) 
             enterKeyHint="done"
           />
         </label>
+        {library.length > 0 && !q && <BodyPicker value={muscles} onChange={setPicked} />}
         <ul className="space-y-1.5">
           {query.trim() && !exact && (
             <li>
@@ -69,7 +96,7 @@ export function SwapPicker({ open, onClose, original, options, onPick }: Props) 
               </button>
             </li>
           ))}
-          {!shown.length && !query.trim() && <li className="text-[15px] text-muted">{t("Scrivi il nome dell'esercizio che fai al suo posto.")}</li>}
+          {!shown.length && !query.trim() && <li className="text-[15px] text-muted">{muscles.length > 0 && <>{t('Nessun esercizio per questo muscolo.')} </>}{t("Scrivi il nome dell'esercizio che fai al suo posto.")}</li>}
         </ul>
       </div>
     </Sheet>

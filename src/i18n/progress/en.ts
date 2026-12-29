@@ -340,5 +340,10 @@ const en: Record<string, string> = {
   "Inviate {n} pesate a Health Connect": "{n} weigh-ins sent to Health Connect",
   "Ultimo invio riuscito: {quando}": "Last successful upload: {quando}",
   "Nessun invio riuscito finora.": "Nothing uploaded yet.",
+  "Calendario degli allenamenti": "Workout calendar",
+  "1 giorno di allenamento": "1 training day",
+  "{n} giorni di allenamento": "{n} training days",
+  "Mese precedente": "Previous month",
+  "Mese successivo": "Next month",
 };
 export default en;

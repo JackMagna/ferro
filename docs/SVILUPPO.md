@@ -152,6 +152,15 @@ e propone un passo in più (`lib/weightStep.ts`) o circa il 10% in meno dopo due
 Nel tema Caselle resta nascosto durante il recupero, per non spingere la striscia del carico sotto «Completa serie».
 Carichi e percentuali del coach, cedimento, serie al massimo, corpo libero, blocchi, giorno bonus e sedute importate non ricevono proposte.
 
+## Figura da toccare, calendario e dischi
+
+- **Figura** (`BodyPicker.tsx`, zone → muscoli in `bodyToLibrary`): filtra la libreria e la sostituzione di un esercizio. Se il tocco cade fuori
+  da un muscolo vale il più vicino. La sostituzione parte dal muscolo principale dell'esercizio e aggiunge gli esercizi con la guida (`lib/swapByMuscle.ts`).
+- **Calendario** (`TrainingCalendar.tsx`, `lib/trainingCalendar.ts`): in Progressi, un giorno toccato apre la sua prima seduta nello storico.
+- **Dischi e riscaldamento** (`PlatesCard.tsx`, `lib/plates.ts`): solo per esercizi con il bilanciere e carichi totali (non «per lato»).
+  Sono suggerimenti: non cambiano il carico, non si salvano nella seduta e la nota di riscaldamento della scheda viene prima.
+  Peso del bilanciere (per esercizio) e dischi della palestra restano sul dispositivo (`irontrack:bars`, `irontrack:plates`).
+
 ## Animazioni e vibrazioni
 
 - **Molle**: `src/lib/motion.ts` calcola le molle (rigidezza e smorzamento, valori Material 3 Expressive) e le mette in

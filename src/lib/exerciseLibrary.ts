@@ -59,7 +59,8 @@ export function normalize(s: string): string {
 
 export interface LibraryFilter {
   query?: string;
-  muscle?: LibraryMuscle | '';
+  /** basta che l'esercizio alleni uno di questi muscoli */
+  muscles?: LibraryMuscle[];
   equipment?: string;
   category?: string;
 }
@@ -67,7 +68,7 @@ export interface LibraryFilter {
 export function filterLibrary(list: LibraryExercise[], f: LibraryFilter): LibraryExercise[] {
   const words = normalize(f.query ?? '').split(' ').filter(Boolean);
   return list.filter((e) => {
-    if (f.muscle && !e.primaryMuscles.includes(f.muscle)) return false;
+    if (f.muscles?.length && !f.muscles.some((m) => e.primaryMuscles.includes(m))) return false;
     if (f.equipment && (e.equipment ?? 'none') !== f.equipment) return false;
     if (f.category && e.category !== f.category) return false;
     if (!words.length) return true;
@@ -166,6 +167,12 @@ export const BODY_MAP: Record<LibraryMuscle, BodyMuscle[]> = {
 
 export function toBodyMuscles(list: LibraryMuscle[]): BodyMuscle[] {
   return [...new Set(list.flatMap((m) => BODY_MAP[m] ?? []))];
+}
+
+/** Muscoli della libreria per una zona toccata sulla figura; nessuno per testa e ginocchia. */
+export function bodyToLibrary(part: string): LibraryMuscle[] {
+  if (part.endsWith('-soleus')) return ['calves'];
+  return (Object.keys(BODY_MAP) as LibraryMuscle[]).filter((m) => BODY_MAP[m].includes(part as BodyMuscle));
 }
 
 /** Ricerca su YouTube come risorsa esterna facoltativa */

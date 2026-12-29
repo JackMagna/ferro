@@ -8,13 +8,15 @@ interface MuscleMapProps {
   /** per la scheda intera: quante volte ogni muscolo è allenato */
   weighted?: { muscles: LibraryMuscle[]; weight: number }[];
   compact?: boolean;
+  /** muscolo toccato, con il nome che ha nella figura; senza didascalia sotto */
+  onPick?: (part: string) => void;
 }
 
 /** tre intensità dell'accento del tema (CSS color-mix) */
 const COLORS = ['color-mix(in srgb, var(--color-plate) 45%, var(--color-body))', 'color-mix(in srgb, var(--color-plate) 75%, var(--color-body))', 'var(--color-plate)'];
 
 /** Mappa muscolare fronte/retro con react-body-highlighter (MIT). */
-export function MuscleMap({ primary, secondary = [], weighted, compact }: MuscleMapProps) {
+export function MuscleMap({ primary, secondary = [], weighted, compact, onPick }: MuscleMapProps) {
   const data = weighted
     ? weighted.map((w, i) => ({ name: `g${i}`, muscles: toBodyMuscles(w.muscles), frequency: w.weight }))
     : [
@@ -28,12 +30,12 @@ export function MuscleMap({ primary, secondary = [], weighted, compact }: Muscle
       <div className="flex w-full items-start justify-center gap-4">
         {(['anterior', 'posterior'] as const).map((type) => (
           <div key={type} className={size}>
-            <Model type={type} data={data as never} bodyColor="var(--color-body)" highlightedColors={COLORS} style={{ width: '100%' }} svgStyle={{ width: '100%', height: 'auto' }} />
+            <Model type={type} data={data as never} onClick={onPick && ((m) => onPick(m.muscle))} bodyColor="var(--color-body)" highlightedColors={COLORS} style={{ width: '100%' }} svgStyle={{ width: '100%', height: 'auto' }} />
             <p className="mt-1 text-center text-xs text-faint">{type === 'anterior' ? t('Fronte') : t('Retro')}</p>
           </div>
         ))}
       </div>
-      {!weighted && (
+      {!weighted && !onPick && (
         <figcaption className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
           {primary.length > 0 && (
             <span className="flex items-center gap-1.5">

@@ -134,6 +134,15 @@ advanced stats. They show only for accounts turned on by hand: no account is wri
   Do Not Disturb in `src/services/dnd.ts` and `native/android/**/dnd`.
 - It only gates the interface: the code is public, and anyone who modifies the app can turn it on on their own device.
 
+## Tappable body map, calendar and plates
+
+- **Body map** (`BodyPicker.tsx`, zones → muscles in `bodyToLibrary`): filters the library and the exercise swap. A tap just outside a muscle
+  counts as the nearest one. The swap starts from the exercise's main muscle and adds the exercises that have a guide (`lib/swapByMuscle.ts`).
+- **Calendar** (`TrainingCalendar.tsx`, `lib/trainingCalendar.ts`): in Progress, tapping a day opens its first session in the history.
+- **Plates and warm-up** (`PlatesCard.tsx`, `lib/plates.ts`): only for barbell exercises with total loads (not "per side").
+  They are suggestions: they never change the load, are not saved in the session, and the program's warm-up note comes first.
+  Bar weight (per exercise) and gym plates stay on the device (`irontrack:bars`, `irontrack:plates`).
+
 ## Animations and haptics
 
 - **Springs**: `src/lib/motion.ts` computes the springs (stiffness and damping, Material 3 Expressive values) and exposes them

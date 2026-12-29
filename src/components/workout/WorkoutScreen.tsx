@@ -19,6 +19,9 @@ import { isUnilateral, setLabel, lastNoteFor, logicalIndexes, logicalSetCount, m
 import { suggestLibraryId } from '../../lib/exerciseMatch';
 import { normalize } from '../../lib/exerciseLibrary';
 import { ExerciseNote } from './ExerciseNote';
+import { PlatesCard } from './PlatesCard';
+import { usesBarbell } from '../../lib/plates';
+import { exercisePrescription } from '../../lib/prescription';
 import { SwapPicker, type SwapOption } from './SwapPicker';
 import { ExerciseList } from './ExerciseList';
 import { SetLogger } from './SetLogger';
@@ -439,6 +442,9 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
     onToggleSides: plan.kind === 'carico' ? toggleSides : undefined,
     noteSlot,
     proposalSlot,
+    platesSlot: plan.kind === 'carico' && sets[setIndex] && usesBarbell(shown.name, libraryEx) && !exercisePrescription(shown, draft.week).load?.perSide ? (
+      <PlatesCard key={`dischi|${shown.name}`} exerciseName={shown.name} kg={sets[setIndex].weightKg} coachWarmup={shown.warmupNote} ez={libraryEx?.equipment === 'e-z curl bar'} />
+    ) : undefined,
     onSwap: canSwap ? () => setSwapOpen(true) : undefined,
     swappedFrom: swap ? exercise.name : undefined,
     onUndoSwap: swap && !sets.some((s) => s.completed) ? () => applySwap(null) : undefined
@@ -572,6 +578,9 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
         open={swapOpen}
         onClose={() => setSwapOpen(false)}
         original={exercise.name}
+        originalId={exercise.libraryId}
+        library={library}
+        day={day}
         options={swapOpen ? [...(swap ? [{ id: exercise.id, name: exercise.name, libraryId: exercise.libraryId, hint: t('In scheda') }] : []), ...swapOptions(program, day, sessions)] : []}
         onPick={pickSwap}
       />

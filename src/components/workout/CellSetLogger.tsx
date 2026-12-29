@@ -21,7 +21,7 @@ interface Props extends Omit<SetLoggerProps, 'restSlot'> {
 }
 
 /** Serie e carico nel tema Caselle: carico della serie e recupero stanno nel riquadro in alto (CellPanel). */
-export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, holds, description, onToggleSides, noteSlot, proposalSlot, onSwap, swappedFrom, onUndoSwap, onLiveLoad, resting }: Props) {
+export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSelectSet, onChange, onComplete, onAddSet, onPrev, onNext, position, holds, description, onToggleSides, noteSlot, proposalSlot, platesSlot, onSwap, swappedFrom, onUndoSwap, onLiveLoad, resting }: Props) {
   const current = sets[setIndex];
   const [step, setStep] = useState(() => getWeightStep(exercise.name));
   useEffect(() => {
@@ -133,6 +133,7 @@ export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSele
           ) : (
             <NumberStepper label={p.isMax ? t('Ripetizioni (al massimo)') : t('Ripetizioni')} unit={t('rip')} value={current.reps} min={1} steps={[1]} size="lg" onChange={(v) => onChange(setIndex, { reps: v })} />
           )}
+          {platesSlot}
           {!holds && <DropSets current={current} step={step} onChange={(drops) => onChange(setIndex, { drops })} />}
           {onToggleSides && !holds && <SidesSwitch on={isUnilateral(sets)} onToggle={onToggleSides} />}
           {noteSlot}

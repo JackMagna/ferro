@@ -134,6 +134,14 @@
     },
     {
      "@type": "Question",
+     "name": "Va bene il mio orologio?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Per il battito in diretta deve trasmetterlo in Bluetooth, come una fascia cardio. Altrimenti, su Android, Ferro lo recupera dopo l'allenamento da Health Connect, se l'app del tuo orologio ci scrive il battito. Su iPhone Ferro non riceve il battito."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "Serve un account?",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -588,7 +596,6 @@ footer a { color: var(--muted); }
             </div>
           </div>
           <p class="note">Health Connect è nell'<a href="#installa">app Android</a>: su Android 14 e successivi è già nel telefono, sulle versioni precedenti si installa gratis da Google Play. Ferro chiede ogni permesso solo quando tocchi la funzione che lo usa, e puoi toglierli quando vuoi dalle impostazioni di Health Connect.</p>
-          <p class="note">Con Health Connect collegato, il battito medio e massimo dell'allenamento arrivano da soli quando l'orologio ha sincronizzato.</p>
         </div>
         <div class="stage" style="width:min(100%,300px)">
           <div class="phone"><img src="/sito/img/progressi-brace-dark.webp" width="780" height="1688" loading="lazy" alt="Progressi in Ferro: andamento del peso corporeo nelle ultime quattro settimane, da 106,2 a 104,5 chili."></div>
@@ -597,10 +604,45 @@ footer a { color: var(--muted); }
     </div>
   </section>
 
+  <section id="orologio" aria-labelledby="t-orologio">
+    <div class="wrap sec">
+      <div class="sec-head">
+        <p class="mono">02b · Orologio e battito</p>
+        <h2 id="t-orologio">Il battito, durante e dopo.</h2>
+        <p class="lead">In Ferro il battito arriva in due modi. Quale puoi usare dipende da cosa porti al polso o al petto.</p>
+      </div>
+      <div class="two">
+        <article class="card">
+          <h3>In diretta</h3>
+          <p>Il numero è sullo schermo mentre ti alleni: tocca il cuore in Allenamento e scegli il sensore. Media e massimo restano nella seduta.</p>
+          <ul>
+            <li>Fasce cardio Bluetooth</li>
+            <li>Molti Garmin e Coros, con «Trasmetti frequenza cardiaca» attiva</li>
+            <li>Polar, con la condivisione del battito attiva</li>
+            <li>Fitbit Air, Charge 6 e Pixel Watch 2 o successivi, con la condivisione del battito</li>
+          </ul>
+          <p class="pending">Nell'app Android e in Chrome su Android e computer. Non su iPhone.</p>
+        </article>
+        <article class="card">
+          <h3>Dopo l'allenamento</h3>
+          <p>Ferro legge battito medio e massimo da Health Connect, sul telefono, quando l'orologio ha sincronizzato. Puoi anche richiederli dallo storico con «Importa frequenza».</p>
+          <ul>
+            <li>Samsung Galaxy Watch: attiva Health Connect in Samsung Health</li>
+            <li>Garmin: attiva Health Connect in Garmin Connect (Android 14 o successivi)</li>
+            <li>Fitbit e Pixel Watch: nella loro app attiva la condivisione con Health Connect</li>
+            <li>Altri orologi: se la loro app scrive il battito in Health Connect</li>
+          </ul>
+          <p class="pending">Solo nell'app Android. I tempi dipendono da quando l'app dell'orologio sincronizza.</p>
+        </article>
+      </div>
+      <p class="note">Galaxy Watch e Fitbit Inspire da soli non trasmettono in diretta: usa il recupero dopo l'allenamento, oppure una fascia. Apple Watch non trasmette il battito in Bluetooth.</p>
+    </div>
+  </section>
+
   <section id="salute" aria-labelledby="t-salute">
     <div class="wrap sec">
       <div class="sec-head">
-        <p class="mono">02b · iPhone e Apple Salute</p>
+        <p class="mono">02c · iPhone e Apple Salute</p>
         <h2 id="t-salute">Anche su iPhone, verso Salute.</h2>
         <p class="lead">Apple non permette ai siti di scrivere in Salute. Ferro ci arriva con due Comandi rapidi: li aggiungi una volta e poi basta un tocco in Ferro.</p>
       </div>
@@ -662,7 +704,7 @@ footer a { color: var(--muted); }
         <article class="card"><h3>Tempo e distanza</h3><p>«5 km in 25'», «4×400 m», «1000 m stile libero», «plank 3×45"»: diventano serie da registrare, e nello storico le leggi così.</p></article>
         <article class="card"><h3>Timer dei blocchi</h3><p>AMRAP a scendere con «+1 giro», EMOM minuto per minuto, Tabata e intervalli con i recuperi, For Time a salire con il limite. Bip negli ultimi 3 secondi, schermo acceso, e il risultato finisce nel blocco.</p></article>
         <article class="card"><h3>Lezioni e corsi</h3><p>Pilates, spinning, yoga: aggiungi i corsi fissi della settimana, anche da un file del calendario. Il giorno giusto li trovi in Allenamento, con «Fatta» e «Metti nel calendario».</p></article>
-        <article class="card"><h3>Fascia cardio</h3><p>Collega una fascia Bluetooth e vedi la frequenza mentre ti alleni. Da Chrome su Android e computer, e nell'app Android.</p></article>
+        <article class="card"><h3>Fascia e orologio</h3><p>Collega una fascia Bluetooth, o un orologio che trasmette il battito, e vedi la frequenza mentre ti alleni. Da Chrome su Android e computer, e nell'app Android.</p></article>
         <article class="card"><h3>Strava e Garmin</h3><p>Ogni seduta si esporta in un file TCX con sport, durata, distanza e frequenza. Lo carichi da strava.com o da Garmin Connect.</p></article>
         <article class="card"><span class="tag">App Android</span><h3>Dall'orologio</h3><p>Corse e uscite registrate dall'orologio arrivano in Ferro da Health Connect, senza doppioni. E gli allenamenti di Ferro vanno in Health Connect con il tipo giusto: forza, corsa, bici, nuoto, pilates.</p></article>
       </div>
@@ -791,6 +833,7 @@ footer a { color: var(--muted); }
       </div>
       <div class="faq">
         <details><summary>Quanto costa?</summary><p>Niente. Ferro è gratuita e senza pubblicità: nessun abbonamento, nessuna prova che scade, nessuna carta di credito da inserire. Se vuoi aiutare a coprire i costi puoi fare una donazione, quando saranno aperte.</p></details>
+        <details><summary>Va bene il mio orologio?</summary><p>Per il battito in diretta deve trasmetterlo in Bluetooth, come una fascia cardio. Altrimenti, su Android, Ferro lo recupera dopo l'allenamento da Health Connect, se l'app del tuo orologio ci scrive il battito. Su iPhone Ferro non riceve il battito.</p></details>
         <details><summary>Serve un account?</summary><p>No. Puoi usare Ferro senza account: i dati restano sul telefono. Con un account, Google oppure email e password, li ritrovi su ogni dispositivo. Puoi crearlo anche dopo: quello che hai già registrato viene caricato.</p></details>
         <details><summary>Il mio coach deve fare qualcosa?</summary><p>Solo condividere con te il suo Google Sheet come «Editor». Ferro riconosce le righe dei giorni, le colonne delle settimane e gli esercizi. Le celle che scrive il coach non vengono mai modificate.</p></details>
         <details><summary>Va bene anche per corsa, nuoto o functional?</summary><p>Sì. Le righe a tempo o a distanza, le tenute e i blocchi (AMRAP, EMOM, For Time, Tabata) si registrano come sono scritti nella scheda, con il timer per i blocchi. Lezioni e corsi fissi si aggiungono a parte.</p></details>

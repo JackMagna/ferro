@@ -2,7 +2,7 @@ import type { WorkoutSession } from '../types';
 import type { HeartRateSummary } from './healthMath';
 
 /**
- * Battito importato da solo dopo l'allenamento, da Health Connect o da Google Health.
+ * Battito importato da solo dopo l'allenamento, da Health Connect.
  * L'orologio passa i dati al telefono solo quando sincronizza, quindi appena finito l'allenamento spesso
  * non c'è niente, o c'è solo la prima parte: si riprova finché i dati non arrivano fino alla fine.
  */

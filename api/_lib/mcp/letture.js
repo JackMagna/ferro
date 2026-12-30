@@ -26,6 +26,29 @@ const contiene = (dove, cosa) => {
   return parole.length > 0 && parole.every((p) => h.includes(p));
 };
 
+/* ---------- dati che non escono ---------- */
+
+/*
+ * Regole di Google per i dati dei Fogli (Limited Use): quello che arriva dal foglio del coach, anche solo in parte,
+ * non va a servizi di IA che possono usarlo per addestrarsi. Lo stesso vale per i dati letti da Google Health
+ * dalle versioni fino alla 2.18. Nel dubbio il dato non esce.
+ */
+export const schedaDelFoglio = (p) => !!p?.source;
+/** La scheda che l'assistente può vedere: null se arriva dal foglio. */
+export const schedaVisibile = (p) => (schedaDelFoglio(p) ? null : p);
+/**
+ * Allenamento fatto con una scheda del foglio: nomi e giorni vengono da lì. Prima della 2.19 manca `fromSheet`:
+ * basta un segno che il foglio c'era (allenamento da allineare, foglio collegato, scheda attuale o precedente).
+ */
+export function allenamentiVisibili(sedute, dati) {
+  const foglio = !!dati.spreadsheetId || schedaDelFoglio(dati.program) || schedaDelFoglio(dati.previousProgram);
+  return sedute.filter((s) => !(['program', 'bonus'].includes(TIPI[s.dayId] ?? 'program') && (s.fromSheet ?? (foglio || s.sheetsSynced != null))));
+}
+/** Le misure segnate senza `fromSheet` e già allineate col foglio possono avere valori presi da lì. */
+export const misureVisibili = (misure) => misure.filter((m) => m.source !== 'Foglio' && m.source !== 'Google Health' && !(m.fromSheet ?? m.sheetsSynced === true));
+/** Il battito letto da Google Health: allenamenti segnati lì (healthSynced) e non in Health Connect. */
+const battitoDaGoogle = (s) => s.healthSynced === true && s.healthLogId !== 'hc' && !s.importedFrom;
+
 /* ---------- allenamenti ---------- */
 
 /** Una serie in poche lettere: «60 kg × 8», «25 min, 5 km», «40 kg × 10 (sx)». */
@@ -55,7 +78,7 @@ export function allenamento(s, salute) {
     blocks: lista(s.blockResults).map((b) => pieni({ title: testo(b.title), time_sec: numero(b.timeSec), rounds: numero(b.rounds), reps: numero(b.reps) })),
     // le note possono parlare di dolori o infortuni, il cardio è un dato sanitario
     notes: salute ? lista(s.notes).map((n) => `${n.exerciseName}: ${n.text}`) : undefined,
-    avg_bpm: salute ? numero(s.avgBpm) : undefined, max_bpm: salute ? numero(s.maxBpm) : undefined
+    avg_bpm: salute && !battitoDaGoogle(s) ? numero(s.avgBpm) : undefined, max_bpm: salute && !battitoDaGoogle(s) ? numero(s.maxBpm) : undefined
   });
 }
 
@@ -95,7 +118,6 @@ export function scheda(p, settimana) {
   if (!giorni.length) return null;
   return pieni({
     title: testo(p.title), trainer: testo(p.trainer), total_weeks: numero(p.totalWeeks), start_date: testo(p.startDate),
-    from_coach_sheet: !!p.source?.tab,
     guidelines: [...(Array.isArray(p.guidelines?.modalitaEsecuzione) ? p.guidelines.modalitaEsecuzione : []), p.guidelines?.progressione, p.guidelines?.cedimento].map(testo).filter(Boolean),
     days: giorni.map((d) => pieni({
       id: d.id, title: testo(d.title), subtitle: testo(d.subtitle),

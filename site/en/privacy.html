@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferro – Privacy policy</title>
+<link rel="canonical" href="https://ferroworkout.com/en/privacy.html">
+<link rel="alternate" hreflang="it" href="https://ferroworkout.com/privacypolicy.html">
+<link rel="alternate" hreflang="en" href="https://ferroworkout.com/en/privacy.html">
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#222}h1{font-size:1.5rem}h2{font-size:1.1rem;margin-top:1.8rem}li{margin:.3rem 0}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px solid #ccc;padding:.4rem .5rem;text-align:left;vertical-align:top}.nota{font-size:.9rem;color:#555}</style>
+</head>
+<body>
+<h1>Ferro – Privacy policy</h1>
+<p class="nota">Under Articles 13 and 14 of Regulation (EU) 2016/679 (GDPR). Last updated: 30 December 2026. <a href="/privacypolicy.html" hreflang="it" lang="it">Leggila in italiano</a>.</p>
+
+<h2>1. Who is the controller</h2>
+<p>The data controller is <strong>Giacomo Magnani</strong>, a private individual who runs Ferro. For any request about your data write to <a href="mailto:privacy@ferroworkout.com">privacy@ferroworkout.com</a>.</p>
+
+<h2>2. What Ferro does, in short</h2>
+<p>Ferro is an app to follow your training program, body measurements and meals. There are no ads or profiling cookies, and your data is not sold. To know how much it is used, I count visits to the website, taps on the download buttons and app openings anonymously (see below). If the app hits an error, it can send me an anonymous technical report (see below), which you can turn off. Ferro does not use artificial intelligence.</p>
+
+<h2>3. What data it handles, why and on what legal basis</h2>
+<table>
+<thead><tr><th>Data</th><th>Purpose</th><th>Legal basis</th></tr></thead>
+<tbody>
+<tr><td>Program, workouts (sets, loads, rest, records), app preferences</td><td>Providing the service and syncing it across your devices</td><td>Performance of the service you requested (Art. 6.1.b)</td></tr>
+<tr><td>Google account (identifier, name and email of the account used to sign in)</td><td>Signing you in and keeping your data separate from other people's</td><td>Performance of the service you requested (Art. 6.1.b)</td></tr>
+<tr><td><strong>Health data</strong>: weight, body fat, body measurements, heart rate, meals, calories and macronutrients, water, calories burned with activity, diet and reports that you enter or import</td><td>Showing you your progress, syncing it with Health Connect or Apple Health and with your coach's sheet, if you connect them</td><td><strong>Your explicit consent</strong> (Art. 9.2.a), which you can withdraw at any time</td></tr>
+<tr><td><strong>Progress photos</strong> (front, side, back) that you choose to send to your coach, with date, week, weight and note; the coach's email address</td><td>Showing them to the coach you name, with the link in their sheet</td><td>Your explicit consent (Art. 9.2.a), separate from the health one and for adults only; you can withdraw it at any time</td></tr>
+<tr><td>Corrections to exercise photos: exercise name, library exercise you choose, your account identifier, date</td><td>Using corrections from several users to match exercise names and photos better for everyone</td><td>Legitimate interest in improving the service (Art. 6.1.f); you can object and delete your corrections (see section 4)</td></tr>
+<tr><td>Error reports, only if you have an account and have not turned them off: type and technical text of the error (with emails, identifiers and addresses removed), app version, device type among five categories (Android app, Android, installed iPhone, iPhone browser, computer), date. <strong>Without</strong> account identifier, name, email, phone model or workout and health data</td><td>Noticing malfunctions, especially after an update, and fixing them</td><td>Legitimate interest in a working service (Art. 6.1.f); you can object by turning off anonymous error reports in Account and data</td></tr>
+<tr><td>Website counts: page visits and taps on the download buttons, added up per page and per day</td><td>Knowing how many people reach the website and download Ferro</td><td>Legitimate interest in knowing whether the service is used (Art. 6.1.f); you can object with the «Don't count me» button in section 8, or with Global Privacy Control or Do Not Track in your browser</td></tr>
+<tr><td>App counts, at most once a day: device type (the same five categories as error reports) and whether it is the first opening of the week, of the month or ever. <strong>Without</strong> account, name, device identifiers or workout and health data</td><td>Knowing how many people use Ferro, added up per day</td><td>Legitimate interest (Art. 6.1.f); you can object by turning off the anonymous count in Account and data, or with Global Privacy Control or Do Not Track</td></tr>
+<tr><td>Technical data handled by hosting providers (IP address, date and time of the request)</td><td>Running the website and keeping it secure</td><td>Legitimate interest in security and operation (Art. 6.1.f)</td></tr>
+</tbody>
+</table>
+<p>Providing health data is optional. Without consent you can use Ferro for your program and workouts, but not for the features that need that data (measurements, meals, connection with Health Connect or Apple Health).</p>
+
+<h2>4. Where your data is</h2>
+<ul>
+<li><strong>Without an account:</strong> only on your device, in the memory of the browser or the app. It does not reach me: only the anonymous counts described in section 3 are sent, and they do not contain it.</li>
+<li><strong>With an account:</strong> in your private space on Google Firebase (Firestore), in the European multi-region location (eur3). The security rules allow reading and writing only to your account, with the exception described below.</li>
+<li><strong>Corrections to exercise photos</strong>, only if you have an account and use the option to correct a wrong photo: your choice (exercise name, library exercise, date) is saved in a shared area with the technical identifier of your account, without name or email. Other users with an account can read it: when a match has enough votes in agreement, it applies to them too. Corrections contain no health data and are deleted when you delete your account.</li>
+<li><strong>Error reports</strong>: always in a log on your device (the last 15 errors, which you can copy from Account and data to send to me); if you have an account, also on Firestore in a separate area that no user can read, not even the one who sent them. The same error from several people is counted in a single document.</li>
+<li><strong>Anonymous counts</strong> of the website and the app: only numbers added up per day, in an Upstash database in Frankfurt.</li>
+<li><strong>Your coach's Google Sheet</strong>, if you connect it: Ferro reads the program and writes loads and measurements in that sheet. The coach, who manages it, is an independent controller and sees what is written in the sheet.</li>
+<li><strong>Progress photos</strong>, only if you send them to your coach: they are in a folder of your own Google Drive, shared read-only with the email address you enter. Ferro makes them smaller and removes hidden data (such as location) on your device before sending. On Firestore it saves only date, week, note, coach's email and file identifiers, not the images. The coach's sheet receives date, week, weight (if you gave the health data consent), note and links: people who see the sheet without access to the folder cannot open the photos. Ferro only accesses the Drive files it created. The coach is an independent controller for the use they make of them.</li>
+</ul>
+
+<h2>5. Optional connections with external services</h2>
+<ul>
+<li><strong>Health Connect</strong> (Android app): Ferro reads weight, body fat, heart rate (for workouts also by itself, if you leave the option on) and calories burned with activity and, only when you tap the import from your watch, the workouts of the last two weeks recorded by other apps, with their distance; it writes weight, body fat, workouts (with type, duration and distance), meal calories (without macronutrients) and water. Each type of data needs a permission that you grant and can revoke in the Health Connect settings.</li>
+<li><strong>Google Sheets and Google Drive</strong>: only for the sheet you choose and for the photos you send to your coach. Details are in section 6.</li>
+<li><strong>Open Food Facts</strong>: when you look up a product, the barcode or the text you typed is sent, without personal data. Their server can still see the IP address, like any website.</li>
+<li><strong>Exercise photos and data</strong>: images are loaded from jsDelivr or GitHub; these services can see your device's IP address.</li>
+<li><strong>Bluetooth heart rate</strong>: the strap or watch connects directly to your device; the data does not pass through me.</li>
+<li><strong>Meals prepared by an assistant</strong> (Claude or others), only if you choose to: Ferro gives you a text to use with a service of your choice. What you write or show to it is handled by that service, under its own terms; with these links Ferro sends it nothing. The assistant prepares a link with foods and values: this data is in the part of the link that the browser does not send to the website, is read on your device and is saved only if you confirm.</li>
+<li><strong>Direct connection with an assistant</strong>: Claude (by Anthropic), ChatGPT (by OpenAI) or Gemini (by Google), only if you turn it on and only with a Ferro account. When you ask it something, the assistant can read the program you created in Ferro and your workouts and, only if you also give the separate consent for health data, meals, diet, water, weight, measurements, heart rate and exercise notes. <strong>It never receives data that comes from your coach's Google Sheet</strong>: not the program, not the workouts done with that program, not the measurements read from the sheet. If you allow it, it can prepare meals, water, measurements, workouts and programs: they wait in your Ferro space and are saved only if you confirm them in the app. The requested data passes through the website's function on Vercel, which does not store it, and reaches the company of the assistant you connected, which handles it as an independent controller under its own terms, also in the United States: depending on your plan and settings it may keep it and use it to improve its services. Check those settings before sharing health data. The assistant does not receive your password. Ferro saves which connections you turned on, with which permissions and when they were renewed. You remove them from Account and data: from then on the assistant reads nothing more, but what it has already read stays in your chats until you delete them.</li>
+<li><strong>Diet and reports:</strong> Ferro does not read your documents. It gives you a text to use with a service of your choice; you send the file from your nutritionist or doctor to that service yourself, under its own terms. If possible, choose one where you can turn off the use of data for training.</li>
+</ul>
+<p>Each connection starts only if you turn it on, and you can disconnect it at any time from the app or from your Google account settings.</p>
+
+<h2 id="google">6. Data received from Google APIs</h2>
+<p>This section applies only if you connect your coach's sheet or send photos to your coach. People who use Ferro without these connections give no access to their Google files.</p>
+<ul>
+<li><strong>Data accessed.</strong> With the Google Sheets permission (<code>spreadsheets</code>), the spreadsheet whose link you paste. Google's permission covers all your spreadsheets, but Ferro opens only that one: it reads the training program (days, exercises, sets, loads, rest, notes) and, if present, your body measurements. With the Google Drive permission (<code>drive.file</code>), only the files and folders that Ferro itself created for the photos. From Google sign-in it receives the account's name, email and identifier.</li>
+<li><strong>Data usage.</strong> To show you the program, tell you when your coach changes it, write to the sheet the loads and measurements you record, and add the photo links to the sheet. Nothing else: no advertising, no profiling, no sale.</li>
+<li><strong>Data sharing.</strong> With no one, apart from the coach and the other people who have access to that sheet or to the photo folder, and Google Firebase, which stores it on my behalf if you use a Ferro account. No person reads it, unless you ask me to in order to get support, for security reasons or where the law requires it.</li>
+<li><strong>Artificial intelligence.</strong> Data received from Google APIs, raw or derived, is not used to create, train or improve artificial intelligence models and is not sent to artificial intelligence services, not even to the assistants you connect yourself.</li>
+<li><strong>Data protection.</strong> It travels over HTTPS from your device to Google, without passing through a server of mine. On Firebase it is also encrypted at rest and accessible only to your account. Google's access permission stays on your device and expires after about an hour.</li>
+<li><strong>Data retention and deletion.</strong> The program and the measurements read from the sheet stay in Ferro until you replace them, delete them or delete your account; in that case they are deleted from Firebase immediately. You can remove the permission whenever you want at <a href="https://myaccount.google.com/connections" rel="noopener">myaccount.google.com/connections</a>, or write to <a href="mailto:privacy@ferroworkout.com">privacy@ferroworkout.com</a> to have everything deleted.</li>
+</ul>
+<p>Ferro's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+<h2>7. Who handles data on my behalf</h2>
+<ul>
+<li><strong>Google</strong> (Firebase Authentication and Firestore, Google Sheets, Google Drive for progress photos): sign-in, storage and the connections you turn on.</li>
+<li><strong>Vercel</strong>: hosting of the website and the app (it logs technical data such as the IP address), the function that receives the counts and, if you connect an assistant, the function that passes it the requested data.</li>
+<li><strong>Upstash</strong>: counter database, in Frankfurt. It receives only the numbers, not your IP address or identifiers.</li>
+</ul>
+<p>These providers may also process data outside the European Economic Area, with the safeguards required by the GDPR (adequacy decision or standard contractual clauses). I do not give the data to anyone else.</p>
+
+<h2>8. Cookies and device storage</h2>
+<p>Ferro does not use cookies of its own, for profiling or for statistics; Google's sign-in window may use its own. It uses technical tools needed to work: local browser storage (workout draft, preferences, connections to services), the app cache for offline use and Google's sign-in data. The app also saves on the device the date of the last anonymous count (with its week and month), to count you only once a day: you can turn this off in Account and data. You can delete this data from your browser settings.</p>
+<p><button type="button" data-conta style="font:inherit;padding:.6rem 1rem;min-height:44px">Don't count me</button> <span role="status" data-conta-stato></span></p>
+<p class="nota">The choice applies to the website and to Ferro opened in this browser, and is saved only here. In the Android app use the switch in Account and data.</p>
+<script>
+  // stessa preferenza di src/lib/usage.ts, letta anche da conta.js
+  (function () {
+    var KEY = 'irontrack:usage-count', b = document.querySelector('[data-conta]'), stato = document.querySelector('[data-conta-stato]');
+    var spento = function () { try { return localStorage.getItem(KEY) === '"off"'; } catch (e) { return false; } };
+    var mostra = function () {
+      b.textContent = spento() ? 'Count me again' : "Don't count me";
+      stato.textContent = spento() ? 'Visits from this browser are not counted.' : '';
+    };
+    b.addEventListener('click', function () {
+      try { localStorage.setItem(KEY, spento() ? '"on"' : '"off"'); mostra(); } catch (e) { stato.textContent = 'The browser does not allow saving the choice.'; }
+    });
+    mostra();
+  })();
+</script>
+
+<h2>9. How long I keep it</h2>
+<p>As long as you keep the account or the data on your device. You can delete your account at any time from the app (Account and data → Delete account): your data on Firestore, your photo corrections and the sign-in account are deleted immediately. If you ask me by email instead, I do it within one month. Error reports, which are not linked to your account, are deleted within six months. The counts are aggregated numbers without personal data, so they cannot be traced back to you or deleted for a single person. Data already written to Health Connect, Apple Health or your coach's sheet stays there and must be deleted from those services. Progress photos are deleted from the app, one at a time from Progress or all together from Account and data, where you can also remove the coach's access; when you delete your account, Ferro asks whether to delete them too.</p>
+
+<h2>10. Your rights</h2>
+<p>You can ask for access, rectification, erasure, restriction and portability and object to processing (Articles 15–22 GDPR), and withdraw consent at any time, without affecting processing already carried out. From the app you can delete single workouts, measurements and meals and export a full backup. You can delete your account and all data on Firebase directly from the app (Account and data). To exercise the other rights write to <a href="mailto:privacy@ferroworkout.com">privacy@ferroworkout.com</a>. If you believe that the processing breaks the law, you can lodge a complaint with the <a href="https://www.garanteprivacy.it" rel="noopener">Italian Data Protection Authority</a> or with the authority of the country where you live.</p>
+
+<h2>11. Minimum age</h2>
+<p>Ferro is for people aged at least <strong>14</strong>. Below this age, or below the age required in your country, consent must be given by the holder of parental responsibility.</p>
+
+<h2>12. Security</h2>
+<p>Data travels encrypted (HTTPS), is also encrypted where it is stored, on Firebase, and the Firestore rules allow access only to its owner (photo corrections, described in section 4, can be read by other users with an account but changed only by the person who made them). No system is 100% secure: in case of a data breach I will inform you as required by law.</p>
+
+<h2>13. Changes</h2>
+<p>If this policy changes in an important way, I announce it in the app before applying the changes. The date at the top shows the latest version.</p>
+
+<p class="nota"><a href="/licenze.html">Licenses and credits (in Italian)</a></p>
+</body>
+</html>

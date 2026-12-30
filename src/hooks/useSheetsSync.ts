@@ -146,7 +146,7 @@ export function useSheetsSync(args: Args) {
     const a = latest.current;
     try {
       if (choice === 'sheet') {
-        a.actions.updateMeasurement(c.measurementId, { [c.field]: c.sheetValue, sheetsSynced: true });
+        a.actions.updateMeasurement(c.measurementId, { [c.field]: c.sheetValue, sheetsSynced: true, fromSheet: true });
       } else {
         const ref = layoutRef.current;
         const a1 = ref && cellA1(ref.layout, c.week, c.field);

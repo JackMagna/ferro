@@ -1,5 +1,5 @@
 /**
- * Che tipo di allenamento è una seduta, per Health Connect (e per le note di Google Health).
+ * Che tipo di allenamento è una seduta, per Health Connect.
  * - Seduta della scheda con pesi (anche se c'è un po' di cardio): forza.
  * - Seduta fatta solo di una disciplina (cyclette, corsa, nuoto…): quella disciplina.
  * - Blocchi senza pesi (AMRAP, EMOM, Tabata): HIIT.

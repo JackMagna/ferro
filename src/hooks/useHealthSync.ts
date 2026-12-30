@@ -1,23 +1,20 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { FoodEntry, Measurement, WorkoutSession } from '../types';
 import type { AppDataActions } from './useAppData';
-import type { BodyEntry, HeartRateSummary } from '../lib/healthMath';
+import type { HeartRateSummary } from '../lib/healthMath';
 import { heartRateIsComplete, heartRateRetryDelay, sessionsWithoutHeartRate } from '../lib/autoHeartRate';
 import { newId } from '../lib/ids';
 import { watchSessions } from '../lib/watchImport';
-import { bodyAlreadyThere, measurementsForHealthConnect, sessionInHealthConnect, sessionOnGoogleHealth, sessionsForHealthConnect } from '../lib/healthTargets';
+import { bodyAlreadyThere, measurementsForHealthConnect, sessionInHealthConnect, sessionsForHealthConnect } from '../lib/healthTargets';
 import { t } from '../lib/i18n';
 import { readJSON, writeJSON } from '../lib/storage';
 
 const HC_LOG_KEY = 'irontrack:hc-log';
 interface HcLog { sentAt?: number; error?: string; errorAt?: number }
 import {
-  getHealthPrefs, getHealthSource, isGoogleHealthConnected, SOURCE_LABEL, setGoogleHealthConnected, setHealthPrefs, setHealthSource,
-  subscribeHealth
+  getHealthPrefs, getHealthSource, SOURCE_LABEL, setHealthPrefs, setHealthSource, subscribeHealth
 } from '../services/health';
-import * as gh from '../services/googleHealth';
 import * as hc from '../services/healthConnect';
-import { authErrorMessage, clearGoogleToken, ensureGoogleToken, getValidGoogleToken, withGoogleToken } from '../services/firebase';
 
 interface Args {
   sessions: WorkoutSession[];
@@ -25,53 +22,30 @@ interface Args {
   meals: FoodEntry[];
   actions: AppDataActions;
   hasSheet: boolean;
-  /** senza consenso ai dati sanitari non si invia niente a Google Health / Health Connect */
+  /** senza consenso ai dati sanitari non si invia niente a Health Connect */
   consented: boolean;
   notify: (message: string, kind?: 'success' | 'error') => void;
 }
 
-type HR = HeartRateSummary | null;
-/** `undefined` = serve ricollegare Google (il permesso dura circa un'ora); non è un errore. */
-interface Ops {
-  heartRate(s: WorkoutSession, interactive: boolean): Promise<HR | undefined>;
-  readBody(interactive: boolean): Promise<BodyEntry[] | undefined>;
-  writeBody(e: BodyEntry, interactive: boolean): Promise<true | undefined>;
-}
-
-const GOOGLE: Ops = {
-  heartRate: (s, i) => withGoogleToken((tk) => gh.fetchHeartRate(tk, s), i, 'health'),
-  readBody: (i) => withGoogleToken((tk) => gh.fetchBody(tk, 30), i, 'health'),
-  writeBody: (e, i) => withGoogleToken(async (tk) => { await gh.writeBody(tk, e); return true as const; }, i, 'health')
-};
-const CONNECT: Ops = {
-  heartRate: (s) => hc.readHeartRate(s),
-  readBody: () => hc.readBody(30),
-  writeBody: async (e) => { await hc.writeBody(e); return true as const; }
-};
-
 /**
- * Peso, massa grassa e frequenza cardiaca da Google Health oppure da Health Connect (una fonte per volta).
- * Entrambe registrano anche l'allenamento (Health Connect tramite il plugin nativo di Ferro).
+ * Peso, massa grassa e frequenza cardiaca da Health Connect, che registra anche gli allenamenti (plugin nativo di Ferro).
  */
 export function useHealthSync(args: Args) {
   const source = useSyncExternalStore(subscribeHealth, getHealthSource);
-  const ghConnected = useSyncExternalStore(subscribeHealth, isGoogleHealthConnected);
   const hcConnected = useSyncExternalStore(subscribeHealth, hc.isHealthConnectConnected);
   const autoLog = useSyncExternalStore(subscribeHealth, () => getHealthPrefs().autoLog);
   const autoMeals = useSyncExternalStore(subscribeHealth, () => getHealthPrefs().autoMeals);
   const autoHr = useSyncExternalStore(subscribeHealth, () => getHealthPrefs().autoHr);
-  const connected = source === 'googlehealth' ? ghConnected : source === 'healthconnect' ? hcConnected : false;
+  const connected = source === 'healthconnect' && hcConnected;
 
   const latest = useRef(args);
   latest.current = args;
   const inFlight = useRef(new Set<string>());
   const failed = useRef(new Set<string>());
   const [busy, setBusy] = useState(false);
-  const [needsAuth, setNeedsAuth] = useState(false);
   const [tick, setTick] = useState(0); // dopo un nuovo collegamento si riprovano gli invii in attesa
-  const ops = source === 'googlehealth' ? GOOGLE : source === 'healthconnect' ? CONNECT : null;
+  const linked = source === 'healthconnect';
   const fail = (err: unknown) => latest.current.notify(err instanceof Error ? err.message : t('La fonte dati non risponde'), 'error');
-  const lastWeight = () => [...latest.current.measurements].filter((m) => m.weightKg !== undefined).sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.weightKg;
 
   /* ---- stato di Health Connect: permessi concessi e ultimo errore, mostrati nel pannello ---- */
   const [hcStatus, setHcStatus] = useState<hc.HealthConnectStatus | null>(null);
@@ -90,57 +64,24 @@ export function useHealthSync(args: Args) {
     fail(err);
   };
 
-  /* ---- allenamento su Google Health o Health Connect ---- */
-  const syncSession = useCallback(async (s: WorkoutSession, interactive: boolean, quiet = false): Promise<boolean> => {
-    if (inFlight.current.has(s.id)) return false;
-    if (getHealthSource() === 'healthconnect') {
-      inFlight.current.add(s.id);
-      try {
-        await hc.writeWorkout(s);
-        // segno solo per Health Connect: healthSynced resta quello di Google Health
-        latest.current.actions.updateSession(s.id, { hcSynced: true });
-        markSent();
-        if (interactive && !quiet) latest.current.notify(t('Allenamento salvato in Health Connect'));
-        return true;
-      } catch (err) {
-        failed.current.add(s.id);
-        hcFail(err);
-        return false;
-      } finally {
-        inFlight.current.delete(s.id);
-      }
-    }
-    if (!interactive && !getValidGoogleToken('health')) { setNeedsAuth(true); return false; }
+  /* ---- allenamento su Health Connect ---- */
+  const syncSession = useCallback(async (s: WorkoutSession, quiet = false): Promise<boolean> => {
+    if (getHealthSource() !== 'healthconnect' || inFlight.current.has(s.id)) return false;
     inFlight.current.add(s.id);
     try {
-      const patch: Partial<WorkoutSession> = {};
-      let current = s;
-      if (!s.avgBpm) {
-        const hr = await GOOGLE.heartRate(s, interactive).catch(() => null); // la frequenza è un di più
-        // se l'orologio ha sincronizzato solo una parte, il battito arriva dopo (autoHeartRate)
-        if (hr && heartRateIsComplete(s, hr, Date.now())) { patch.avgBpm = hr.avg; patch.maxBpm = hr.max; current = { ...s, ...patch }; }
-      }
-      const id = await withGoogleToken((tk) => gh.logWorkout(tk, current, lastWeight()), interactive, 'health');
-      if (id === undefined) { setNeedsAuth(true); return false; }
-      patch.healthLogId = id || undefined;
-      patch.healthSynced = true;
-      latest.current.actions.updateSession(s.id, patch);
-      setNeedsAuth(false);
-      if (interactive && !quiet) latest.current.notify(t('Allenamento registrato su Google Health'));
+      await hc.writeWorkout(s);
+      latest.current.actions.updateSession(s.id, { hcSynced: true });
+      markSent();
+      if (!quiet) latest.current.notify(t('Allenamento salvato in Health Connect'));
       return true;
     } catch (err) {
       failed.current.add(s.id);
-      fail(err);
+      hcFail(err);
       return false;
     } finally {
       inFlight.current.delete(s.id);
     }
   }, []);
-
-  useEffect(() => {
-    if (source !== 'googlehealth' || !connected || !autoLog || !args.consented) return;
-    args.sessions.filter((s) => s.healthSynced === false && !failed.current.has(s.id)).forEach((s) => void syncSession(s, false));
-  }, [args.sessions, source, connected, autoLog, syncSession, tick, args.consented]);
 
   /**
    * Health Connect: manda da solo, uno alla volta, tutto quello che non c'è ancora, anche gli allenamenti
@@ -208,9 +149,9 @@ export function useHealthSync(args: Args) {
 
   /** Allenamenti non ancora inviati alla fonte collegata (anche quelli salvati prima di collegarla). */
   const pendingFor = (sessions: WorkoutSession[]) =>
-    getHealthSource() === 'healthconnect' ? sessionsForHealthConnect(sessions) : sessions.filter((s) => s.healthSynced !== true);
+    getHealthSource() === 'healthconnect' ? sessionsForHealthConnect(sessions) : [];
   const unsent = connected ? pendingFor(args.sessions) : [];
-  /** Reinvia tutti gli allenamenti non inviati, uno alla volta (dopo un tocco: può chiedere il permesso Google). */
+  /** Reinvia tutti gli allenamenti non inviati, uno alla volta (dopo un tocco). */
   const syncAllSessions = useCallback(async () => {
     const list = pendingFor(latest.current.sessions);
     if (!list.length) return;
@@ -218,39 +159,13 @@ export function useHealthSync(args: Args) {
     failed.current.clear();
     let sent = 0;
     try {
-      for (const s of list) if (await syncSession(s, true, true)) sent++;
+      for (const s of list) if (await syncSession(s, true)) sent++;
     } finally {
       setBusy(false);
     }
     const where = SOURCE_LABEL[getHealthSource()];
     latest.current.notify(sent === list.length ? t('Inviati {n} allenamenti a {app}', { n: sent, app: where }) : t('Inviati {n} allenamenti su {tot} a {app}', { n: sent, tot: list.length, app: where }), sent === list.length ? 'success' : 'error');
   }, [syncSession]);
-
-  /* ---- pasti su Google Health (modificare un pasto già inviato = eliminare e ricreare) ---- */
-  const syncMeal = useCallback(async (m: FoodEntry) => {
-    if (inFlight.current.has(m.id)) return;
-    if (!getValidGoogleToken('health')) { setNeedsAuth(true); return; }
-    inFlight.current.add(m.id);
-    try {
-      const id = await withGoogleToken(async (tk) => {
-        if (m.healthLogId) await gh.deleteMeals(tk, [m.healthLogId]);
-        return gh.writeMeal(tk, m);
-      }, false, 'health');
-      if (id === undefined) { setNeedsAuth(true); return; }
-      latest.current.actions.updateMeal(m.id, { healthSynced: true, healthLogId: id || undefined });
-      setNeedsAuth(false);
-    } catch (err) {
-      failed.current.add(m.id);
-      fail(err);
-    } finally {
-      inFlight.current.delete(m.id);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (source !== 'googlehealth' || !ghConnected || !autoMeals || !args.consented) return;
-    args.meals.filter((m) => m.healthSynced === false && !failed.current.has(m.id)).forEach((m) => void syncMeal(m));
-  }, [args.meals, source, ghConnected, autoMeals, syncMeal, tick, args.consented]);
 
   /* ---- pasti su Health Connect: solo le calorie, una volta (da qui non si possono modificare né cancellare) ---- */
   useEffect(() => {
@@ -289,48 +204,13 @@ export function useHealthSync(args: Args) {
     return hc.readActiveCalories(date).catch(() => null);
   }, [source, hcConnected]);
 
-  /** Elimina da Google Health il pasto che l'utente cancella nell'app (se era stato inviato). */
-  const removeMeal = useCallback(async (m: FoodEntry) => {
-    if (!m.healthLogId || source !== 'googlehealth' || !ghConnected) return;
-    try {
-      const ok = await withGoogleToken(async (tk) => { await gh.deleteMeals(tk, [m.healthLogId!]); return true as const; }, false, 'health');
-      if (ok === undefined) latest.current.notify(t('Il pasto è stato eliminato qui ma resta su Google Health: ricollega Google Health per cancellarlo anche lì.'), 'error');
-    } catch (err) {
-      fail(err);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, ghConnected]);
-
-  /* ---- misure dell'app verso Google Health (per Health Connect ci pensa backfillHealthConnect) ---- */
-  useEffect(() => {
-    if (source !== 'googlehealth' || !ops || !connected || !args.consented) return;
-    args.measurements
-      .filter((m) => m.healthSynced === false && !inFlight.current.has(m.id) && !failed.current.has(m.id))
-      .forEach(async (m) => {
-        inFlight.current.add(m.id);
-        try {
-          if (m.weightKg !== undefined || m.bodyFat !== undefined) {
-            const ok = await ops.writeBody({ date: m.date, weightKg: m.weightKg, bodyFat: m.bodyFat }, false);
-            if (ok === undefined) { setNeedsAuth(true); return; }
-          }
-          latest.current.actions.updateMeasurement(m.id, { healthSynced: true });
-        } catch (err) {
-          failed.current.add(m.id);
-          fail(err);
-        } finally {
-          inFlight.current.delete(m.id);
-        }
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [args.measurements, source, connected, tick, args.consented]);
-
   const importHeartRate = useCallback(async (s: WorkoutSession) => {
-    if (!ops) return;
+    if (!linked) return;
     setBusy(true);
     try {
-      const hr = await ops.heartRate(s, true);
+      const hr = await hc.readHeartRate(s);
       if (!hr) {
-        latest.current.notify(t("Non ci sono ancora dati di frequenza per questo allenamento. Sincronizza l'orologio nell'app Google Health e riprova tra qualche minuto."), 'error');
+        latest.current.notify(t("Non ci sono ancora dati di frequenza per questo allenamento. Sincronizza l'orologio e riprova tra qualche minuto."), 'error');
         return;
       }
       latest.current.actions.updateSession(s.id, { avgBpm: hr.avg, maxBpm: hr.max });
@@ -347,7 +227,7 @@ export function useHealthSync(args: Args) {
   const hrTried = useRef(new Map<string, number>());
   const hrRunning = useRef(false);
   useEffect(() => {
-    if (!ops || !connected || !autoHr || !args.consented) return;
+    if (!connected || !autoHr || !args.consented) return;
     let stopped = false;
     // back = si torna nell'app, magari dopo aver sincronizzato l'orologio: si riprova subito
     const pass = async (back: boolean) => {
@@ -359,8 +239,8 @@ export function useHealthSync(args: Args) {
           const now = Date.now();
           if (now - (hrTried.current.get(s.id) ?? 0) < (back ? 20_000 : heartRateRetryDelay(s, now))) continue;
           hrTried.current.set(s.id, now);
-          const hr = await ops.heartRate(s, false).catch(() => null); // è un di più: nessun avviso di errore
-          if (stopped || hr === undefined) break; // undefined = il permesso Google è scaduto
+          const hr = await hc.readHeartRate(s).catch(() => null); // è un di più: nessun avviso di errore
+          if (stopped) break;
           if (!hr || !heartRateIsComplete(s, hr, now)) continue;
           // nel frattempo può essere stato cancellato o avere già il battito
           if (!latest.current.sessions.some((x) => x.id === s.id && !x.avgBpm)) continue;
@@ -382,14 +262,13 @@ export function useHealthSync(args: Args) {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [ops, connected, autoHr, args.consented, args.sessions.length, tick]);
+  }, [connected, autoHr, args.consented, args.sessions.length, tick]);
 
   const importBody = useCallback(async () => {
-    if (!ops || source === 'none') return;
+    if (source === 'none') return;
     setBusy(true);
     try {
-      const entries = await ops.readBody(true);
-      if (!entries) return;
+      const entries = await hc.readBody(30);
       const known = latest.current.measurements;
       const fresh = entries.filter((e) => !known.some((m) => m.date === e.date && (e.weightKg === undefined || m.weightKg === undefined || Math.abs(m.weightKg - e.weightKg) < 0.1)));
       fresh.forEach((e) =>
@@ -427,16 +306,11 @@ export function useHealthSync(args: Args) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source, hcConnected]);
 
-  /** Collega la fonte scelta. Con Google apre il popup dei permessi e verifica il profilo Google Health. */
+  /** Collega la fonte scelta. */
   const connect = useCallback(async () => {
     setBusy(true);
     try {
-      if (source === 'googlehealth') {
-        const token = await ensureGoogleToken('health');
-        await gh.checkLinked(token);
-        setGoogleHealthConnected(true);
-        latest.current.notify(t('Google Health collegato'));
-      } else if (source === 'healthconnect') {
+      if (source === 'healthconnect') {
         await hc.connectHealthConnect();
         // gli allenamenti hanno un permesso a parte, chiesto dal plugin di Ferro
         const workouts = getHealthPrefs().autoLog ? await hc.requestWorkoutPermission().catch(() => false) : true;
@@ -444,21 +318,16 @@ export function useHealthSync(args: Args) {
         latest.current.notify(workouts ? t('Health Connect collegato') : t('Health Connect collegato, ma senza il permesso per gli allenamenti: non verranno salvati lì.'), workouts ? 'success' : 'error');
       }
       failed.current.clear();
-      setNeedsAuth(false);
       setTick((n) => n + 1);
     } catch (err) {
-      const message = err instanceof gh.HealthNotLinkedError || source === 'healthconnect' ? err instanceof Error ? err.message : '' : authErrorMessage(err);
-      if (message && message !== t('Accesso annullato.')) latest.current.notify(message, 'error');
+      if (err instanceof Error && err.message) latest.current.notify(err.message, 'error');
     } finally {
       setBusy(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source]);
 
-  const disconnect = () => {
-    if (source === 'googlehealth') { setGoogleHealthConnected(false); clearGoogleToken('health'); setNeedsAuth(false); }
-    else hc.disconnectHealthConnect();
-  };
+  const disconnect = () => hc.disconnectHealthConnect();
 
   return {
     source,
@@ -468,7 +337,6 @@ export function useHealthSync(args: Args) {
     autoHr,
     autoMeals,
     busy,
-    needsAuth,
     connect,
     disconnect,
     setAutoHr: (v: boolean) => setHealthPrefs({ autoHr: v }),
@@ -483,12 +351,11 @@ export function useHealthSync(args: Args) {
       // Health Connect: chi l'aveva già collegato deve concedere i nuovi permessi (calorie dei pasti e acqua)
       if (v && source === 'healthconnect') void connect();
     },
-    removeMeal,
     logWater,
     readActiveCalories,
-    syncSession: (s: WorkoutSession) => { failed.current.delete(s.id); return syncSession(s, true); },
+    syncSession: (s: WorkoutSession) => { failed.current.delete(s.id); return syncSession(s); },
     /** L'allenamento è già nella fonte collegata (per il pulsante e l'etichetta nello storico). */
-    isSent: (s: WorkoutSession) => (source === 'healthconnect' ? sessionInHealthConnect(s) : sessionOnGoogleHealth(s)),
+    isSent: sessionInHealthConnect,
     hcStatus,
     lastError: hcLog.error ?? null,
     lastErrorAt: hcLog.errorAt,

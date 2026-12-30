@@ -27,7 +27,7 @@ import { Sheet } from '../ui/Sheet';
 import { EmptyState } from '../ui/EmptyState';
 import { Segmented } from '../ui/Segmented';
 import type { HealthApi } from '../../hooks/useHealthSync';
-import { sessionInHealthConnect, sessionOnGoogleHealth } from '../../lib/healthTargets';
+import { sessionInHealthConnect } from '../../lib/healthTargets';
 import { usePlus } from '../../hooks/usePlus';
 import { t } from '../../lib/i18n';
 
@@ -191,7 +191,7 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
                 <Button size="sm" icon={<Upload className="h-4 w-4" />} onClick={() => setHistoryOpen(true)}>{t('Importa da Strong o Hevy')}</Button>
                 {health.unsent > 0 && (
                   <Button size="sm" disabled={health.busy} onClick={() => void health.syncAllSessions()}>
-                    {health.busy ? t('Invio…') : health.unsent === 1 ? t('Invia 1 allenamento a {app}', { app: health.source === 'googlehealth' ? 'Google Health' : 'Health Connect' }) : t('Invia {n} allenamenti a {app}', { n: health.unsent, app: health.source === 'googlehealth' ? 'Google Health' : 'Health Connect' })}
+                    {health.busy ? t('Invio…') : health.unsent === 1 ? t('Invia 1 allenamento a {app}', { app: 'Health Connect' }) : t('Invia {n} allenamenti a {app}', { n: health.unsent, app: 'Health Connect' })}
                   </Button>
                 )}
               </div>
@@ -206,7 +206,7 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
                           <p className="font-semibold">{formatDate(s.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {s.dayTitle}</p>
                           <p className="text-sm text-muted">
                             {s.importedFrom ? t('Da {app}', { app: SOURCE_NAMES[s.importedFrom] }) : t('Settimana {n}', { n: s.weekNumber })} · {setsText(logicalSetTotal(s))} · {sessionAmount(s)} · {s.durationMinutes} min
-                            {s.avgBpm ? ` · ${t('{n} bpm medi', { n: s.avgBpm })}` : ''}{!s.importedFrom && sessionOnGoogleHealth(s) ? ` · ${t('su Google Health')}` : ''}{!s.importedFrom && sessionInHealthConnect(s) ? ` · ${t('in Health Connect')}` : ''}
+                            {s.avgBpm ? ` · ${t('{n} bpm medi', { n: s.avgBpm })}` : ''}{!s.importedFrom && sessionInHealthConnect(s) ? ` · ${t('in Health Connect')}` : ''}
                           </p>
                         </div>
                         <ChevronDown className={`h-5 w-5 shrink-0 text-muted transition ${open ? 'rotate-180' : ''}`} />
@@ -231,7 +231,7 @@ export function ProgressScreen({ program, sessions, measurements, onAddMeasureme
                             </Button>
                             {health.connected && !health.isSent(s) && (
                               <Button size="sm" disabled={health.busy} onClick={() => health.syncSession(s)}>
-                                {health.source === 'googlehealth' ? t('Registra su Google Health') : t('Salva in Health Connect')}
+                                {t('Salva in Health Connect')}
                               </Button>
                             )}
                             {health.connected && !s.avgBpm && !s.importedFrom && (

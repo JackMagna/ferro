@@ -46,25 +46,12 @@ bun run update-exercises
 Then update `LIBRARY_COMMIT` in `src/lib/exerciseLibrary.ts` with the latest free-exercise-db commit,
 so the photos match the data.
 
-## Google Health (weight, body fat, heart rate, workouts, meals)
+## Health data
 
-The old Fitbit APIs are shut down at the end of October 2026 (and new apps can no longer be registered): the connection uses the **Google Health API** (v4),
-with the same Google sign-in as the app. No external app needs to be registered.
+Google Health was removed in 2.19: its scopes are "restricted", and the code may only request the scopes declared in Google's
+verification (`spreadsheets` and `drive.file`). Weight, heart rate and workouts go through Health Connect (Android app) or Apple Health.
 
-In the Google Cloud project (once):
-1. enable the **Google Health API** (`health.googleapis.com`);
-2. in *Google Auth Platform → Data access* add the scopes
-   `googlehealth.health_metrics_and_measurements.readonly`, `googlehealth.health_metrics_and_measurements.writeonly`,
-   `googlehealth.activity_and_fitness.writeonly` and `googlehealth.nutrition.writeonly` (meals);
-3. add the accounts as *test users* (up to 100; beyond that Google verification is required).
-
-In the app: account icon → *Health data* → *Google Health* → *Connect Google Health*. The Google account must have a
-Google Health profile (Google Health app on the phone, "Sign in with Google", or migration of the Fitbit account).
-The permission lasts about an hour: then "Reconnect Google Health" appears. Sending meals is enabled with «Send meals to Google Health»
-(after enabling it you need to reconnect to accept the new permission). All the code is in `src/services/googleHealth.ts`
-and `src/lib/healthNutrition.ts`.
-
-Automatic heart rate (`src/lib/autoHeartRate.ts`, loop in `useHealthSync`): with Google Health or Health Connect connected, Ferro looks up
+Automatic heart rate (`src/lib/autoHeartRate.ts`, loop in `useHealthSync`): with Health Connect connected, Ferro looks up
 the heart rate of the last 7 days' workouts on opening, on returning to the app and every 5 minutes while open. Average and maximum are saved
 only once the samples reach the end of the workout (after 12 hours a partial set is accepted). It can be turned off in *Health data*.
 

@@ -55,7 +55,7 @@ interface Props {
 export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, onLogout, onDeleteAccount, onImport, backup, health, photoShare, onRevokeAssistant, onDeleteHealthData, onTour }: Props) {
   const consent = useHealthConsent();
   const revoke = () => {
-    if (!window.confirm(t('Revocare il consenso ai dati sulla salute? Ferro scollega Google Health e Health Connect e non salva più misure, pasti e dieta.'))) return;
+    if (!window.confirm(t('Revocare il consenso ai dati sulla salute? Ferro scollega Health Connect e non salva più misure, pasti e dieta.'))) return;
     consent.revoke();
     health.disconnect();
     health.setSource('none');
@@ -117,7 +117,7 @@ export function AccountSheet({ open, onClose, user, data, onLogin, onEmailDone, 
         {consent.valid && consent.consent && (
           <section className="space-y-3 border-t border-line pt-5">
             <h3 className="font-display text-lg font-semibold">{t('Consenso sui dati sanitari')}</h3>
-            <p className="text-sm text-muted">{t('Dato il {d}. Serve per salvare misure, pasti, dieta e dati di Google Health, Health Connect e Apple Salute.', { d: consentDate(consent.consent) })}</p>
+            <p className="text-sm text-muted">{t('Dato il {d}. Serve per salvare misure, pasti, dieta e dati di Health Connect e Apple Salute.', { d: consentDate(consent.consent) })}</p>
             <Button variant="danger" onClick={revoke}>{t('Revoca il consenso')}</Button>
           </section>
         )}

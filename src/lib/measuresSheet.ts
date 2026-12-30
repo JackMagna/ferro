@@ -138,7 +138,7 @@ export function reconcileMeasures(a: {
 
     if (mine.length === 0) {
       if (Object.keys(sheet).length) {
-        out.add.push({ id: `foglio-w${week}`, week, date: weekDate(a.startDate, week), source: 'Foglio', sheetsSynced: true, ...sheet });
+        out.add.push({ id: `foglio-w${week}`, week, date: weekDate(a.startDate, week), source: 'Foglio', sheetsSynced: true, fromSheet: true, ...sheet });
       }
       continue;
     }
@@ -156,6 +156,6 @@ export function reconcileMeasures(a: {
   // più "fill" sulla stessa misura vanno uniti
   const merged = new Map<string, Partial<Measurement>>();
   out.fill.forEach((x) => merged.set(x.id, { ...(merged.get(x.id) ?? {}), ...x.patch }));
-  out.fill = [...merged].map(([id, patch]) => ({ id, patch }));
+  out.fill = [...merged].map(([id, patch]) => ({ id, patch: { ...patch, fromSheet: true } }));
   return out;
 }

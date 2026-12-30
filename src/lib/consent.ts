@@ -3,7 +3,7 @@ import { locale } from './i18n';
 
 /**
  * Consenso esplicito al trattamento dei dati sulla salute (art. 9.2.a GDPR).
- * Dati sanitari in Ferro: misure, frequenza cardiaca, pasti, dieta, referti e dati da Google Health,
+ * Dati sanitari in Ferro: misure, frequenza cardiaca, pasti, dieta, referti e dati da
  * Health Connect e Apple Salute. Scheda e allenamenti non lo richiedono.
  * Senza account si salva sul dispositivo; con l'account in users/{uid}.consent.health.
  */

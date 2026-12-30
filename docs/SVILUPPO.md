@@ -56,25 +56,12 @@ bun run update-exercises
 Poi aggiorna `LIBRARY_COMMIT` in `src/lib/exerciseLibrary.ts` con l'ultimo commit di free-exercise-db,
 così le foto corrispondono ai dati.
 
-## Google Health (peso, massa grassa, frequenza cardiaca, allenamenti, pasti)
+## Dati della salute
 
-Le vecchie API Fitbit vengono spente a fine ottobre 2026 (e non si possono più registrare nuove app): il collegamento usa la **Google Health API** (v4),
-con lo stesso login Google dell'app. Non serve registrare nessuna app esterna.
+Google Health è stato tolto dalla 2.19: i suoi ambiti sono «con restrizioni» e il codice deve chiedere solo quelli dichiarati nella
+verifica di Google (`spreadsheets` e `drive.file`). Peso, battito e allenamenti passano da Health Connect (app Android) o da Apple Salute.
 
-Nel progetto Google Cloud (una volta sola):
-1. abilitare **Google Health API** (`health.googleapis.com`);
-2. in *Google Auth Platform → Accesso ai dati* aggiungere gli ambiti
-   `googlehealth.health_metrics_and_measurements.readonly`, `googlehealth.health_metrics_and_measurements.writeonly`,
-   `googlehealth.activity_and_fitness.writeonly` e `googlehealth.nutrition.writeonly` (pasti);
-3. aggiungere gli account tra gli *utenti di prova* (fino a 100; oltre serve la verifica di Google).
-
-Nell'app: icona account → *Dati salute* → *Google Health* → *Collega Google Health*. L'account Google deve avere un profilo
-Google Health (app Google Health sul telefono, "Accedi con Google", oppure migrazione dell'account Fitbit).
-Il permesso dura circa un'ora: poi compare "Ricollega Google Health". L'invio dei pasti si attiva con «Invia i pasti a Google Health»
-(dopo averlo attivato serve ricollegare per accettare il nuovo permesso). Tutto il codice sta in `src/services/googleHealth.ts`
-e `src/lib/healthNutrition.ts`.
-
-Battito automatico (`src/lib/autoHeartRate.ts`, ciclo in `useHealthSync`): con Google Health o Health Connect collegati, Ferro cerca da solo
+Battito automatico (`src/lib/autoHeartRate.ts`, ciclo in `useHealthSync`): con Health Connect collegato, Ferro cerca da solo
 il battito degli allenamenti degli ultimi 7 giorni quando si apre, quando si torna nell'app e ogni 5 minuti finché è aperta. Salva media e massimo
 solo quando i battiti arrivano fino alla fine dell'allenamento (dopo 12 ore accetta anche una parte). Si spegne da *Dati salute*.
 

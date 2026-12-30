@@ -122,6 +122,14 @@
     },
     {
      "@type": "Question",
+     "name": "Does my watch work?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "For live heart rate it has to broadcast it over Bluetooth, like a chest strap. Otherwise, on Android, Ferro fetches it after the workout from Health Connect, if your watch app writes heart rate there. On iPhone Ferro doesn't receive heart rate."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "Does my coach need to do anything?",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -568,7 +576,6 @@ footer a { color: var(--muted); }
             </div>
           </div>
           <p class="note">Health Connect is in the <a href="#installa">Android app</a>: on Android 14 and later it's already on your phone, on earlier versions you install it for free from Google Play. Ferro asks for each permission only when you tap the feature that uses it, and you can revoke them anytime in the Health Connect settings.</p>
-          <p class="note">With Health Connect connected, the average and maximum heart rate of a workout arrive by themselves once your watch has synced.</p>
         </div>
         <div class="stage" style="width:min(100%,300px)">
           <div class="phone"><img src="/sito/img/progressi-brace-dark.webp" width="780" height="1688" loading="lazy" alt="Progress in Ferro: body weight trend over the last four weeks, from 106.2 to 104.5 kilograms."></div>
@@ -577,10 +584,45 @@ footer a { color: var(--muted); }
     </div>
   </section>
 
+  <section id="orologio" aria-labelledby="t-orologio">
+    <div class="wrap sec">
+      <div class="sec-head">
+        <p class="mono">02b · Watches and heart rate</p>
+        <h2 id="t-orologio">Heart rate, live or after.</h2>
+        <p class="lead">Ferro gets your heart rate in two ways. Which one you can use depends on what you wear on your wrist or chest.</p>
+      </div>
+      <div class="two">
+        <article class="card">
+          <h3>Live</h3>
+          <p>The number is on screen while you train: tap the heart in Workout and pick the sensor. Average and maximum are saved with the session.</p>
+          <ul>
+            <li>Bluetooth chest straps</li>
+            <li>Many Garmin and COROS watches, with heart rate broadcast on</li>
+            <li>Polar, with heart rate sharing on</li>
+            <li>Fitbit Air, Charge 6 and Pixel Watch 2 or newer, with heart rate sharing on</li>
+          </ul>
+          <p class="pending">In the Android app and in Chrome on Android and desktop. Not on iPhone.</p>
+        </article>
+        <article class="card">
+          <h3>After the workout</h3>
+          <p>Ferro reads average and maximum heart rate from Health Connect, on your phone, once your watch has synced. You can also ask for them from your history with “Import heart rate”.</p>
+          <ul>
+            <li>Samsung Galaxy Watch: turn on Health Connect in Samsung Health</li>
+            <li>Garmin: turn on Health Connect in Garmin Connect (Android 14 or later)</li>
+            <li>Fitbit and Pixel Watch: in their app, turn on sharing with Health Connect</li>
+            <li>Other watches: if their app writes heart rate to Health Connect</li>
+          </ul>
+          <p class="pending">Android app only. Timing depends on when your watch app syncs.</p>
+        </article>
+      </div>
+      <p class="note">Galaxy Watch and Fitbit Inspire don't broadcast live on their own: use the after-workout import, or a chest strap. Apple Watch doesn't broadcast heart rate over Bluetooth.</p>
+    </div>
+  </section>
+
   <section id="salute" aria-labelledby="t-salute">
     <div class="wrap sec">
       <div class="sec-head">
-        <p class="mono">02b · iPhone and Apple Health</p>
+        <p class="mono">02c · iPhone and Apple Health</p>
         <h2 id="t-salute">On iPhone too, into Health.</h2>
         <p class="lead">Apple doesn't let websites write to Health. Ferro gets there with two Shortcuts: you add them once, then a single tap in Ferro is enough.</p>
       </div>
@@ -642,7 +684,7 @@ footer a { color: var(--muted); }
         <article class="card"><h3>Time and distance</h3><p>“5 km in 25'”, “4×400 m”, “1000 m freestyle”, “plank 3×45"”: they become sets to log, and that's how you read them in your history.</p></article>
         <article class="card"><h3>Block timer</h3><p>AMRAP counting down with “+1 round”, EMOM minute by minute, Tabata and intervals with rest periods, For Time counting up with a cap. Beeps in the last 3 seconds, screen kept on, and the result goes into the block.</p></article>
         <article class="card"><h3>Classes and courses</h3><p>Pilates, spinning, yoga: add your regular weekly classes, even from a calendar file. On the right day you'll find them in Workout, with “Done” and “Add to calendar”.</p></article>
-        <article class="card"><h3>Heart rate strap</h3><p>Pair a Bluetooth strap and see your heart rate while you train. From Chrome on Android and desktop, and in the Android app.</p></article>
+        <article class="card"><h3>Strap or watch</h3><p>Pair a Bluetooth strap, or a watch that broadcasts heart rate, and see it while you train. From Chrome on Android and desktop, and in the Android app.</p></article>
         <article class="card"><h3>Strava and Garmin</h3><p>Every session exports to a TCX file with sport, duration, distance and heart rate. Upload it from strava.com or Garmin Connect.</p></article>
         <article class="card"><span class="tag">Android app</span><h3>From your watch</h3><p>Runs and rides recorded by your watch come into Ferro from Health Connect, with no duplicates. And Ferro's workouts go to Health Connect with the right type: strength, running, cycling, swimming, pilates.</p></article>
       </div>
@@ -771,6 +813,7 @@ footer a { color: var(--muted); }
       </div>
       <div class="faq">
         <details><summary>How much does it cost?</summary><p>Nothing. Ferro is free and has no ads. If you want to help cover the costs you can make a donation, once they open.</p></details>
+        <details><summary>Does my watch work?</summary><p>For live heart rate it has to broadcast it over Bluetooth, like a chest strap. Otherwise, on Android, Ferro fetches it after the workout from Health Connect, if your watch app writes heart rate there. On iPhone Ferro doesn't receive heart rate.</p></details>
         <details><summary>Does my coach need to do anything?</summary><p>Just share their Google Sheet with you as “Editor”. Ferro recognizes the day rows, the week columns and the exercises. The cells your coach writes are never modified.</p></details>
         <details><summary>Does it work for running, swimming or functional training?</summary><p>Yes. Timed or distance lines, holds and blocks (AMRAP, EMOM, For Time, Tabata) are logged as written in the program, with a timer for the blocks. Regular classes and courses are added separately.</p></details>
         <details><summary>What if I don't have a coach?</summary><p>You can create and edit your program right in the app, with a library of more than 800 exercises with photos and muscles.</p></details>

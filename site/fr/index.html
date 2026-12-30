@@ -122,6 +122,14 @@
     },
     {
      "@type": "Question",
+     "name": "Ma montre convient-elle ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Pour la fréquence en direct, elle doit la diffuser en Bluetooth, comme une ceinture. Sinon, sur Android, Ferro la récupère après la séance dans Health Connect, si l’app de votre montre l’y écrit. Sur iPhone, Ferro ne reçoit pas la fréquence cardiaque."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "Mon coach doit-il faire quelque chose ?",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -568,7 +576,6 @@ footer a { color: var(--muted); }
             </div>
           </div>
           <p class="note">Health Connect se trouve dans l’<a href="#installa">app Android</a> : sur Android 14 et versions ultérieures il est déjà dans le téléphone, sur les versions précédentes il s’installe gratuitement depuis Google Play. Ferro demande chaque autorisation seulement quand vous touchez la fonction qui l’utilise, et vous pouvez les retirer à tout moment dans les paramètres de Health Connect.</p>
-          <p class="note">Avec Health Connect connecté, la fréquence cardiaque moyenne et maximale de la séance arrive toute seule dès que la montre a synchronisé.</p>
         </div>
         <div class="stage" style="width:min(100%,300px)">
           <div class="phone"><img src="/sito/img/progressi-brace-dark.webp" width="780" height="1688" loading="lazy" alt="Progrès dans Ferro : évolution du poids corporel sur les quatre dernières semaines, de 106,2 à 104,5 kilos."></div>
@@ -577,10 +584,45 @@ footer a { color: var(--muted); }
     </div>
   </section>
 
+  <section id="orologio" aria-labelledby="t-orologio">
+    <div class="wrap sec">
+      <div class="sec-head">
+        <p class="mono">02b · Montre et fréquence cardiaque</p>
+        <h2 id="t-orologio">Le pouls, pendant et après.</h2>
+        <p class="lead">Ferro reçoit la fréquence cardiaque de deux façons. Celle que vous pouvez utiliser dépend de ce que vous portez au poignet ou sur la poitrine.</p>
+      </div>
+      <div class="two">
+        <article class="card">
+          <h3>En direct</h3>
+          <p>Le chiffre est à l’écran pendant l’entraînement : touchez le cœur dans Entraînement et choisissez le capteur. La moyenne et le maximum restent dans la séance.</p>
+          <ul>
+            <li>Ceintures cardio Bluetooth</li>
+            <li>De nombreuses montres Garmin et COROS, avec la diffusion de la fréquence cardiaque activée</li>
+            <li>Polar, avec le partage de la fréquence cardiaque activé</li>
+            <li>Fitbit Air, Charge 6 et Pixel Watch 2 ou plus récente, avec le partage activé</li>
+          </ul>
+          <p class="pending">Dans l’app Android et dans Chrome sur Android et ordinateur. Pas sur iPhone.</p>
+        </article>
+        <article class="card">
+          <h3>Après la séance</h3>
+          <p>Ferro lit la fréquence moyenne et maximale dans Health Connect, sur le téléphone, une fois la montre synchronisée. Vous pouvez aussi les demander depuis l’historique avec « Importer la fréquence ».</p>
+          <ul>
+            <li>Samsung Galaxy Watch : activez Health Connect dans Samsung Health</li>
+            <li>Garmin : activez Health Connect dans Garmin Connect (Android 14 ou plus récent)</li>
+            <li>Fitbit et Pixel Watch : dans leur app, activez le partage avec Health Connect</li>
+            <li>Autres montres : si leur app écrit la fréquence cardiaque dans Health Connect</li>
+          </ul>
+          <p class="pending">Seulement dans l’app Android. Le délai dépend de la synchronisation de l’app de la montre.</p>
+        </article>
+      </div>
+      <p class="note">Les Galaxy Watch et Fitbit Inspire ne diffusent pas en direct d’eux-mêmes : utilisez l’import après la séance, ou une ceinture. L’Apple Watch ne diffuse pas la fréquence cardiaque en Bluetooth.</p>
+    </div>
+  </section>
+
   <section id="salute" aria-labelledby="t-salute">
     <div class="wrap sec">
       <div class="sec-head">
-        <p class="mono">02b · iPhone et Apple Santé</p>
+        <p class="mono">02c · iPhone et Apple Santé</p>
         <h2 id="t-salute">Sur iPhone aussi, vers Santé.</h2>
         <p class="lead">Apple ne permet pas aux sites d’écrire dans Santé. Ferro y arrive avec deux Raccourcis : vous les ajoutez une fois, puis un seul geste dans Ferro suffit.</p>
       </div>
@@ -642,7 +684,7 @@ footer a { color: var(--muted); }
         <article class="card"><h3>Temps et distance</h3><p>« 5 km en 25' », « 4×400 m », « 1000 m nage libre », « gainage 3×45" » : elles deviennent des séries à enregistrer, et c’est ainsi que vous les lisez dans l’historique.</p></article>
         <article class="card"><h3>Minuteur des blocs</h3><p>AMRAP en compte à rebours avec « +1 tour », EMOM minute par minute, Tabata et intervalles avec récupérations, For Time en montant avec une limite. Bips dans les 3 dernières secondes, écran allumé, et le résultat va dans le bloc.</p></article>
         <article class="card"><h3>Cours collectifs</h3><p>Pilates, spinning, yoga : ajoutez les cours réguliers de la semaine, même depuis un fichier de calendrier. Le bon jour, vous les trouvez dans Séance, avec « Fait » et « Ajouter au calendrier ».</p></article>
-        <article class="card"><h3>Ceinture cardio</h3><p>Connectez une ceinture Bluetooth et voyez votre fréquence pendant l’entraînement. Depuis Chrome sur Android et ordinateur, et dans l’app Android.</p></article>
+        <article class="card"><h3>Ceinture ou montre</h3><p>Connectez une ceinture Bluetooth, ou une montre qui diffuse la fréquence cardiaque, et voyez-la pendant l’entraînement. Depuis Chrome sur Android et ordinateur, et dans l’app Android.</p></article>
         <article class="card"><h3>Strava et Garmin</h3><p>Chaque séance s’exporte dans un fichier TCX avec sport, durée, distance et fréquence. Vous l’importez depuis strava.com ou Garmin Connect.</p></article>
         <article class="card"><span class="tag">App Android</span><h3>Depuis la montre</h3><p>Les courses et sorties enregistrées par la montre arrivent dans Ferro depuis Health Connect, sans doublons. Et les séances de Ferro vont dans Health Connect avec le bon type : musculation, course, vélo, natation, pilates.</p></article>
       </div>
@@ -771,6 +813,7 @@ footer a { color: var(--muted); }
       </div>
       <div class="faq">
         <details><summary>Combien ça coûte ?</summary><p>Rien. Ferro est gratuite et sans publicité. Si vous voulez aider à couvrir les frais, vous pourrez faire un don quand ils seront ouverts.</p></details>
+        <details><summary>Ma montre convient-elle ?</summary><p>Pour la fréquence en direct, elle doit la diffuser en Bluetooth, comme une ceinture. Sinon, sur Android, Ferro la récupère après la séance dans Health Connect, si l’app de votre montre l’y écrit. Sur iPhone, Ferro ne reçoit pas la fréquence cardiaque.</p></details>
         <details><summary>Mon coach doit-il faire quelque chose ?</summary><p>Seulement partager avec vous son Google Sheet en tant qu’« Éditeur ». Ferro reconnaît les lignes des jours, les colonnes des semaines et les exercices. Les cellules écrites par le coach ne sont jamais modifiées.</p></details>
         <details><summary>Ça marche aussi pour la course, la natation ou le functional ?</summary><p>Oui. Les lignes en temps ou en distance, les exercices de gainage et les blocs (AMRAP, EMOM, For Time, Tabata) s’enregistrent tels qu’ils sont écrits dans le programme, avec le minuteur pour les blocs. Les cours réguliers s’ajoutent à part.</p></details>
         <details><summary>Et si je n’ai pas de coach ?</summary><p>Vous pouvez créer et modifier le programme directement dans l’app, avec une bibliothèque de plus de 800 exercices avec photos et muscles.</p></details>

@@ -32,7 +32,7 @@ interface Props {
 const OPEN = 218;
 export const CLOSED = 64;
 /** Sotto questa altezza il riquadro grande lascerebbe la striscia del carico sotto il pulsante «Completa serie» */
-const heightFor = (screen: number) => (screen < 760 ? 160 : screen < 860 ? 184 : OPEN);
+const heightFor = (screen: number) => (screen < 760 ? 144 : screen < 800 ? 160 : screen < 860 ? 184 : OPEN);
 /** Quanto resta il carico nel riquadro se lo si cambia durante il recupero */
 const PEEK_MS = 1300;
 

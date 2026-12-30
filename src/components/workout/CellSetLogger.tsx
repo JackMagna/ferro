@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, RefreshCw, RotateCcw } from '../ui/icons';
 import { describeExercisePrescription, exercisePrescription } from '../../lib/prescription';
 import { formatLoad } from '../../lib/ids';
@@ -30,9 +30,10 @@ export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSele
   const prescription = exercise.weeks[week];
   const p = exercisePrescription(exercise, week);
   const last = lastTimeText(lastTime, !!holds);
-  // Con i tasti del recupero resta una riga sola sotto la prescrizione, altrimenti «Completa serie» coprirebbe la striscia
-  // del carico. Fatta la prima serie il riscaldamento non serve più.
-  const showNote = !!exercise.note && !(resting && last);
+  // Con i tasti del recupero sotto il titolo resta una riga sola, altrimenti «Completa serie» coprirebbe la striscia del
+  // carico. Fatta la prima serie il riscaldamento non serve più; con la proposta la volta scorsa la dice già il riquadro.
+  const showNote = !!exercise.note && !resting;
+  const showLast = !!last && !resting && !proposalSlot;
   const showWarmup = !!exercise.warmupNote && !sets.some((s) => s.completed) && !resting;
   const allDone = sets.length > 0 && sets.every((s) => s.completed);
   const tabs = useReveal<HTMLDivElement>('[aria-selected="true"]', `${exercise.id}|${setIndex}`);
@@ -56,16 +57,30 @@ export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSele
     });
   }, [exercise.id, position]);
 
+  // inizia o finisce il recupero: i suoi tasti spostano tutto di una riga, e lo si accompagna invece di farlo saltare
+  const places = useRef({ resting, id: exercise.id, tops: new Map<Element, number>() });
+  useLayoutEffect(() => {
+    const before = places.current;
+    const tops = new Map<Element, number>();
+    section.current?.querySelectorAll<HTMLElement>(':scope > [data-shift], :scope > .contents > :not(.cell-dock)').forEach((el) => tops.set(el, el.offsetTop));
+    places.current = { resting, id: exercise.id, tops };
+    if (before.resting === resting || before.id !== exercise.id || !section.current?.offsetParent) return;
+    tops.forEach((top, el) => {
+      const by = (before.tops.get(el) ?? top) - top;
+      if (by) animateSpring(el, [{ transform: `translateY(${by}px)` }, { transform: 'none' }]);
+    });
+  });
+
   // esercizio finito: il pulsante grande porta al prossimo
   const next = allDone && onNext ? onNext : undefined;
 
   return (
     <section ref={section} aria-labelledby="exercise-title" className="space-y-3">
-      <header data-turn>
+      <header data-turn data-shift>
         <div className="flex items-start gap-2">
           <h2 id="exercise-title" className="min-w-0 flex-1 text-[27px] font-bold leading-[1.1] tracking-tight">{exercise.name}</h2>
           {onSwap && (
-            <button type="button" onClick={onSwap} className="key inline-flex h-11 w-11 shrink-0 items-center justify-center" aria-label={t('Sostituisci {name} con un altro esercizio', { name: exercise.name })}>
+            <button type="button" onClick={onSwap} className="key -my-1.5 inline-flex h-11 w-11 shrink-0 items-center justify-center" aria-label={t('Sostituisci {name} con un altro esercizio', { name: exercise.name })}>
               <RefreshCw className="h-5 w-5" />
             </button>
           )}
@@ -76,22 +91,28 @@ export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSele
             {onUndoSwap && <> · <button type="button" onClick={onUndoSwap} className="font-semibold text-chalk underline underline-offset-2">{t('Torna alla scheda')}</button></>}
           </p>
         )}
-        <p className="mt-1.5 font-semibold">
+        {resting ? (
+          <p className="mt-1.5 truncate font-semibold">
+            {prescription || '—'}
+            {last ? <span className="font-normal text-muted"> · {t('Ultima volta:')} <span className="tabular-nums text-chalk">{last}</span></span>
+              : exercise.note && <span className="font-normal text-muted"> · {exercise.note}</span>}
+          </p>
+        ) : <p className="mt-1.5 font-semibold">
           {prescription || '—'}
           <span className="font-normal text-muted">
             {prescription && ` (${description ?? describeExercisePrescription(exercise, week)})`}
             {' · '}
             {t('Recupero {time}', { time: exercise.restTimeSec >= 60 ? `${Math.round((exercise.restTimeSec / 60) * 10) / 10} min` : `${exercise.restTimeSec} s` })}
           </span>
-        </p>
-        {showNote && <p className={`mt-0.5 text-[15px] text-muted ${resting ? 'truncate' : ''}`}>{exercise.note}</p>}
-        {showWarmup && <p className="mt-0.5 text-[15px] text-muted">{t('Prima: {note}', { note: exercise.warmupNote ?? '' })}</p>}
-        {last && <p className="mt-0.5 text-[15px] text-muted">{t('Ultima volta:')} <span className="tabular-nums text-chalk">{last}</span></p>}
+        </p>}
+        {showNote && <p className="mt-0.5 text-[15px] text-muted">{exercise.note}{showWarmup && proposalSlot && ` · ${t('Prima: {note}', { note: exercise.warmupNote ?? '' })}`}</p>}
+        {showWarmup && !(showNote && proposalSlot) && <p className="mt-0.5 text-[15px] text-muted">{t('Prima: {note}', { note: exercise.warmupNote ?? '' })}</p>}
+        {showLast && <p className="mt-0.5 text-[15px] text-muted">{t('Ultima volta:')} <span className="tabular-nums text-chalk">{last}</span></p>}
       </header>
 
       {proposalSlot}
 
-      <div data-turn className="flex items-center gap-1">
+      <div data-turn data-shift className="flex items-center gap-1">
         <div ref={tabs} role="tablist" aria-label={t('Serie')} className="cell-sets no-scrollbar">
           {sets.map((s, i) => (
             <button key={i} type="button" role="tab" aria-selected={i === setIndex} data-set-tab={i} data-state={s.completed ? 'done' : i === setIndex ? 'active' : undefined} onClick={() => onSelectSet(i)}>

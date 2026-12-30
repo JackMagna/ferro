@@ -42,7 +42,7 @@ test('battito: arriva da solo quando l\'orologio ha sincronizzato tutto l\'allen
   // solo i primi 20 minuti: non si salva una media parziale
   await expect.poll(() => reads).toBeGreaterThan(0);
   await nav(page, 'Progressi');
-  const row = page.getByRole('button', { name: /Petto/ });
+  const row = page.getByRole('button', { name: /· Petto/ });
   await expect(row).toBeVisible();
   await expect(row).not.toContainText('bpm');
 
@@ -76,7 +76,7 @@ test('battito: con l\'opzione spenta non si legge niente', async ({ page }) => {
   }, { p: program, s: session, exp: NOW + 600 * MIN });
   await page.goto('./');
   await nav(page, 'Progressi');
-  await expect(page.getByRole('button', { name: /Petto/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /· Petto/ })).toBeVisible();
   await page.clock.runFor(12 * MIN);
   expect(reads).toBe(0);
 });

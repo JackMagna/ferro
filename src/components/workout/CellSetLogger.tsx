@@ -142,7 +142,7 @@ export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSele
             extra={
               <Segmented
                 label={t('Passo del carico per {name}', { name: exercise.name })}
-                className="max-w-52"
+                className="segmented-fit w-full max-w-72"
                 value={step}
                 onChange={(s) => { setStep(s); setWeightStep(exercise.name, s); }}
                 options={WEIGHT_STEPS.map((s) => ({ value: s as number, label: decimalText(s) }))}
@@ -150,9 +150,9 @@ export function CellSetLogger({ exercise, week, sets, setIndex, lastTime, onSele
             }
           />
           {holds ? (
-            <NumberStepper label={t('Secondi')} unit="s" value={current.durationSec ?? 0} min={1} steps={[5, 15]} size="lg" onChange={(v) => onChange(setIndex, { durationSec: v })} />
+            <NumberStepper label={t('Secondi')} unit="s" value={current.durationSec ?? 0} min={1} steps={[5, 15]} size="lg" plain onChange={(v) => onChange(setIndex, { durationSec: v })} />
           ) : (
-            <NumberStepper label={p.isMax ? t('Ripetizioni (al massimo)') : t('Ripetizioni')} unit={t('rip')} value={current.reps} min={1} steps={[1]} size="lg" onChange={(v) => onChange(setIndex, { reps: v })} />
+            <NumberStepper label={p.isMax ? t('Ripetizioni (al massimo)') : t('Ripetizioni')} unit={t('rip')} value={current.reps} min={1} steps={[1]} size="lg" plain onChange={(v) => onChange(setIndex, { reps: v })} />
           )}
           {platesSlot}
           {!holds && <DropSets current={current} step={step} onChange={(drops) => onChange(setIndex, { drops })} />}

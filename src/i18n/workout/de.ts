@@ -212,7 +212,6 @@ const x: Record<string, string> = {
   "Nuovo record": "Neuer Rekord",
   "Prossimo esercizio": "Nächste Übung",
   "Cambia giorno, settimana o esercizio": "Tag, Woche oder Übung wechseln",
-  "{day}, sett. {week}": "{day}, Woche {week}",
   "Carico in kg, {serie}": "Gewicht in kg, {serie}",
   "Caselle": "Kacheln",
   "La scheda che si riempie, una casella per serie": "Der Plan füllt sich, eine Kachel pro Satz",

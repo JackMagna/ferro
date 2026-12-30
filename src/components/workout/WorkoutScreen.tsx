@@ -485,14 +485,20 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
         const bar = (
           <div className="flex items-center gap-1.5">
             <button type="button" onClick={() => setPlanOpen(true)} className="key inline-flex h-11 min-w-0 flex-1 items-center gap-1.5 px-4 text-[15px]" aria-label={t('Cambia giorno, settimana o esercizio')}>
-              <span className="min-w-0 truncate">{t('{day}, sett. {week}', { day: day.title, week: draft.week })}</span>
-              <ChevronDown className="ml-auto h-4 w-4 shrink-0" />
+              <span className="min-w-0 text-left leading-tight">
+                <span className="block truncate">{day.title}</span>
+                <span className="block truncate text-xs font-medium text-muted">{t('Sett.')} {draft.week}</span>
+              </span>
+              <ChevronDown className="ml-auto h-4 w-4 shrink-0 max-[379px]:hidden" />
             </button>
-            {hr && (
-              <button type="button" onClick={() => setHrOpen(true)} className="key inline-flex h-11 shrink-0 items-center gap-1 px-3 text-[15px] tabular-nums" aria-label={t('Frequenza cardiaca {bpm} battiti al minuto', { bpm: bpm ?? '' })}>
-                <Heart className="h-4 w-4 text-stop" />{bpm ?? '–'}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setHrOpen(true)}
+              className={`key inline-flex h-11 shrink-0 items-center justify-center gap-1 text-[15px] tabular-nums ${hr ? 'px-3' : 'w-11'}`}
+              aria-label={hr ? t('Frequenza cardiaca {bpm} battiti al minuto', { bpm: bpm ?? '' }) : t('Collega sensore cardio')}
+            >
+              <Heart className={hr ? 'h-4 w-4 text-stop' : 'h-5 w-5'} />{hr && (bpm ?? '–')}
+            </button>
             {totals.anyDone && <Button variant="success" onClick={() => setFinishOpen(true)}>{t('Concludi')}</Button>}
           </div>
         );
@@ -570,7 +576,6 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
           <div className="space-y-1.5"><p className="text-sm text-muted">{t('Giorno')}</p>{dayPicker}{day.subtitle && <p className="text-sm text-muted">{day.subtitle}</p>}</div>
           <div className="space-y-1.5"><p className="text-sm text-muted">{t('Settimana')}</p>{weekPicker}</div>
           <ExerciseList layout="column" exercises={shownExercises} sets={draft.sets} activeIndex={exIndex} onSelect={(i) => { goTo(i); setPlanOpen(false); }} />
-          <Button block icon={<Heart className={`h-5 w-5 ${hr ? 'text-stop' : ''}`} />} onClick={() => { setPlanOpen(false); setHrOpen(true); }}>{t('Collega sensore cardio')}</Button>
         </div>
       </Sheet>
 

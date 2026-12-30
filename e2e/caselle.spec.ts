@@ -163,3 +163,19 @@ test('durante il recupero la striscia del carico resta sopra «Completa serie»'
   await expect(page.getByRole('button', { name: 'Completa serie 1' })).toBeVisible();
   expect(await room()).toBeGreaterThanOrEqual(0);
 });
+
+test('cuore per la fascia sempre in vista, passi del carico tutti interi, ripetizioni al centro', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await openGuest(page);
+  const steps = page.getByRole('radiogroup', { name: /Passo del carico/ });
+  await expect(steps.getByRole('radio')).toHaveCount(6);
+  expect(await steps.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  const off = await page.locator('.stepper').first().evaluate((el) => {
+    const card = el.getBoundingClientRect();
+    const number = el.querySelector('input')!.getBoundingClientRect();
+    return Math.abs(number.left + number.right - card.left - card.right) / 2;
+  });
+  expect(off).toBeLessThanOrEqual(1);
+  await page.getByRole('button', { name: 'Collega sensore cardio' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});

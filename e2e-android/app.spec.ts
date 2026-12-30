@@ -179,7 +179,6 @@ test.describe('App Android', () => {
     const page = await launchFresh(device);
     await page.getByRole('button', { name: 'Usa senza account' }).click();
     // tema Caselle: il sensore si collega dal pannello con giorno, settimana ed esercizi
-    await page.getByRole('button', { name: 'Cambia giorno, settimana o esercizio' }).click();
     await page.getByRole('button', { name: 'Collega sensore cardio' }).click();
     await expect(page.getByRole('button', { name: 'Cerca sensore' })).toBeEnabled();
     await expect(page.getByText('non supporta il Bluetooth')).toHaveCount(0);

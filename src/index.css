@@ -378,10 +378,13 @@ html[data-theme="caselle"] .key:active { border-radius: 12px; }
 html[data-theme="caselle"] .key { border-radius: 24px; border-color: transparent; background: var(--color-raised); color: var(--color-chalk); font-weight: 600; }
 html[data-theme="caselle"] #header-slot .key { background: var(--color-panel); }
 html[data-theme="caselle"] .tile { border-radius: 28px; background: var(--color-panel); }
-html[data-theme="caselle"] .stepper .key:not(.h-12) { width: 34%; }
+html[data-theme="caselle"] .stepper .key:not(.h-12, .h-11) { width: 34%; }
 html[data-theme="caselle"] .segmented-pill { border-radius: 999px; }
 html[data-theme="caselle"] .segmented { border-radius: 999px; background: var(--color-raised); }
 html[data-theme="caselle"] .segmented > button { border-radius: 999px; }
+/* tutte le voci in vista, larghe uguali: nessuna tagliata sul bordo */
+.segmented-fit { gap: 0; }
+.segmented-fit > button { flex: 1 1 0; min-width: min-content; padding-inline: 2px; font-variant-numeric: tabular-nums; }
 
 /* sezione aperta: pastiglia dietro l'icona */
 html[data-theme="caselle"] .app-nav button { font-size: 11.5px; font-weight: 500; }

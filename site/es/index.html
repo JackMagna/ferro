@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ferro — la rutina de tu entrenador, en el móvil</title>
 <link rel="canonical" href="https://ferroworkout.com/es/">
-<meta name="description" content="Ferro lee la rutina del Google Sheet de tu entrenador, te acompaña en el gimnasio y vuelve a escribir los pesos en la hoja. Pesas, carrera, natación, AMRAP y EMOM con temporizador, clases y cursos. Conectado a Google Health y Health Connect. Gratis, sin publicidad.">
+<meta name="description" content="Ferro lee la rutina del Google Sheet de tu entrenador, te acompaña en el gimnasio y vuelve a escribir los pesos en la hoja. Pesas, carrera, natación, AMRAP y EMOM con temporizador, clases y cursos. Conectado a Health Connect. Gratis, sin publicidad.">
 <meta name="theme-color" content="#141517">
 <meta property="og:title" content="Ferro — la rutina de tu entrenador, en el móvil">
-<meta property="og:description" content="La rutina llega de la hoja de tu entrenador y se actualiza sola. Pesos, descansos, medidas, comidas y Google Health. Gratis.">
+<meta property="og:description" content="La rutina llega de la hoja de tu entrenador y se actualiza sola. Pesos, descansos, medidas, comidas y Health Connect. Gratis.">
 <meta property="og:image" content="https://ferroworkout.com/sito/img/ferro-social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -58,7 +58,7 @@
    "@id": "https://ferroworkout.com/#app",
    "name": "Ferro",
    "url": "https://ferroworkout.com/es/",
-   "description": "Ferro lee la rutina del Google Sheet de tu entrenador, te acompaña en el gimnasio y vuelve a escribir los pesos en la hoja. Pesas, carrera, natación, AMRAP y EMOM con temporizador, clases y cursos. Conectado a Google Health y Health Connect. Gratis, sin publicidad.",
+   "description": "Ferro lee la rutina del Google Sheet de tu entrenador, te acompaña en el gimnasio y vuelve a escribir los pesos en la hoja. Pesas, carrera, natación, AMRAP y EMOM con temporizador, clases y cursos. Conectado a Health Connect. Gratis, sin publicidad.",
    "applicationCategory": "HealthApplication",
    "applicationSubCategory": "Workout tracker",
    "operatingSystem": "Android, iOS, Windows, macOS, Linux",
@@ -154,10 +154,10 @@
     },
     {
      "@type": "Question",
-     "name": "¿Health Connect o Google Health?",
+     "name": "¿Cómo llegan los datos del reloj y la báscula?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "En Android usa Health Connect, desde la app de Android de Ferro: está en el teléfono, funciona para todos y los datos no pasan por servidores externos. Google Health sirve desde la web y desde iPhone, con la misma cuenta de Google; hasta que Google complete la revisión solo está disponible para un grupo de cuentas de prueba. En iPhone también está Apple Salud, con los Atajos."
+      "text": "En Android con Health Connect, desde la app de Android de Ferro: está en el teléfono, funciona para todos y los datos no pasan por servidores externos. En iPhone está Apple Salud, con los Atajos. Desde la web puedes escribir las medidas a mano."
      }
     },
     {
@@ -173,7 +173,7 @@
      "name": "¿Dónde acaban mis datos?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Sin cuenta se quedan solo en el móvil. Con la cuenta de Google están en tu espacio privado, que solo puedes leer tú. Puedes exportarlo todo a un archivo en cualquier momento. Los detalles están en la política de privacidad (en italiano)."
+      "text": "Sin cuenta se quedan solo en el móvil. Con la cuenta de Google están en tu espacio privado, que solo puedes leer tú. Puedes exportarlo todo a un archivo en cualquier momento. Los detalles están en la política de privacidad (en inglés)."
      }
     },
     {
@@ -471,9 +471,9 @@ footer a { color: var(--muted); }
           <li><b>Inicio de sesión con Google</b>: tu nombre y correo crean tu cuenta y guardan rutina, entrenos y medidas en tu espacio privado.</li>
           <li><b>Google Sheets</b>: Ferro lee la rutina de la hoja del entrenador que conectas y escribe en ella las cargas de las series y las medidas. No abre otras hojas ni archivos.</li>
           <li><b>Google Drive</b> (opcional): las fotos de progreso que decides enviar a tu entrenador se guardan en una carpeta de tu Drive. Ferro solo accede a los archivos que crea.</li>
-          <li><b>Google Health</b> (opcional): importa peso, grasa corporal y frecuencia cardiaca, y registra los entrenos.</li>
         </ul>
-        <p class="note">Ferro no vende tus datos, no los usa para publicidad ni los cede a terceros. Puedes desconectar Google y eliminar la cuenta desde la app cuando quieras. Detalles en la <a href="/privacypolicy.html">política de privacidad (en italiano)</a>.</p>
+        <p class="note">Ferro no vende tus datos, no los usa para publicidad ni los da a nadie, salvo a los servicios que conectes tú. Puedes desconectar Google y eliminar la cuenta desde la app cuando quieras. Detalles en la <a href="/en/privacy.html">política de privacidad (en inglés)</a>.</p>
+        <p class="note">El uso y la transferencia a cualquier otra app de la información recibida de las API de Google cumplen la <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, incluidos los requisitos de uso limitado. Los datos de tu hoja de Google no se envían a servicios de inteligencia artificial.</p>
       </div>
     </div>
   </section>
@@ -491,7 +491,7 @@ footer a { color: var(--muted); }
         <article class="card"><span class="tag">Comidas</span><h3>Lo que comes</h3><p>Diario con calorías y macros, código de barras, 150 alimentos comunes ya listos, agua, comidas guardadas, la dieta de tu nutricionista y el resumen de la semana para enviárselo. El código de barras funciona también en iPhone y eliges los gramos de cada producto.</p></article>
         <article class="card"><span class="tag">Ejercicios</span><h3>La biblioteca</h3><p>Más de 800 ejercicios con fotos, músculos e instrucciones. Si la foto de un ejercicio está mal, la corriges con un toque, y la corrección ayuda también a los demás. 111 ejercicios tienen además animación y explicación (en italiano).</p></article>
         <article class="card"><span class="tag">Progreso</span><h3>Cómo vas</h3><p>Historial de sesiones, evolución de los pesos, peso corporal y medidas, informes de bioimpedancia. Exportas las sesiones para Strava y Garmin. Fotos para enviar a tu entrenador e historial importado de Strong o Hevy.</p></article>
-        <article class="card"><span class="tag">Cuenta y datos</span><h3>Todo bajo control</h3><p>Acceso con Google o sin cuenta, Google Health, Health Connect, Apple Salud, tema y colores, copia de seguridad en un archivo y eliminación de la cuenta cuando quieras.</p></article>
+        <article class="card"><span class="tag">Cuenta y datos</span><h3>Todo bajo control</h3><p>Acceso con Google o sin cuenta, Health Connect, Apple Salud, tema y colores, copia de seguridad en un archivo y eliminación de la cuenta cuando quieras.</p></article>
       </div>
     </div>
   </section>
@@ -539,7 +539,7 @@ footer a { color: var(--muted); }
   <section id="google-health" aria-labelledby="t-gh">
     <div class="wrap sec">
       <div class="sec-head">
-        <p class="mono">02 · Health Connect y Google Health</p>
+        <p class="mono">02 · Health Connect</p>
         <h2 id="t-gh">Conectado a lo que ya mides.</h2>
         <p class="lead">En los móviles Android, Ferro usa <b>Health Connect</b>, el almacén de salud que ya está en el teléfono: lo que registran el reloj y la báscula entra en Ferro, y tus entrenamientos salen hacia las demás apps.</p>
       </div>
@@ -569,7 +569,6 @@ footer a { color: var(--muted); }
           </div>
           <p class="note">Health Connect está en la <a href="#installa">app de Android</a>: en Android 14 y posteriores ya viene en el teléfono; en versiones anteriores se instala gratis desde Google Play. Ferro pide cada permiso solo cuando tocas la función que lo usa, y puedes quitarlos cuando quieras desde los ajustes de Health Connect.</p>
           <p class="note">Con Health Connect conectado, el pulso medio y máximo del entrenamiento llegan solos cuando el reloj ha sincronizado.</p>
-          <p class="note"><b>Google Health</b>, desde la web y desde iPhone, conecta la misma cuenta de Google. Google solo lo abre a todos tras una revisión de seguridad: de momento está activo para un grupo de cuentas de prueba. En Android usa Health Connect, que no tiene este límite.</p>
         </div>
         <div class="stage" style="width:min(100%,300px)">
           <div class="phone"><img src="/sito/img/progressi-brace-dark.webp" width="780" height="1688" loading="lazy" alt="Progreso en Ferro: evolución del peso corporal en las últimas cuatro semanas, de 106,2 a 104,5 kilos."></div>
@@ -776,9 +775,9 @@ footer a { color: var(--muted); }
         <details><summary>¿Sirve también para correr, nadar o entrenamiento funcional?</summary><p>Sí. Las líneas por tiempo o distancia, los isométricos y los bloques (AMRAP, EMOM, For Time, Tabata) se registran tal como están escritos en la rutina, con temporizador para los bloques. Las clases y cursos fijos se añaden aparte.</p></details>
         <details><summary>¿Y si no tengo entrenador?</summary><p>Puedes crear y modificar la rutina directamente en la app, con una biblioteca de más de 800 ejercicios con fotos y músculos.</p></details>
         <details><summary>¿Funciona en iPhone?</summary><p>Sí, desde el navegador: con Safari la añades a la pantalla de inicio y se comporta como una app. Los datos llegan a Apple Salud con dos Atajos (mira <a href="#salute">iPhone y Apple Salud</a>). No hay vibración, porque Safari no la permite.</p></details>
-        <details><summary>¿Health Connect o Google Health?</summary><p>En Android usa Health Connect, desde la app de Android de Ferro: está en el teléfono, funciona para todos y los datos no pasan por servidores externos. Google Health sirve desde la web y desde iPhone, con la misma cuenta de Google; hasta que Google complete la revisión solo está disponible para un grupo de cuentas de prueba. En iPhone también está Apple Salud, con los Atajos.</p></details>
+        <details><summary>¿Cómo llegan los datos del reloj y la báscula?</summary><p>En Android con Health Connect, desde la app de Android de Ferro: está en el teléfono, funciona para todos y los datos no pasan por servidores externos. En iPhone está Apple Salud, con los Atajos. Desde la web puedes escribir las medidas a mano.</p></details>
         <details><summary>¿Por qué Google muestra un aviso cuando conecto la hoja del entrenador?</summary><p>Para leer y escribir en el Google Sheet del entrenador, Ferro pide permiso a Google. Hasta que la revisión de Google esté completa puede aparecer la pantalla «Google no ha verificado esta aplicación»: toca «Configuración avanzada» y luego «Ir a Ferro». Ferro solo usa la hoja que conectas tú.</p></details>
-        <details><summary>¿Dónde acaban mis datos?</summary><p>Sin cuenta se quedan solo en el móvil. Con la cuenta de Google están en tu espacio privado, que solo puedes leer tú. Puedes exportarlo todo a un archivo en cualquier momento. Los detalles están en la <a href="/privacypolicy.html">política de privacidad (en italiano)</a>.</p></details>
+        <details><summary>¿Dónde acaban mis datos?</summary><p>Sin cuenta se quedan solo en el móvil. Con la cuenta de Google están en tu espacio privado, que solo puedes leer tú. Puedes exportarlo todo a un archivo en cualquier momento. Los detalles están en la <a href="/en/privacy.html">política de privacidad (en inglés)</a>.</p></details>
         <details><summary>¿Cómo actualizo la app de Android?</summary><p>Cuando sale una versión nueva, Ferro te lo dice nada más abrirla. Tocas «Actualizar», el teléfono descarga el archivo y lo instalas encima del anterior: rutina, entrenamientos y ajustes se mantienen.</p></details>
         <details><summary>¿Puedo tener una versión personalizada?</summary><p>Sí: nombre, colores, icono, ejercicios y productos a medida para entrenadores, gimnasios y empresas. Mira <a href="#coach">A medida</a> o escríbeme desde <a href="#contatti">contacto</a>.</p></details>
         <details><summary>¿El código es abierto?</summary><p>Sí, Ferro es de código abierto con licencia GPL-3.0: el código está <a href="https://github.com/JackMagna/ferro">en GitHub</a>. Puedes comprobar qué hace con tus datos, informar de un problema o proponer un cambio.</p></details>
@@ -815,7 +814,7 @@ footer a { color: var(--muted); }
   <div class="wrap">
     <span>Ferro · hecha en Italia · 2026</span>
     <a href="/app/">Abrir la app</a>
-    <a href="/privacypolicy.html">Política de privacidad (en italiano)</a>
+    <a href="/en/privacy.html">Política de privacidad (en inglés)</a>
     <a href="/licenze.html">Licencias y créditos (en italiano)</a>
     <a href="#contatti">Contacto</a>
     <a href="/novita.html">Novedades (en italiano)</a>

@@ -52,7 +52,6 @@ L'app è in italiano, inglese, spagnolo, francese e tedesco.
 ### Collegamenti con salute e fitness
 - **Health Connect** (app Android): entrano peso, massa grassa, frequenza cardiaca e allenamenti dell'orologio; escono allenamenti, pesate e pasti.
 - **Apple Salute** (iPhone): peso, massa grassa, calorie e macro con due Comandi rapidi.
-- **Google Health**: attivo per gli account di prova finché Google non completa la verifica.
 - **Strava e Garmin**: esporti ogni seduta in un file TCX.
 - **Strong e Hevy**: importi lo storico degli allenamenti.
 

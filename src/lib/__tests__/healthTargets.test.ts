@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Measurement, WorkoutSession } from '../../types';
-import { bodyAlreadyThere, measurementsForHealthConnect, sessionInHealthConnect, sessionOnGoogleHealth, sessionsForHealthConnect } from '../healthTargets';
+import { bodyAlreadyThere, measurementsForHealthConnect, sessionInHealthConnect, sessionsForHealthConnect } from '../healthTargets';
 
 const session = (id: string, startedAt: number, extra: Partial<WorkoutSession> = {}): WorkoutSession => ({
   id, date: '2026-11-01', startedAt, endedAt: startedAt + 3_600_000, dayId: 'a', dayTitle: 'A', weekNumber: 1,
@@ -19,9 +19,7 @@ describe('allenamenti da mandare a Health Connect', () => {
     expect(sessionsForHealthConnect(list).map((s) => s.id)).toEqual(['vecchio', 'google', 'nuovo']);
   });
 
-  it('distingue Google Health da Health Connect', () => {
-    expect(sessionOnGoogleHealth(session('g', 1, { healthSynced: true, healthLogId: 'gh-1' }))).toBe(true);
-    expect(sessionOnGoogleHealth(session('h', 1, { healthSynced: true, healthLogId: 'hc' }))).toBe(false);
+  it('riconosce quelli già in Health Connect, anche dalle versioni vecchie', () => {
     expect(sessionInHealthConnect(session('h', 1, { healthSynced: true, healthLogId: 'hc' }))).toBe(true);
     expect(sessionInHealthConnect(session('g', 1, { healthSynced: true, healthLogId: 'gh-1' }))).toBe(false);
   });

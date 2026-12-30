@@ -46,8 +46,8 @@ export function tourSteps(ctx: TourContext): TourStep[] {
   const account = ctx.android
     ? t('Qui colleghi Health Connect, per scambiare allenamenti e pesate con l’orologio e le altre app, fai il backup e scegli tema e lingua. Quando esce una versione nuova, te lo dice Ferro.')
     : ctx.ios
-      ? t('Qui colleghi Apple Salute o Google Health, fai il backup e scegli tema e lingua.')
-      : t('Qui colleghi Google Health, fai il backup e scegli tema e lingua.');
+      ? t('Qui colleghi Apple Salute, fai il backup e scegli tema e lingua.')
+      : t('Qui fai il backup e scegli tema e lingua.');
   return [
     { title: t('Benvenuto in Ferro'), text: t('Ti mostro l’app in un minuto. Puoi saltare e rivedere la guida quando vuoi da Account e dati.') },
     { target: 'tab-workout', title: t('Ti alleni qui'), text: t('Scegli il giorno, segna serie e carichi: il recupero parte da solo e ti avvisa a fine pausa. Funziona anche senza rete.') },

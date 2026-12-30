@@ -204,7 +204,8 @@ export function WorkoutScreen({ visible = true, program, sessions, onFinish, onE
       ...(notes.length ? { notes } : {}),
       avgBpm: draft.hr.count ? Math.round(draft.hr.sum / draft.hr.count) : undefined,
       maxBpm: draft.hr.max || undefined,
-      sheetsSynced: false
+      sheetsSynced: false,
+      fromSheet: !!program.source
     };
     onFinish(session);
     clearDraft();

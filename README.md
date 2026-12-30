@@ -52,7 +52,6 @@ The app is available in English, Italian, Spanish, French and German.
 ### Health and fitness integrations
 - **Health Connect** (Android app): weight, body fat, heart rate and watch workouts in; workouts, weigh-ins and meals out.
 - **Apple Health** (iPhone): weight, body fat, calories and macros through two Shortcuts.
-- **Google Health**: available to test accounts until Google completes its review.
 - **Strava and Garmin**: export any session as a TCX file.
 - **Strong and Hevy**: import your workout history.
 

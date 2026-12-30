@@ -381,7 +381,7 @@ export function buildSessions(history: ParsedHistory, target: (name: string) => 
       totalVolumeKg: volumeOf(sets),
       sets,
       importedFrom: history.source,
-      // storico di un'altra app: non va rimandato a Google Health, Health Connect o al foglio del coach
+      // storico di un'altra app: non va rimandato a Health Connect o al foglio del coach
       healthSynced: true,
       hcSynced: true
     });

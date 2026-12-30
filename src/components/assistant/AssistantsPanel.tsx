@@ -26,7 +26,7 @@ export function AssistantsPanel({ grants, onRevoke }: { grants: AssistantGrant[]
   return (
     <section className="space-y-3 border-t border-line pt-5">
       <h3 className="font-display text-lg font-semibold">{t('Collega Claude, ChatGPT o Gemini')}</h3>
-      <p className="text-sm text-muted">{t('L’assistente può leggere i tuoi allenamenti e la scheda e preparare pasti, allenamenti e schede. Niente entra in Ferro senza la tua conferma.')}</p>
+      <p className="text-sm text-muted">{t('L’assistente può leggere i tuoi allenamenti e la scheda creata in Ferro, e preparare pasti, allenamenti e schede. Non vede mai la scheda e le misure del foglio del coach, né gli allenamenti fatti con quella scheda. Niente entra in Ferro senza la tua conferma.')}</p>
       {grants.length > 0 && (
         <ul className="space-y-2">
           {grants.map((g) => (

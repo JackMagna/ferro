@@ -26,8 +26,8 @@ const x: Record<string, string> = {
   'Storico, record, peso e misure. Gli allenamenti si possono portare su Strava e Garmin.': 'Historique, records, poids et mensurations. Les séances peuvent être envoyées sur Strava et Garmin.',
   'Collega e personalizza': 'Connecte et personnalise',
   'Qui colleghi Health Connect, per scambiare allenamenti e pesate con l’orologio e le altre app, fai il backup e scegli tema e lingua. Quando esce una versione nuova, te lo dice Ferro.': 'Ici tu connectes Health Connect pour partager séances et pesées avec ta montre et d’autres apps, tu fais la sauvegarde et tu choisis thème et langue. Quand une nouvelle version sort, Ferro te prévient.',
-  'Qui colleghi Apple Salute o Google Health, fai il backup e scegli tema e lingua.': 'Ici tu connectes Apple Santé ou Google Health, tu fais la sauvegarde et tu choisis thème et langue.',
-  'Qui colleghi Google Health, fai il backup e scegli tema e lingua.': 'Ici tu connectes Google Health, tu fais la sauvegarde et tu choisis thème et langue.',
+  'Qui colleghi Apple Salute, fai il backup e scegli tema e lingua.': 'Ici tu connectes Apple Santé, tu fais la sauvegarde et tu choisis thème et langue.',
+  'Qui fai il backup e scegli tema e lingua.': 'Ici tu fais la sauvegarde et tu choisis thème et langue.',
   'E qui ritrovi questa guida.': 'Et tu retrouves ce guide ici.',
   'Senza account i dati restano su questo dispositivo: accedi con Google per non perderli.': 'Sans compte, les données restent sur cet appareil : connecte-toi avec Google pour ne pas les perdre.'
 };

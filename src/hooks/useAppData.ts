@@ -265,7 +265,8 @@ export function useAppData(user: User | null, onError: (msg: string) => void): [
         updateLocal((d) => ({ ...d, sessions: d.sessions.filter((s) => !gone.has(s.id)) }));
       }
     },
-    addMeasurement(m) {
+    addMeasurement(input) {
+      const m: Measurement = { fromSheet: false, ...input };
       if (uid) void setDoc(doc(db, 'users', uid, 'measurements', m.id), { ...m, userId: uid }).catch(fail(t('Salvataggio della misura non riuscito')));
       else updateLocal((d) => ({ ...d, measurements: [...d.measurements, m].sort(sortMeasurements) }));
     },

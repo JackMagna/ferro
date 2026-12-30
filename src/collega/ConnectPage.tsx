@@ -140,7 +140,7 @@ function Consent({ user, request, client }: { user: User; request: Record<string
       </p>
       <fieldset className="space-y-2">
         <legend className="mb-2 font-semibold">{t('Che cosa può fare')}</legend>
-        <Choice checked disabled label={t('Leggere allenamenti e scheda')} hint={t('Senza note sugli esercizi e frequenza cardiaca. Serve sempre.')} />
+        <Choice checked disabled label={t('Leggere gli allenamenti')} hint={t('Senza note sugli esercizi e frequenza cardiaca, e senza la scheda del foglio del coach e gli allenamenti fatti con quella. Serve sempre.')} />
         <Choice
           checked={health}
           disabled={!healthAllowed}

@@ -88,3 +88,15 @@ export async function relaunch(device: AndroidDevice): Promise<Page> {
   await page.waitForLoadState('domcontentloaded');
   return page;
 }
+
+/**
+ * Aspetta che i tasti vadano a Ferro. Sull'emulatore appena acceso «Pixel Launcher isn't responding» copre l'app: si chiude
+ * solo l'avviso delle app di sistema di Google. Un avviso su Ferro resta lì e fa fallire il test.
+ */
+export async function waitForFocus(device: AndroidDevice) {
+  await expect.poll(async () => {
+    const now = focusedWindow();
+    if (now.includes('Application Not Responding: com.google.')) await device.tap({ text: 'Close app' }, { timeout: 3000 }).catch(() => undefined);
+    return now;
+  }, { timeout: 30_000 }).toContain(PKG);
+}

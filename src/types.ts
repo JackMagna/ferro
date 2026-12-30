@@ -155,10 +155,12 @@ export interface WorkoutSession {
   avgBpm?: number;
   maxBpm?: number;
   sheetsSynced?: boolean;
-  /** false = da registrare su Google Health; true = registrato */
+  /** viene, anche in parte, dal foglio del coach: gli assistenti collegati non lo leggono (api/_lib/mcp/letture.js) */
+  fromSheet?: boolean;
+  /** segno di Google Health, tolto dalla 2.19: resta nei dati vecchi */
   healthSynced?: boolean;
   healthLogId?: string;
-  /** true = già in Health Connect (segno separato da Google Health, dalla v2.5.2) */
+  /** true = già in Health Connect (dalla v2.5.2) */
   hcSynced?: boolean;
   /** storico importato da un'altra app (lib/workoutImport.ts) */
   importedFrom?: 'strong' | 'hevy';
@@ -179,11 +181,13 @@ export interface Measurement {
   thighsCm?: number;
   notes?: string;
   sheetsSynced?: boolean;
+  /** viene, anche in parte, dal foglio del coach: gli assistenti collegati non lo leggono (api/_lib/mcp/letture.js) */
+  fromSheet?: boolean;
   /** false = da inviare alla fonte dati salute scelta */
   healthSynced?: boolean;
   /** true = già in Health Connect (dalla v2.5.2) */
   hcSynced?: boolean;
-  /** da dove arriva: Foglio, Google Health, Health Connect (vuoto = inserita nell'app) */
+  /** da dove arriva: Foglio, Health Connect, Apple Salute (vuoto = inserita nell'app) */
   source?: string;
 }
 
@@ -231,9 +235,9 @@ export interface FoodEntry {
   nova?: 1 | 2 | 3 | 4;
   /** 'link' = preparato da un assistente (Claude o altri) e confermato dalla persona */
   source?: 'manuale' | 'piano' | 'openfoodfacts' | 'tabella' | 'link';
-  /** false = da inviare a Google Health o Health Connect; true = inviato */
+  /** false = da inviare a Health Connect; true = inviato */
   healthSynced?: boolean;
-  /** nome del data point creato in Google Health, serve per modificarlo o eliminarlo; "hc" = già scritto in Health Connect */
+  /** "hc" = già scritto in Health Connect */
   healthLogId?: string;
 }
 

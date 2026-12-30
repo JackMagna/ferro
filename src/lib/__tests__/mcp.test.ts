@@ -74,7 +74,7 @@ beforeEach(() => {
   versione = 1;
   chiamate.length = 0;
   utente = {
-    program: { title: 'Forza', trainer: 'Luca', totalWeeks: 6, source: { tab: 'SCHEDA' }, guidelines: {}, days: [{ id: 'g1', title: 'Giorno A', exercises: [{ id: 'e1', name: 'Panca piana', restTimeSec: 120, weeks: { 1: '4X8', 2: '4X6' } }] }] },
+    program: { title: 'Forza', trainer: 'Luca', totalWeeks: 6, guidelines: {}, days: [{ id: 'g1', title: 'Giorno A', exercises: [{ id: 'e1', name: 'Panca piana', restTimeSec: 120, weeks: { 1: '4X8', 2: '4X6' } }] }] },
     consent: { health: { version: 1, at: '2026-01-01T00:00:00Z' } }, water: {}
   };
   raccolte = {
@@ -285,12 +285,41 @@ describe('collegamento con Claude: strumenti', () => {
     const { access_token: a } = await collega();
     expect((await usa(a, 'get_exercise_history', { exercise: 'panca', from: '2026-01-01', to: '2026-12-31' })).dati).toMatchObject({ matched: ['Panca piana'], best_set: { set: '60 kg × 8', estimated_1rm_kg: 76 } });
     expect((await usa(a, 'get_exercise_history', { exercise: 'squat', from: '2026-01-01', to: '2026-12-31' })).dati.logged_exercises).toEqual(['Panca piana']);
-    expect((await usa(a, 'get_program', { week: 2 })).dati).toMatchObject({ from_coach_sheet: true, days: [{ id: 'g1', exercises: [{ prescription: '4X6' }] }] });
+    expect((await usa(a, 'get_program', { week: 2 })).dati).toMatchObject({ days: [{ id: 'g1', exercises: [{ prescription: '4X6' }] }] });
     expect((await usa(a, 'get_measurements', { from: '2026-12-01', to: '2026-12-31' })).dati.measurements).toEqual([{ date: '2026-12-20', weight_kg: 80 }]);
     expect((await usa(a, 'get_food_diary', { from: '2026-12-15', to: '2026-12-21' })).dati.days[0]).toMatchObject({ date: '2026-12-20', totals: { kcal: 380 } });
     expect((await usa(a, 'get_food_diary', { from: '2026-01-01', to: '2026-12-21' })).errore).toBe(true);
     expect((await usa(a, 'search_exercises', { query: 'bench press', equipment: 'barbell' })).dati.exercises.length).toBeGreaterThan(0);
     expect((await usa(a, 'search_foods', { query: 'pasta' })).dati.foods[0].per_100g.kcal).toBeGreaterThan(0);
+  });
+
+  it('quello che viene dal foglio del coach o da Google Health non esce mai', async () => {
+    utente.program.source = { tab: 'SCHEDA' };
+    const nuova = (id: string, extra: Loose) => ({ ...raccolte.sessions[0], id, ...extra });
+    const nome = (n: string) => ({ sets: [{ exerciseName: n, weightKg: 50, reps: 5 }] });
+    raccolte.sessions = [
+      nuova('foglio', { fromSheet: true, sheetsSynced: false, ...nome('Segreto uno') }),
+      nuova('foglio-vecchia', { sheetsSynced: true, ...nome('Segreto due') }),
+      nuova('foglio-in-attesa', { sheetsSynced: false, ...nome('Segreto tre') }),
+      nuova('bonus', { dayId: 'bonus', fromSheet: true, ...nome('Segreto quattro') }),
+      nuova('mia', { fromSheet: false, sheetsSynced: true, healthSynced: true, healthLogId: 'users/me/1', ...nome('Squat mio') }),
+      nuova('orologio', { dayId: 'orologio', sheetsSynced: false, healthSynced: true, healthLogId: 'hc', avgBpm: 133, ...nome('Corsa') })
+    ];
+    raccolte.measurements = [
+      { id: 'a', date: '2026-12-20', weightKg: 81.1, source: 'Foglio' }, { id: 'b', date: '2026-12-20', weightKg: 82.2, sheetsSynced: true },
+      { id: 'c', date: '2026-12-20', weightKg: 83.3, fromSheet: true }, { id: 'd', date: '2026-12-20', weightKg: 84.4, source: 'Google Health' },
+      { id: 'e', date: '2026-12-20', weightKg: 85.5, fromSheet: false, sheetsSynced: true }
+    ];
+    const { access_token: a } = await collega();
+    const da = { from: '2026-01-01', to: '2026-12-31' };
+    const tutto = [await usa(a, 'get_overview'), await usa(a, 'get_program'), await usa(a, 'get_workouts', da), await usa(a, 'get_exercise_history', { exercise: 'segreto', ...da }), await usa(a, 'get_measurements', da)];
+    expect(tutto.map((x) => x.testo).join()).not.toMatch(/Segreto|Forza|Luca|81\.1|82\.2|83\.3|84\.4/);
+    expect(tutto[0].dati.program).toBeNull();
+    expect(tutto[1].errore).toBe(true);
+    expect(tutto[2].dati.workouts.map((w: Loose) => [w.id, w.avg_bpm])).toEqual([['mia', undefined], ['orologio', 133]]);
+    expect(tutto[2].dati.not_shared).toMatch(/Google Sheet/);
+    expect(tutto[4].dati.measurements).toEqual([{ date: '2026-12-20', weight_kg: 85.5 }]);
+    expect((await usa(a, 'propose_workout', { date: '2026-12-20', title: 'x', program_day_id: 'g1', exercises: [{ name: 'Squat', sets: [{ reps: 5 }] }] })).errore).toBe(true);
   });
 
   it('le proposte non toccano i dati veri, si elencano e si ritirano', async () => {

@@ -17,7 +17,7 @@ interface Api {
   consent: HealthConsent | null;
   /** Chiede il consenso se manca. Risponde true se si può procedere a salvare dati sanitari. */
   ensure(): Promise<boolean>;
-  /** Salva il consenso senza mostrare il pannello (es. casella già spuntata nella disclosure di Google Health). */
+  /** Salva il consenso senza mostrare il pannello (es. casella già spuntata nella disclosure di Health Connect). */
   grant(): void;
   revoke(): void;
   /** Avviso una sola volta per chi ha già dati sanitari salvati senza consenso. */
@@ -46,7 +46,7 @@ export function ConsentText() {
     <div className="space-y-3 text-[15px]">
       <p>{t('Peso, massa grassa, misure, frequenza cardiaca, pasti e dieta sono dati relativi alla salute. Per salvarli, Ferro ha bisogno del tuo consenso esplicito.')}</p>
       <ul className="space-y-2 pl-5 [list-style:disc]">
-        <li>{bold(t("**Dove vanno.** Sul tuo dispositivo. Con l'account Google, nel tuo spazio privato su Firebase (Europa), leggibile solo da te. Con i collegamenti che attivi tu, anche su Google Health, Health Connect o nel foglio del tuo coach."))}</li>
+        <li>{bold(t("**Dove vanno.** Sul tuo dispositivo. Con l'account Google, nel tuo spazio privato su Firebase (Europa), leggibile solo da te. Con i collegamenti che attivi tu, anche su Health Connect o nel foglio del tuo coach."))}</li>
         <li>{bold(t("**A cosa servono.** Solo a mostrarti i tuoi progressi nell'app. Niente pubblicità, niente cessione a terzi."))}</li>
         <li>{bold(t('**Sei libero.** Puoi revocare il consenso quando vuoi da «Account e dati» e cancellare i tuoi dati.'))}</li>
       </ul>

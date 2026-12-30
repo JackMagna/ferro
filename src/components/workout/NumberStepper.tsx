@@ -20,6 +20,8 @@ interface Props {
   size?: 'xl' | 'lg';
   /** controllo accanto all'etichetta (es. il passo del carico) */
   extra?: ReactNode;
+  /** tema Caselle: misure del riquadro del carico; l'unità la dice già l'etichetta e il numero resta al centro */
+  plain?: boolean;
 }
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
@@ -28,7 +30,7 @@ const round = (n: number) => Math.round(n * 1000) / 1000;
  * Valore grande con pulsanti rapidi. Toccando il numero (o «Scrivi») lo si scrive con la tastiera.
  * Pensato per l'uso con le mani sudate: bersagli di almeno 48px.
  */
-export function NumberStepper({ label, unit, value, onChange, steps, min = 0, max = Infinity, decimals, size = 'xl', extra }: Props) {
+export function NumberStepper({ label, unit, value, onChange, steps, min = 0, max = Infinity, decimals, size = 'xl', extra, plain }: Props) {
   const show = (v: number) => (decimals ? decimalText(v) : String(v));
   const [text, setText] = useState(show(value));
   const [editing, setEditing] = useState(false);
@@ -75,18 +77,22 @@ export function NumberStepper({ label, unit, value, onChange, steps, min = 0, ma
   const stepText = (s: number) => (decimals ? decimalText(s) : String(s));
 
   return (
-    <div className="tile stepper rounded-2xl bg-ink p-2.5 sm:p-4">
-      <div className="flex min-h-8 items-center justify-between gap-2">
-        <span className="text-sm font-medium text-muted">{label}</span>
+    <div className={`tile stepper rounded-2xl bg-ink ${plain ? 'p-3.5' : 'p-2.5 sm:p-4'}`}>
+      <div className={`flex items-center justify-between gap-2 ${plain ? 'min-h-11' : 'min-h-8'}`}>
+        <span className={plain ? 'pl-1 text-base font-semibold' : 'text-sm font-medium text-muted'}>{label}</span>
         <span className="flex items-center gap-1">
           {extra}
-          <button
+          {plain ? (
+            <button type="button" onClick={() => input.current?.focus()} aria-label={t('Scrivi')} className="key inline-flex h-11 w-11 shrink-0 items-center justify-center">
+              <Pencil className="h-4.5 w-4.5" />
+            </button>
+          ) : <button
             type="button"
             onClick={() => input.current?.focus()}
             className="relative inline-flex h-8 items-center gap-1 rounded-lg px-2 text-sm text-muted after:absolute after:inset-x-0 after:-bottom-1.5 after:-top-2.5 hover:text-chalk"
           >
             <Pencil className="h-3.5 w-3.5" />{t('Scrivi')}
-          </button>
+          </button>}
         </span>
       </div>
       <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -115,7 +121,7 @@ export function NumberStepper({ label, unit, value, onChange, steps, min = 0, ma
               </span>
             )}
           </span>
-          <span className="font-display text-xl font-semibold text-muted">{unit}</span>
+          {!plain && <span className="font-display text-xl font-semibold text-muted">{unit}</span>}
         </label>
         <button type="button" {...holdPlus} aria-label={t('Aggiungi {n} {unit}', { n: stepText(steps[0]), unit })} className="key inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-raised text-chalk">
           <Plus className="h-6 w-6" />

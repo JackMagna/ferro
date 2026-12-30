@@ -1,6 +1,6 @@
 import { test, expect, type AndroidDevice } from '@playwright/test';
 import { MARIO, LUCIA, authUsers, listDocs, resetEmulators, setBooleans, uidOf } from '../e2e/emulator';
-import { focusedWindow, PKG, adb, connectDevice, launchFresh, loginAs, notifications, relaunch, tapNotice } from './device';
+import { waitForFocus, PKG, adb, connectDevice, launchFresh, loginAs, notifications, relaunch, tapNotice } from './device';
 
 let device: AndroidDevice;
 /** La notifica conta tre serie fatte. */
@@ -40,7 +40,7 @@ test.describe('App Android', () => {
     await page.getByRole('button', { name: 'Account e impostazioni' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     // il tasto va alla finestra attiva: se davanti c'è un avviso del sistema (emulatore lento), qui si legge quale
-    await expect.poll(focusedWindow).toContain(PKG);
+    await waitForFocus(device);
     await device.shell('input keyevent KEYCODE_BACK');
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
@@ -179,7 +179,6 @@ test.describe('App Android', () => {
     const page = await launchFresh(device);
     await page.getByRole('button', { name: 'Usa senza account' }).click();
     // tema Caselle: il sensore si collega dal pannello con giorno, settimana ed esercizi
-    await page.getByRole('button', { name: 'Cambia giorno, settimana o esercizio' }).click();
     await page.getByRole('button', { name: 'Collega sensore cardio' }).click();
     await expect(page.getByRole('button', { name: 'Cerca sensore' })).toBeEnabled();
     await expect(page.getByText('non supporta il Bluetooth')).toHaveCount(0);

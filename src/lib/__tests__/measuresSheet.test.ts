@@ -73,7 +73,7 @@ describe('reconcileMeasures', () => {
   it('completa la misura dell\'app con i campi che ha solo il foglio', () => {
     const m: Measurement = { id: 'm1', date: '2026-10-06', weightKg: 106 };
     const r = reconcileMeasures({ ...base, measurements: [m] });
-    expect(r.fill).toEqual([{ id: 'm1', patch: { waistCm: 102, abdomenCm: 110, hipsCm: 114, armsCm: 39.5, thighsCm: 73 } }]);
+    expect(r.fill).toEqual([{ id: 'm1', patch: { waistCm: 102, abdomenCm: 110, hipsCm: 114, armsCm: 39.5, thighsCm: 73, fromSheet: true } }]);
   });
   it('usa la misura più recente della settimana e rispetta "week" esplicita', () => {
     const old: Measurement = { id: 'a', date: '2026-10-06', weightKg: 107 };

@@ -90,20 +90,14 @@ if (EMULATOR) connectFirestoreEmulator(db, '127.0.0.1', 8080);
 
 /**
  * Il login Firebase non conserva il token OAuth di Google: dura circa un'ora e si perde ricaricando la pagina.
- * Ogni servizio (Sheets, Google Health) ha i suoi permessi e il suo token, salvato con la scadenza.
+ * I permessi per il foglio si chiedono solo quando servono; il token si salva con la scadenza.
+ * Gli ambiti qui sotto devono essere gli stessi dichiarati in Google Cloud (Accesso ai dati): Google lo controlla.
  * Quando scade si ricollega Google con un tocco (popup).
  */
-export type GoogleService = 'sheets' | 'health';
+export type GoogleService = 'sheets';
 
-const HEALTH = 'https://www.googleapis.com/auth/googlehealth';
 export const SCOPES: Record<GoogleService, string[]> = {
-  sheets: ['https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/drive.file'],
-  health: [
-    `${HEALTH}.health_metrics_and_measurements.readonly`, // legge peso, massa grassa, frequenza cardiaca
-    `${HEALTH}.health_metrics_and_measurements.writeonly`, // scrive peso e massa grassa
-    `${HEALTH}.activity_and_fitness.writeonly`, // registra gli allenamenti
-    `${HEALTH}.nutrition.writeonly` // registra i pasti
-  ]
+  sheets: ['https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/drive.file']
 };
 
 function provider(service?: GoogleService) {
@@ -210,7 +204,7 @@ async function checkGrantedScopes(token: string, wanted: string[]) {
   }
 }
 
-/** Accesso con Google. I permessi per Sheets o Google Health si chiedono solo quando servono. */
+/** Accesso con Google. I permessi per Sheets si chiedono solo quando servono. */
 export async function signInWithGoogle(service?: GoogleService): Promise<User> {
   if (isNativeApp()) {
     const { user, accessToken } = await nativeSignIn(service ? SCOPES[service] : []);
@@ -239,7 +233,7 @@ export async function ensureGoogleToken(service: GoogleService = 'sheets'): Prom
   if (!user) result = await signInWithPopup(auth, provider(service));
   else if (hasGoogle(user)) result = await reauthenticateWithPopup(user, provider(service));
   else {
-    // account con email e password: si collega Google, che serve solo per il foglio o Google Health
+    // account con email e password: si collega Google, che serve solo per il foglio
     try {
       result = await linkWithPopup(user, provider(service));
     } catch (err) {
@@ -276,7 +270,7 @@ export async function withGoogleToken<T>(fn: (token: string) => Promise<T>, inte
 }
 
 export function clearGoogleToken(service?: GoogleService) {
-  (service ? [service] : (['sheets', 'health'] as GoogleService[])).forEach((s) => removeKey(tokenKey(s)));
+  (service ? [service] : (['sheets'] as GoogleService[])).forEach((s) => removeKey(tokenKey(s)));
 }
 
 export async function logout() {

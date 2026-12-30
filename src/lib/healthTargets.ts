@@ -3,16 +3,11 @@ import type { BodyEntry } from './healthMath';
 
 /**
  * Cosa è già arrivato a Health Connect e cosa no.
- * Google Health e Health Connect hanno segni separati: `healthSynced` vale per Google Health (com'era all'inizio),
- * `hcSynced` per Health Connect. Prima della v2.5.2 un solo segno valeva per tutte e due, quindi un allenamento
- * registrato su Google Health dal sito non veniva mai mandato a Health Connect.
+ * Vale `hcSynced`. `healthSynced` sugli allenamenti è il segno di Google Health, tolto dalla 2.19: resta nei dati vecchi.
  */
 
 /** L'allenamento è già in Health Connect (inviato da Ferro, o letto dall'orologio: healthLogId 'hc'). */
 export const sessionInHealthConnect = (s: WorkoutSession) => s.hcSynced === true || s.healthLogId === 'hc';
-
-/** L'allenamento è già su Google Health (quelli con 'hc' sono stati segnati dalle versioni vecchie per Health Connect). */
-export const sessionOnGoogleHealth = (s: WorkoutSession) => s.healthSynced === true && s.healthLogId !== 'hc';
 
 /** Allenamenti da mandare a Health Connect, dal più vecchio, saltando quelli senza durata valida. */
 export function sessionsForHealthConnect(sessions: WorkoutSession[]): WorkoutSession[] {

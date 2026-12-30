@@ -145,12 +145,37 @@ test('mentre si scrivono le ripetizioni il campo resta in vista', async ({ page 
 });
 
 test('durante il recupero la striscia del carico resta sopra «Completa serie»', async ({ page }) => {
-  await page.setViewportSize({ width: 393, height: 800 });
+  // 777: lo spazio utile dello Xiaomi Mi Note 10, dove a 800 andava bene e lì no
+  await page.setViewportSize({ width: 392, height: 777 });
   await openGuest(page);
+  const room = async () => {
+    await page.waitForTimeout(800);
+    const strip = (await load(page).boundingBox())!;
+    const go = (await page.locator('.cell-go').boundingBox())!;
+    return go.y - strip.y - strip.height;
+  };
   await page.getByRole('button', { name: 'Completa serie 1' }).click();
   await expect(caption(page)).toHaveText('Recupero');
-  await page.waitForTimeout(800);
-  const strip = (await load(page).boundingBox())!;
-  const go = (await page.locator('.cell-go').boundingBox())!;
-  expect(strip.y + strip.height).toBeLessThanOrEqual(go.y);
+  expect(await room()).toBeGreaterThanOrEqual(0);
+  // passati all'esercizio dopo, il pulsante per sostituirlo non deve rubare altezza
+  await page.getByRole('button', { name: 'Completa serie 2' }).click();
+  await page.getByRole('button', { name: 'Completa serie 3' }).click();
+  await expect(page.getByRole('button', { name: 'Completa serie 1' })).toBeVisible();
+  expect(await room()).toBeGreaterThanOrEqual(0);
+});
+
+test('cuore per la fascia sempre in vista, passi del carico tutti interi, ripetizioni al centro', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await openGuest(page);
+  const steps = page.getByRole('radiogroup', { name: /Passo del carico/ });
+  await expect(steps.getByRole('radio')).toHaveCount(6);
+  expect(await steps.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  const off = await page.locator('.stepper').first().evaluate((el) => {
+    const card = el.getBoundingClientRect();
+    const number = el.querySelector('input')!.getBoundingClientRect();
+    return Math.abs(number.left + number.right - card.left - card.right) / 2;
+  });
+  expect(off).toBeLessThanOrEqual(1);
+  await page.getByRole('button', { name: 'Collega sensore cardio' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
 });

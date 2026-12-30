@@ -103,9 +103,9 @@ export default function App() {
     toast(libraryId ? t('Foto aggiornata') : t('Foto tolta'));
   };
 
-  /** Elimina misure, pasti e dieta (dopo conferma). I dati già inviati a Google Health, Health Connect o al foglio restano lì. */
+  /** Elimina misure, pasti e dieta (dopo conferma). I dati già inviati a Health Connect o al foglio restano lì. */
   const deleteHealthData = (confirmed = false) => {
-    if (!confirmed && !window.confirm(t('Eliminare misure, pasti, acqua e dieta salvati in Ferro? Non si può annullare. I dati già inviati a Google Health, Health Connect, Apple Salute o al foglio del coach restano lì.'))) return;
+    if (!confirmed && !window.confirm(t('Eliminare misure, pasti, acqua e dieta salvati in Ferro? Non si può annullare. I dati già inviati a Health Connect, Apple Salute o al foglio del coach restano lì.'))) return;
     data.measurements.forEach((m) => actions.deleteMeasurement(m.id));
     data.meals.forEach((m) => actions.deleteMeal(m.id));
     if (data.dietPlan) actions.saveDietPlan(null);
@@ -405,7 +405,7 @@ export default function App() {
             onAddMeal={async (m) => { if (!(await ensureConsent())) return; actions.addMeal(toHealth(m)); toast(t('Pasto salvato')); }}
             onAddMeals={async (list) => { if (!(await ensureConsent())) return; list.forEach((m) => actions.addMeal(toHealth(m))); toast(list.length === 1 ? t('Aggiunto 1 cibo') : t('Aggiunti {n} cibi', { n: list.length })); }}
             onUpdateMeal={async (id, patch) => { if (await ensureConsent()) actions.updateMeal(id, patch); }}
-            onDeleteMeal={(id) => { const m = data.meals.find((x) => x.id === id); if (m) void health.removeMeal(m); actions.deleteMeal(id); }}
+            onDeleteMeal={actions.deleteMeal}
             onSavePlan={async (p) => { if (p && !(await ensureConsent())) return; actions.saveDietPlan(p); toast(p ? t('Dieta salvata') : t('Dieta eliminata')); }}
             onSaveSavedMeals={async (list) => { if (await ensureConsent()) actions.saveSavedMeals(list); }}
             onAddWater={async (date, delta) => {

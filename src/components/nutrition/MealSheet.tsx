@@ -143,7 +143,7 @@ function MealForm({ date, editing: saved, defaults, recent, savedMeals, onSave, 
       barcode: product.barcode ?? editing?.barcode ?? defaults.barcode,
       nutriScore: product.nutriScore ?? editing?.nutriScore ?? defaults.nutriScore,
       nova: product.nova ?? editing?.nova ?? defaults.nova,
-      // ogni salvataggio da inviare di nuovo a Google Health; l'invio lo decide useHealthSync
+      // ogni salvataggio da inviare di nuovo a Health Connect; l'invio lo decide useHealthSync
       healthSynced: editing?.healthSynced === undefined ? undefined : false
     });
     onClose();

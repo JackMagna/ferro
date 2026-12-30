@@ -164,6 +164,7 @@ export function toSession(id: string, w: ProposedWorkout, program: WorkoutProgra
   return {
     id: `s-${id}`, date: w.date, startedAt, endedAt: startedAt + minutes * 60_000,
     dayId: day?.id ?? ASSISTANT_DAY_ID,
+    fromSheet: !!(day && program?.source),
     dayTitle: day?.title || w.title || fallbackTitle,
     weekNumber: day ? Math.min(program.totalWeeks, w.week ?? lastWeek) : lastWeek,
     durationMinutes: minutes, totalVolumeKg: volumeOf(sets), sets,

@@ -11,8 +11,8 @@ Key facts:
 - Workout: sets, reps, weight, automatic rest timer, personal records, drop sets, exercise swaps, timers for AMRAP, EMOM, Tabata and For Time, running, swimming and timed holds, Bluetooth heart rate strap (not on iPhone). In the Android app a set can be logged from the workout notification, and heart rate is imported after the workout through Health Connect.
 - Exercises: more than 800 with photos and muscles, 111 of them with an animated guide in Italian.
 - Coach: progress photos can be sent to the coach from the athlete's own Google Drive, and access can be removed at any time.
-- Nutrition: food diary with calories, macros and water, barcode scanner (iPhone included) based on Open Food Facts, and the user's own diet plan. There is no AI inside the app.
-- Integrations: Health Connect (Android app), Apple Health (through two iPhone Shortcuts), import from Strong and Hevy, TCX export for Strava and Garmin. Google Health is limited to test accounts until Google completes its review.
+- Nutrition: food diary with calories, macros and water, barcode scanner (iPhone included) based on Open Food Facts, and the user's own diet plan. There is no AI inside the app, and data from the coach's Google Sheet is never sent to AI services.
+- Integrations: Health Connect (Android app), Apple Health (through two iPhone Shortcuts), import from Strong and Hevy, TCX export for Strava and Garmin.
 - Data: without an account it stays on the device; with a Google or email account it syncs to a private space. It can be exported and deleted at any time.
 - License: GPL-3.0-or-later.
 
@@ -35,7 +35,7 @@ Ferro is a training log. It does not give medical advice and does not replace a 
 
 ## Optional
 
-- [Privacy policy](https://ferroworkout.com/privacypolicy.html): in Italian
+- [Privacy policy](https://ferroworkout.com/en/privacy.html): in English, also in [Italian](https://ferroworkout.com/privacypolicy.html)
 - [What's new](https://ferroworkout.com/novita.html): release notes, in Italian
 - [Licenses and credits](https://ferroworkout.com/licenze.html): third-party libraries and data, in Italian
 - [ferro-esercizi](https://github.com/JackMagna/ferro-esercizi): open library of animated exercise guides in Italian (CC BY-SA 4.0)
